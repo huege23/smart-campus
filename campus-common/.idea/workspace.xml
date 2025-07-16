@@ -9,17 +9,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="0c9ea4e5-cfaa-49f3-add8-3b613668eccf" name="更改" comment="学生和管理员登录界面">
-      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/yc/campus/vo/SignServlet.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/yc/campus/servlet/SignServlet.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/webapp/aindex.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/webapp/aindex.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/webapp/css/index.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/webapp/css/index.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/campus-common/aindex.html" beforeDir="false" afterPath="$PROJECT_DIR$/target/campus-common/aindex.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/campus-common/css/index.css" beforeDir="false" afterPath="$PROJECT_DIR$/target/campus-common/css/index.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/smart-campus/META-INF/MANIFEST.MF" beforeDir="false" />
-    </list>
+    <list default="true" id="0c9ea4e5-cfaa-49f3-add8-3b613668eccf" name="更改" comment="忘记密码和注册界面" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -191,7 +181,7 @@
       <option name="presentableId" value="Default" />
       <updated>1752590503679</updated>
       <workItem from="1752590504774" duration="173000" />
-      <workItem from="1752625962665" duration="24432000" />
+      <workItem from="1752625962665" duration="24855000" />
     </task>
     <task id="LOCAL-00001" summary="学生和管理员登录界面">
       <option name="closed" value="true" />
@@ -201,7 +191,15 @@
       <option name="project" value="LOCAL" />
       <updated>1752627778828</updated>
     </task>
-    <option name="localTasksCounter" value="2" />
+    <task id="LOCAL-00002" summary="忘记密码和注册界面">
+      <option name="closed" value="true" />
+      <created>1752657600237</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1752657600237</updated>
+    </task>
+    <option name="localTasksCounter" value="3" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -221,6 +219,8 @@
   <component name="VcsManagerConfiguration">
     <MESSAGE value="用户端和管理端主界面初步设计" />
     <MESSAGE value="学生和管理员登录界面" />
-    <option name="LAST_COMMIT_MESSAGE" value="学生和管理员登录界面" />
+    <MESSAGE value="忘记密码和注册界面" />
+    <option name="LAST_COMMIT_MESSAGE" value="忘记密码和注册界面" />
+    <option name="GROUP_MULTIFILE_MERGE_BY_DIRECTORY" value="true" />
   </component>
 </project>
