@@ -1,4 +1,4 @@
-package com.yc.campus.util;
+package com.cmp.util;
 
 /**
  * IO工具类

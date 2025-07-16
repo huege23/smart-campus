@@ -1,4 +1,4 @@
-package com.yc.campus.vo;
+package com.cmp.vo;
 
 public class Result {
     int code;

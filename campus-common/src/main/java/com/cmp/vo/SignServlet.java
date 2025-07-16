@@ -1,4 +1,4 @@
-package com.yc.campus.vo;
+package com.cmp.vo;
 
 import com.google.gson.Gson;
 import jakarta.servlet.ServletException;

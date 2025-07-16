@@ -1,8 +1,8 @@
 
-package com.yc.campus.servlet;
+package com.cmp.servlet;
 
 import com.google.gson.Gson;
-import com.yc.campus.vo.Result;
+import com.cmp.vo.Result;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;

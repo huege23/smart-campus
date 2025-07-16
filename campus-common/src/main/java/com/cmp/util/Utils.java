@@ -1,6 +1,6 @@
-package com.yc.campus.util;
+package com.cmp.util;
 
-import com.yc.campus.biz.BizException;
+import com.cmp.biz.BizException;
 
 import java.util.ArrayList;
 import java.util.Collection;

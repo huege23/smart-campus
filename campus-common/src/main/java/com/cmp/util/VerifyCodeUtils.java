@@ -1,4 +1,4 @@
-package com.yc.campus.util;
+package com.cmp.util;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics;
