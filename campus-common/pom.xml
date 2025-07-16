@@ -30,12 +30,18 @@
     <artifactId>mysql-connector-java</artifactId>
     <version>5.1.47</version>
   </dependency>
-
-  <dependency>
-      <groupId>com.alibaba</groupId>
-      <artifactId>easyexcel</artifactId>
-      <version>3.3.2</version>
-  </dependency>
+    <dependency>
+        <groupId>javax</groupId>
+        <artifactId>javax.mail</artifactId>
+        <version>1.0</version>
+        <scope>system</scope>
+        <systemPath>${basedir}/src/main/webapp/WEB-INF/lib/javax.mail.jar</systemPath>
+    </dependency>
+    <dependency>
+        <groupId>com.alibaba</groupId>
+        <artifactId>easyexcel</artifactId>
+        <version>3.3.2</version>
+    </dependency>
 
     <dependency>
         <groupId>org.projectlombok</groupId>
@@ -49,6 +55,7 @@
         <artifactId>jackson-databind</artifactId>
         <version>2.15.2</version> <!-- 可根据需要调整版本 -->
     </dependency>
+
 
 </dependencies>
 <build>
@@ -64,6 +71,4 @@
         </plugin>
     </plugins>
 </build>
-
-
 </project>
