@@ -1,7 +1,9 @@
 package com.cmp.biz;
 
+import com.cmp.excel.StudentExcel;
 import com.cmp.util.DBHelper;
 import com.cmp.util.Utils;
+import com.cmp.vo.Result;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.ArrayList;
@@ -36,25 +38,174 @@ public class StudentBiz {
         return Map.of("total", total, "list", list);
     }
 
-//    public void save(String id, String user_code, String name, String class_name, String email) {
-//        Utils.checkEmpty(user_code, "学号不能为空");
-//        Utils.checkEmpty(name, "姓名不能为空");
-//        Utils.checkEmpty(class_name, "班级不能为空");
-//
+    public Result save(String id,
+                       String user_code,
+                       String name,
+                       String class_name) {
+        System.out.println("id=" + id + ", user_code=" + user_code + ", name=" + name + ", class_name=" + class_name);
+
+
+        // ====== 字段校验 ======
+        Utils.checkEmpty(user_code, "学号不能为空");
+        Utils.checkEmpty(name, "姓名不能为空");
+        Utils.checkEmpty(class_name, "班级不能为空");
+
+        Utils.check(!(user_code.length() == 11), "学号必须为 11位");
+        Utils.check(name.length() < 2, "姓名不能少于2个字符");
+
+        DBHelper db = new DBHelper();
+
+        if (id != null && !id.isBlank()) {
+            // 编辑模式
+            Map<String, Object> existing = db.querySingle("select user_code from user where id = ?", id);
+            if (existing == null) return new Result(0, "学生不存在", null);
+
+            // 如果已注册则禁止修改
+            if (Boolean.TRUE.equals(existing.get("registered"))) {
+                return new Result(0, "用户已注册，不能修改信息", null);
+            }
+
+            // 不允许修改学号
+            if (!user_code.equals(existing.get("user_code"))) {
+                return new Result(0, "禁止修改学号", null);
+            }
+
+            // 直接更新，无需校验学号唯一性（因为不能修改学号）
+            String sql = "update user set name=?, class_name=? where id=?";
+            db.update(sql, name, class_name, id);
+            return new Result(1, "学生信息修改成功", null);
+        } else {
+            // 新增时才校验学号唯一性
+            String checkSql = "select count(*) from user where user_code = ?";
+            int exists = db.count(checkSql, user_code);
+            Utils.check(exists > 0, "学号已存在，添加失败");
+
+            String sql = "insert into user (user_code, name, class_name, email, password, registered, role) values (?, ?, ?, '', 'placeholder', false, 0)";
+            db.update(sql, user_code, name, class_name);
+            return new Result(1, "学生添加成功", null);
+        }
+
+    }
+
+//    // 添加学生
+//    public boolean insertStudent(String studentId, String name, String className) {
 //        DBHelper db = new DBHelper();
+//        String sql = "INSERT INTO user (user_code, name, class_name, password, role, registered) " +
+//                "VALUES (?, ?, ?, null, 0, false)";
+//        return db.update(sql, studentId, name, className) > 0;
+//    }
 //
-//        if (id != null && !id.isBlank()) {
-//            String sql = "update user set user_code=?, name=?, class_name=?, email=? where id=?";
-//            db.update(sql, user_code, name, class_name, email, id);
-//        } else {
-//            String sql = "insert into user (user_code, name, class_name, email, password, registered, role) values (?, ?, ?, ?, null, false, 0)";
-//            db.update(sql, user_code, name, class_name, email);
+//    // 编辑学生
+//    public boolean updateStudent(String id, String name, String className) {
+//        DBHelper db = new DBHelper();
+//        String sql = "UPDATE user SET name = ?, class_name = ? WHERE id = ?";
+//        return db.update(sql, name, className, id) > 0;
+//    }
+
+
+    public Result delete(String id) {
+        Utils.checkEmpty(id, "ID不能为空");
+
+        DBHelper db = new DBHelper();
+
+        // 查询用户是否存在
+        Map<String, Object> existing = db.querySingle("select registered from user where id = ?", id);
+        if (existing == null) {
+            return new Result(0, "学生不存在", null);
+        }
+
+        // 判断是否已注册
+        if (Boolean.TRUE.equals(existing.get("registered"))) {
+            return new Result(0, "用户已注册，不能删除", null);
+        }
+
+
+        // TODO 依赖检查
+//        int msgCount = db.count("select count(*) from message where receiver_id = ?", id);
+//        int repairCount = db.count("select count(*) from repair_request where user_id = ?", id);
+//        int complaintCount = db.count("select count(*) from complaint where user_id = ?", id);
+//        int tradeCount = db.count("select count(*) from trade_item where user_id = ?", id);
+//
+//        if (msgCount > 0 || repairCount > 0 || complaintCount > 0 || tradeCount > 0) {
+//            return new Result(0, "该用户有关联数据，无法删除", null);
 //        }
-//    }
-//
-//    public void delete(String id) {
-//        Utils.checkEmpty(id, "id不能为空");
-//        DBHelper db = new DBHelper();
-//        db.update("delete from user where id = ?", id);
-//    }
+
+        // 未注册，允许删除
+        db.update("delete from user where id = ?", id);
+        return new Result(1, "删除成功", null);
+    }
+
+    // 学生信息的导出（excel）
+    public List<StudentExcel> exportExcelData() {
+        DBHelper db = new DBHelper();
+        String sql = "select user_code, name, class_name, email, registered from user where role = 0";
+        List<Map<String, Object>> list = db.query(sql);
+
+        List<StudentExcel> result = new ArrayList<>();
+        int index = 1;
+        for (Map<String, Object> row : list) {
+            StudentExcel s = new StudentExcel();
+            s.setIndex(index++);
+            s.setStudentId((String) row.get("user_code"));
+            s.setName((String) row.get("name"));
+            s.setClassName((String) row.get("class_name"));
+            s.setEmail((String) row.get("email"));
+            Boolean registered = (Boolean) row.get("registered");
+            s.setRegisteredText(Boolean.TRUE.equals(registered) ? "已注册" : "未注册");
+            result.add(s);
+        }
+        return result;
+    }
+
+
+    // 学生信息的导入
+    public Map<String, Object> importExcelData(List<StudentExcel> list) {
+        DBHelper db = new DBHelper();
+        List<String> errors = new ArrayList<>();
+        int successCount = 0;
+
+        for (int i = 0; i < list.size(); i++) {
+            StudentExcel s = list.get(i);
+            String rowInfo = "第" + (i + 1) + "行";
+
+            // 校验字段
+            if (Utils.isEmpty(s.getStudentId()) || Utils.isEmpty(s.getName()) || Utils.isEmpty(s.getClassName())) {
+                errors.add(rowInfo + "：学号/姓名/班级不能为空");
+                continue;
+            }
+
+            if (s.getStudentId().length() != 11) {
+                errors.add(rowInfo + "：学号必须为11位");
+                continue;
+            }
+
+            if (s.getName().length() < 2) {
+                errors.add(rowInfo + "：姓名不能少于2个字符");
+                continue;
+            }
+
+            int count = db.count("select count(*) from user where user_code = ?", s.getStudentId());
+            if (count > 0) {
+                errors.add(rowInfo + "：学号已存在，跳过导入");
+                continue;
+            }
+
+            // 添加记录
+            db.update("insert into user (user_code, name, class_name, email, password, registered, role) values (?, ?, ?, '', 'placeholder', false, 0)",
+                    s.getStudentId(), s.getName(), s.getClassName());
+
+            successCount++;
+        }
+
+        return Map.of(
+                "code", 1,
+                "msg", "导入完成，成功 " + successCount + " 条，失败 " + errors.size() + " 条",
+                "errors", errors
+        );
+    }
+
+
+
+
+
 }

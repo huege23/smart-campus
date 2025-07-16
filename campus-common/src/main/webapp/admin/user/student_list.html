@@ -70,6 +70,7 @@
         </el-header>
         <el-main>
             <el-table :data="students" border style="width: 100%" v-loading="loading">
+                <el-table-column prop="id" label="ID" width="80" align="center"></el-table-column>
                 <el-table-column prop="studentId" label="学号" width="120" align="center"></el-table-column>
                 <el-table-column prop="name" label="姓名" width="120" align="center"></el-table-column>
                 <el-table-column prop="className" label="班级" width="150" align="center"></el-table-column>
@@ -115,7 +116,13 @@
     <!-- 新增/编辑学生对话框 -->
     <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="50%">
         <el-form :model="currentStudent" :rules="rules" ref="studentForm" label-width="100px">
-            <el-form-item label="学号" prop="studentId">
+<!--            <el-form-item label="学号" prop="studentId">-->
+<!--                <el-input v-model="currentStudent.studentId" :disabled="isEdit"></el-input>-->
+<!--            </el-form-item>-->
+            <el-form-item
+                    label="学号"
+                    prop="studentId"
+                    :rules="isEdit ? [] : rules.studentId">
                 <el-input v-model="currentStudent.studentId" :disabled="isEdit"></el-input>
             </el-form-item>
             <el-form-item label="姓名" prop="name">
@@ -169,7 +176,8 @@
             isEdit: false,
             rules: {
                 studentId: [{ required: true, message: '请输入学号', trigger: 'blur' }],
-                name: [{ required: true, message: '请输入姓名', trigger: 'blur' }]
+                name: [{ required: true, message: '请输入姓名', trigger: 'blur' }],
+                className: [{ required: true, message: '请输入姓名', trigger: 'blur' }]
             }
         },
         created() {
@@ -197,7 +205,7 @@
                 this.importDialogVisible = true;
             },
             exportStudents() {
-                window.open('/api/admin/students/export');
+                window.open('../../admin/students/export');
             },
             addStudent() {
                 this.dialogTitle = '添加学生';
@@ -213,7 +221,7 @@
             },
             handleDelete(row) {
                 this.$confirm('确认删除该学生吗？', '提示', {type: 'warning'}).then(() => {
-                    axios.get('/user/delete', {params: {id: row.id}}).then(res => {
+                    axios.get("../../user/delete", {params: {id: row.id}}).then(res => {
                         if (res.data.code === 1) {
                             this.$message.success(res.data.msg);
                             this.query();
@@ -230,7 +238,7 @@
                     for (let key in this.currentStudent) {
                         params.append(key, this.currentStudent[key]);
                     }
-                    axios.post('/user/save', params).then(res => {
+                    axios.post('../../user/save', params).then(res => {
                         if (res.data.code === 1) {
                             this.$message.success(res.data.msg);
                             this.dialogVisible = false;
@@ -244,6 +252,11 @@
             handleImportSuccess(res) {
                 if (res.code === 1) {
                     this.$message.success(res.msg);
+                    if (res.errors && res.errors.length > 0) {
+                        this.$alert(res.errors.join('<br/>'), '导入失败记录', {
+                            dangerouslyUseHTMLString: true
+                        });
+                    }
                     this.importDialogVisible = false;
                     this.query();
                 } else {
@@ -254,7 +267,7 @@
                 this.$alert('导入失败，请重试');
             },
             downloadTemplate() {
-                window.open('/api/admin/students/template');
+                window.open('../../admin/students/template');
             },
             query() {
                 this.loading = true;

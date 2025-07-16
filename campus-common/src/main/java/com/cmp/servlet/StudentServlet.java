@@ -6,6 +6,8 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import java.util.Map;
+
 
 @WebServlet("/user/*")
 public class StudentServlet extends BaseServlet {
@@ -16,21 +18,20 @@ public class StudentServlet extends BaseServlet {
         return biz.query(req);
     }
 
-//    public Result save(HttpServletRequest req, HttpServletResponse resp) {
-//        String id = req.getParameter("id");
-//        String user_code = req.getParameter("studentId");
-//        String name = req.getParameter("name");
-//        String class_name = req.getParameter("className");
-//        String email = req.getParameter("email");
-//        String registered = req.getParameter("registered");
-//
-//        biz.save(id, user_code, name, class_name, email);
-//        return new Result(1, "保存成功", null);
-//    }
-//
-//    public Result delete(HttpServletRequest req, HttpServletResponse resp) {
-//        String id = req.getParameter("id");
-//        biz.delete(id);
-//        return new Result(1, "删除成功", null);
-//    }
+    // 保存学生（新增或编辑）
+    public Object save(HttpServletRequest req, HttpServletResponse resp) {
+        String id = req.getParameter("id");
+        String user_code = req.getParameter("studentId");
+        String name = req.getParameter("name");
+        String class_name = req.getParameter("className");
+
+        // 调用统一封装的 save 方法（更严谨）
+        return biz.save(id, user_code, name, class_name);
+    }
+
+
+    public Result delete(HttpServletRequest req, HttpServletResponse resp) {
+        String id = req.getParameter("id");
+        return biz.delete(id);
+    }
 }
