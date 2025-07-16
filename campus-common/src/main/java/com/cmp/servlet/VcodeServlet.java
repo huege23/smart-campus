@@ -1,6 +1,6 @@
-package com.yc.campus.servlet;
+package com.cmp.servlet;
 
-import com.yc.campus.util.VerifyCodeUtils;
+import com.cmp.util.VerifyCodeUtils;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;

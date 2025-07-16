@@ -1,5 +1,5 @@
-package com.yc.campus.servlet;
-import com.yc.campus.util.DBHelper;
+package com.cmp.servlet;
+import com.cmp.util.DBHelper;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
@@ -18,6 +18,7 @@ public class AppListener implements ServletContextListener {
         Properties prop= new Properties();
         try (InputStream in = application.getResourceAsStream("/WEB-INF/config.properties");){
             prop.load(in);
+            System.out.println("prop = " + prop);
         } catch (IOException e) {
             throw new RuntimeException("读取配置文件错误：/WEB-INF/config.properties",e);
         }

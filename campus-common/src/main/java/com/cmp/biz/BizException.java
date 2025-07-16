@@ -1,4 +1,4 @@
-package com.yc.campus.biz;
+package com.cmp.biz;
 /**
  * 自定义业务异常
  * 继承RuntimeException 不强制要求调用者捕获异常
