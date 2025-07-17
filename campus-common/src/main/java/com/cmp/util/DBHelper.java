@@ -17,35 +17,35 @@ import java.util.Map.Entry;
  * 		基于sql语句的动态的拼接条件
  * 		1. 	where 1=1 ==> 无用的查询条件, 方便拼接sql语句
  * 		2. 	使用List集合保存查询参数
- * 
+ *
  * 	日期类型
  * 		Date  ==>  年月日	==> java.sql.Date	---> 父类 java.util.Date
  * 		datetime   年月日时分秒  ==> java.sql.Timestamp --> 父类 java.util.Date
  * 		timestamp
- * 
+ *
  * 		java.sql.Date.valueOf("yyyy-MM-dd"); "20203-3-25";
- * 
+ *
  * 	分页查询
- * 
+ *
  * 	事务管理
- * 
+ *
  * 	DBHelper 封装 : 简化 jdbc 的代码
  * 	1.加载驱动	只加载一次 ==> 静态
  * 	2.获取连接
  * 	3.创建语句
  * 	4.执行语句
  * 	5.关闭连接
- * 
+ *
  * 	代码冗余 ==> 重复   ==> 提炼 ==> 代码精简
- * 
+ *
  * 	DBHelper 用于执行 sql 语句 返回对应的结果
  * 	1. 增删改  ==>  executeUpdate  ==> 返回: 数字  int , 增删改的行数
- * 	2. 查询     ==>  executeQuery	 ==> 返回:ResultSet, 
+ * 	2. 查询     ==>  executeQuery	 ==> 返回:ResultSet,
  * 		因为需要关闭, 应该返回实体类, 或者Map集合
- * 
+ *
  */
 public class DBHelper {
-	
+
 	// 定义共用的连接对象
 	private Connection conn;
 	private boolean isAutoCommit = true;
@@ -69,7 +69,7 @@ public class DBHelper {
 	}
 	/**
 	 * 	类的代码块:
-	 * 	静态块: 
+	 * 	静态块:
 	 * 		static {}
 	 * 		特点: 会在类被加载到虚拟机时,执行一次(  例如: import 类)
 	 * 	实例块
@@ -87,10 +87,10 @@ public class DBHelper {
 //			throw re;
 //		}
 	//}
-	
+
 	/**
 	 * 使用 isAutoCommit 决定是否自动提交
-	 * 
+	 *
 	 * 如果是自动提交, 则意味着每次执行 update 方法都要获取新的连接, 在执行之后关闭连接
 	 * 否则, 不关闭连接
 	 * @param isAutoCommit  自动提交  true
@@ -101,7 +101,7 @@ public class DBHelper {
 			conn = openConnection();
 		}
 	}
-	
+
 	/**
 	 * JDBC 连接默认是自动提交, 也就是每次执行完增删改都会自动提交
 	 * 无参的构造方法, 可以注释掉了
@@ -110,12 +110,12 @@ public class DBHelper {
 		// 在构造方法中创建连接
 		//conn = openConnection();
 	}
-	
+
 	// 关闭连接
 	public void closeConnection() {
 		IOHelper.close(conn);
 	}
-	
+
 	// 返回连接对象
 	public Connection getConn() {
 		return conn;
@@ -226,11 +226,11 @@ public class DBHelper {
 			}
 		}
 	}
-	
+
 	/**
 	 * 	返回值的类型是可变的类型, 所有的集合==> 泛型类
 	 * 	query 方法改造成 泛型方法	: 语法的定义: 在方法前用 <E>
-	 * 
+	 *
 	 * @param sql
 	 * @param cls		类对象, 表示 E 类的类对象, Java 反射技术
 	 * @param params
@@ -261,7 +261,7 @@ public class DBHelper {
 					// 异常转型
 					throw new RuntimeException(e2);
 				}
-				
+
 				// 通过反射进行属性值的设置
 				for (int i = 0; i < rsmd.getColumnCount(); i++) {
 					try {
@@ -288,7 +288,7 @@ public class DBHelper {
 							destValue = rs.getByte(i+1);
 						} else if(field.getType().equals(Boolean.class)) {
 							destValue = rs.getBoolean(i+1);
-						// 其他数据类型请自行添加
+							// 其他数据类型请自行添加
 						} else if(field.getType().equals(Timestamp.class)) {
 							// 返回timestamp字段值的方法
 							destValue = rs.getTimestamp(i+1);
@@ -321,7 +321,7 @@ public class DBHelper {
 	}
 
 	/**
-	 * 	分页查询: 翻书 
+	 * 	分页查询: 翻书
 	 * @param sql
 	 * @param pageNumber	第几页	=>  1,2,3 大于0
 	 * @param pageSize		每页行数	=>  3,4 大于0
@@ -360,21 +360,37 @@ public class DBHelper {
 	 * @param params
 	 * @return
 	 */
+
 	public int count(String sql, Object... params) {
-		// select * from emp where ename like '%A%'
-		// return query(sql, params).size();
-		// 子查询 => select count(*) cnt from (select * from emp where ename like
-		// '%A%') ;
-		// mysql 的子查询必须加别名
-		sql = "select count(*) cnt from (" + sql + ") a";
-		// mysql 的字段名不会被转成 大写, oracle 会
-		Object cnt = query(sql, params).get(0).get("cnt");
-		// Object ==> int   强制类型转换 ==> 类型匹配    String =>  int
-		// int ret = (int) cnt; // 注定失败 cnt 类型是未知 ??   Integer Long BigDecimal 大实数
-		int ret = Integer.valueOf("" + cnt);
-		
-		return ret;
+		List<Map<String, Object>> list = query(sql, params);
+		Object cnt = list.get(0).values().iterator().next(); // 直接取第一行第一列
+		return Integer.parseInt(cnt.toString());
 	}
+
+
+//	public int count(String sql, Object... params) {
+//		// select * from emp where ename like '%A%'
+//		// return query(sql, params).size();
+//		// 子查询 => select count(*) cnt from (select * from emp where ename like
+//		// '%A%') ;
+//		// mysql 的子查询必须加别名
+//		sql = "select count(*) cnt from (" + sql + ") a";
+//		// mysql 的字段名不会被转成 大写, oracle 会
+//		Object cnt = query(sql, params).get(0).get("cnt");
+//		// Object ==> int   强制类型转换 ==> 类型匹配    String =>  int
+//		// int ret = (int) cnt; // 注定失败 cnt 类型是未知 ??   Integer Long BigDecimal 大实数
+//		int ret = Integer.valueOf("" + cnt);
+//
+//		return ret;
+//	}
+	/**
+	 * 查询单条记录，返回 Map<String, Object>
+	 */
+	public Map<String, Object> querySingle(String sql, Object... params) {
+		List<Map<String, Object>> list = query(sql, params);
+		return list.isEmpty() ? null : list.get(0);
+	}
+
 
 	/**
 	 * 	作业: 返回结果集中, 第一行,第一列的值
