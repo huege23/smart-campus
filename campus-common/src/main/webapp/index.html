@@ -7,38 +7,108 @@
 </head>
 <body style="background: url(images/bg.jpg)">
 <div class="login-container" id="container">
+
+    <!-- 注册表单 -->
+    <div class="form-container student-form" id="registerForm" style="display:none">
+        <div class="auth-back" id="backFromRegister">← 返回登录</div>
+        <div class="auth-header">
+            <div class="auth-title">新用户注册</div>
+            <div class="auth-subtitle">请填写以下信息完成账号注册</div>
+        </div>
+        <form id="registermsg">
+            <div class="form-group" >
+                <input type="text" placeholder="学号" required>
+            </div>
+            <div class="form-group">
+                <input type="text" placeholder="真实姓名" required>
+            </div>
+            <div class="form-group">
+                <input type="password" placeholder="设置密码" required>
+            </div>
+            <div class="form-group">
+                <input type="password" placeholder="确认密码" required>
+            </div>
+            <div class="form-group">
+                <input type="email" id="registerEmail" placeholder="电子邮箱" required>
+            </div>
+            <div class="form-group captcha-group">
+                <input type="text"  id="registerVcode" placeholder="验证码" required>
+                <button type="button" class="captcha-btn" id="getEmailVcode">获取验证码</button>
+            </div>
+            <button type="submit" class="login-btn">立即注册</button>
+        </form>
+    </div>
+
+    <!-- 忘记密码表单 -->
+    <div class="form-container student-form" id="forgetForm" style="display:none">
+        <div class="auth-back " id="backFromForget">← 返回登录</div>
+        <div class="auth-header">
+            <div class="auth-title">找回密码</div>
+            <div class="auth-subtitle">请输入您的学号和注册邮箱</div>
+        </div>
+        <!-- 表单部分 -->
+        <form id="forgetPasswordForm">
+            <div class="form-group">
+                <input type="text" placeholder="学号" required>
+            </div>
+            <div class="form-group">
+                <input type="email" id="forgetEmail" placeholder="注册邮箱" required>
+            </div>
+            <div class="form-group captcha-group">
+                <input type="text"  id="forgetVcode" placeholder="验证码" required>
+                <button type="button" class="captcha-btn" id="getForgetVcode">获取验证码</button>
+            </div>
+            <button type="button" class="login-btn" id="submitForget">提交</button>
+        </form>
+    </div>
+
+
+    <!-- 重置密码 -->
+    <div class="form-container student-form" id="resetPasswordForm" style="display: none;">
+        <div class="auth-back " id="backFromresetPassword">← 返回登录</div>
+        <div class="form-group">
+            <input type="password" id="newPassword" placeholder="新密码" required>
+        </div>
+        <div class="form-group">
+            <input type="password" id="confirmPassword" placeholder="确认新密码" required>
+        </div>
+        <button class="login-btn" id="submitReset">重置密码</button>
+    </div>
     <!-- 学生端 - 初始在右边 -->
-    <div class="form-container student-form">
+    <div class="form-container student-form" id="studentForm">
         <div class="form-group">
-            <input type="text" id="student-id" placeholder="请输入学号">
+            <input type="text" id="student-id" placeholder="请输入学号" required>
         </div>
         <div class="form-group">
-            <input type="text" id="student-name" placeholder="请输入姓名">
+            <input type="text" id="student-name" placeholder="请输入姓名" required>
         </div>
         <div class="form-group">
-            <input type="password" id="student-password" placeholder="请输入密码">
+            <input type="password" id="student-password" placeholder="请输入密码" required>
         </div>
         <div class="form-group">
             <div class="captcha-group">
-                <input type="text" id="vcode" placeholder="请输入验证码">
-                <img src="vcode" alt="验证码"
-                     onclick="this.src = 'vcode?t='+new Date().getTime()">
+                <input type="text" id="student-captcha" placeholder="请输入验证码" required>
+                <img src="vcode" alt="验证码" onclick="this.src = 'vcode?'+new Date().getTime()"
+                     style="cursor : pointer">
             </div>
         </div>
-        <a class="forget-link" href="#">忘记密码</a>
+        <div class="link">
+            <a class="register-link" href="#" id="showRegister">注册账号</a>
+            <a class="forget-link" href="#" id="showForget">忘记密码</a>
+        </div>
         <button class="login-btn" onclick="login('student')">登录</button>
     </div>
 
     <!-- 管理员端 - 初始在左边(隐藏) -->
     <div class="form-container admin-form">
         <div class="form-group">
-            <input type="text" id="admin-id" placeholder="请输入工号">
+            <input type="text" id="admin-id" placeholder="请输入工号" required>
         </div>
         <div class="form-group">
-            <input type="text" id="admin-name" placeholder="请输入姓名">
+            <input type="text" id="admin-name" placeholder="请输入姓名" required>
         </div>
         <div class="form-group">
-            <input type="password" id="admin-password" placeholder="请输入密码">
+            <input type="password" id="admin-password" placeholder="请输入密码" required>
         </div>
         <button class="login-btn" onclick="login('admin')">登录</button>
     </div>
@@ -85,103 +155,169 @@
         container.classList.remove('active');
     });
 
+    // 显示注册表单
+    document.getElementById('showRegister').addEventListener('click', function(e) {
+        e.preventDefault();
+        document.getElementById('studentForm').style.display = 'none';
+        document.getElementById('registerForm').style.display = 'flex';
+    });
+
+    // 显示忘记密码表单
+    document.getElementById('showForget').addEventListener('click', function(e) {
+        e.preventDefault();
+        document.getElementById('studentForm').style.display = 'none';
+        document.getElementById('forgetForm').style.display = 'flex';
+    });
+
+    // 从注册表单返回
+    document.getElementById('backFromRegister').addEventListener('click', function() {
+        document.getElementById('registerForm').style.display = 'none';
+        document.getElementById('studentForm').style.display = 'flex';
+    });
+
+    // 从忘记密码表单返回
+    document.getElementById('backFromForget').addEventListener('click', function() {
+        document.getElementById('forgetForm').style.display = 'none';
+        document.getElementById('studentForm').style.display = 'flex';
+    });
+
+    // 从重置密码表单返回
+    document.getElementById('backFromresetPassword').addEventListener('click', function() {
+        document.getElementById('resetPasswordForm').style.display = 'none';
+        document.getElementById('studentForm').style.display = 'flex';
+    });
+    //提交之后到重置密码界面
+    document.getElementById('submitForget').addEventListener('click', function() {
+        document.getElementById('forgetForm').style.display = 'none';
+        document.getElementById('resetPasswordForm').style.display = 'flex';
+    });
     // 通用的POST请求函数
     function post(url, data, callback) {
         const xhr = new XMLHttpRequest();
         xhr.open('POST', url, true);
         xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+
         xhr.onload = function() {
             if (xhr.status === 200) {
-                callback(JSON.parse(xhr.responseText));
+                try {
+                    const response = JSON.parse(xhr.responseText);
+                    // 直接使用后端返回的错误消息
+                    callback(response);
+                } catch (e) {
+                    callback({code: -1, msg: '响应数据解析失败'});
+                }
             } else {
-                callback({code: -1, msg: '请求失败'});
+                callback({
+                    code: -1,
+                    msg: `请求失败，状态码: ${xhr.status}`
+                });
             }
         };
         xhr.onerror = function() {
-            callback({code: -1, msg: '网络错误'});
+            callback({code: -1, msg: '网络错误，请检查网络连接'});
         };
 
-        // 将数据对象转换为URL编码格式
+        // 处理请求数据
         let params = [];
         for (let key in data) {
             params.push(encodeURIComponent(key) + '=' + encodeURIComponent(data[key]));
         }
         xhr.send(params.join('&'));
     }
-
-    // 登录函数
+    // 修改登录函数，增加type参数
     function login(type) {
         if(type === "student") {
-            if(!validateStudentForm()) return;
-
-            post("../sign", {
+            post("sign", {
+                type: "student",  // 新增参数
                 id: studentId.value,
                 name: studentName.value,
                 pwd: studentPassword.value,
                 vcode: studentCaptcha.value
             }, res => {
-                if (res.code === 1) {
-                    window.location.href = "main_user.html"; // 跳转到学生主页
-                } else {
-                    alert(res.msg);
-                    // 刷新验证码
-                    document.querySelector('.student-form img').src = '../vcode?'+new Date().getTime();
-                }
+                handleLoginResponse(res, "main_user.html");
             });
         } else if(type === "admin") {
-            if(!validateAdminForm()) return;
-
-            post("../sign", {
+            post("sign", {
+                type: "admin",  // 新增参数
                 id: adminId.value,
                 name: adminName.value,
-                pwd: adminPassword.value,
-                vcode: "" // 管理员暂时不需要验证码
+                pwd: adminPassword.value
+                // 管理员不需要验证码
             }, res => {
-                if (res.code === 1) {
-                    window.location.href = "main_admin.html"; // 跳转到管理员主页
-                } else {
-                    alert(res.msg);
-                }
+                handleLoginResponse(res, "main_admin.html");
             });
         }
     }
-
-    // 表单验证
-    function validateStudentForm() {
-        if(!studentId.value.trim()) {
-            alert("请输入学号");
-            return false;
-        }
-        if(!studentName.value.trim()) {
-            alert("请输入姓名");
-            return false;
-        }
-        if(!studentPassword.value.trim()) {
-            alert("请输入密码");
-            return false;
-        }
-        if(!studentCaptcha.value.trim()) {
-            alert("请输入验证码");
-            return false;
-        }
-        return true;
+    // 获取验证码按钮点击事件（注册和忘记密码共用）
+    function setupCaptchaButton(buttonId, emailInputId) {
+        document.getElementById(buttonId).addEventListener('click', function () {
+            const email = document.getElementById(emailInputId).value.trim();
+            const btn = this; //  保存按钮引用
+            btn.disabled = true;
+            const originalText = btn.textContent;
+            post('EmailServlet', { email }, function (res) {
+                if (res.code === 1) {
+                    btn.textContent = '发送中...';
+                    alert('验证码已发送到邮箱');
+                    let seconds = 60;
+                    const timer = setInterval(() => {
+                        btn.textContent = `重新发送(${seconds}s)`;
+                        if (--seconds <= 0) {
+                            clearInterval(timer);
+                            btn.textContent = originalText;
+                            btn.disabled = false;
+                        }
+                    }, 1000);
+                } else {
+                    alert(res.msg || '发送失败');
+                    btn.disabled = false;
+                    btn.textContent = originalText;
+                }
+            });
+        });
     }
 
-    function validateAdminForm() {
-        if(!adminId.value.trim()) {
-            alert("请输入工号");
-            return false;
+    // 初始化两个验证码按钮
+    setupCaptchaButton('getEmailVcode', 'registerEmail');  // 注册表单
+    setupCaptchaButton('getForgetVcode', 'forgetEmail');  // 忘记密码表单
+    // 统一处理响应
+    function handleLoginResponse(res, successUrl) {
+        if (res.code === 1) {
+            window.location.href = successUrl;
+        } else {
+            alert(res.msg);
+            if(res.code === -3) { // 验证码错误时刷新
+                document.querySelector('.student-form img').src = 'vcode?'+new Date().getTime();
+            }
         }
-        if(!adminName.value.trim()) {
-            alert("请输入姓名");
-            return false;
-        }
-        if(!adminPassword.value.trim()) {
-            alert("请输入密码");
-            return false;
-        }
-        return true;
     }
+
+    // 注册表单提交
+    document.getElementById('registermsg').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const formData = {
+            studentId: this.querySelector('input[type="text"]').value,       // 学号
+            realName: this.querySelectorAll('input[type="text"]')[1].value,  // 姓名
+            password: this.querySelector('input[type="password"]').value,    // 密码
+            email: document.getElementById('registerEmail').value,           // 邮箱
+            vcode: document.getElementById('registerVcode').value           // 验证码
+        };
+
+        post('RegisterServlet', formData, function(res) {
+            if (res.code === 1) {
+                alert('注册成功！即将跳转到登录页');
+                document.getElementById('registerForm').style.display = 'none';
+                document.getElementById('studentForm').style.display = 'flex';
+            } else {
+                alert('注册失败: ' + res.msg);
+            }
+        });
+    });
+
 </script>
 </body>
 </html>
+
+<!--前端只负责收集数据 验证逻辑移到后端-->
+<!--SignBiz 处理业务逻辑-->
+<!--SignServlet 处理HTTP请求/响应-->

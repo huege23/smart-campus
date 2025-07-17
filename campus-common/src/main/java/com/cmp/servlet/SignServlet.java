@@ -1,7 +1,7 @@
-package com.yc.campus.servlet;
+package com.cmp.servlet;
 import com.google.gson.Gson;
-import com.yc.campus.biz.SignBiz;
-import com.yc.campus.vo.Result;
+import com.cmp.biz.SignBiz;
+import com.cmp.vo.Result;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
@@ -24,16 +24,21 @@ public class SignServlet extends HttpServlet {
         Result result;
         HttpSession session = req.getSession();
 
-        if ("student".equals(type)) {
+        // 检查type参数
+        if (type == null || (!"student".equals(type) && !"admin".equals(type))) {
+            result = new Result(-1, "无效的登录类型", null);
+        } else if ("student".equals(type)) {
             // 学生登录
             String sessionVcode = (String) session.getAttribute("vcode");
             result = signBiz.StudentLogin(id, name, pwd, vcode, sessionVcode);
-        } else if ("admin".equals(type)) {
-            result = signBiz.AdminLogin(id, name, pwd);
         } else {
-            result = new Result(-1, "无效的登录类型", null);
+            // 管理员登录
+            result = signBiz.AdminLogin(id, name, pwd);
         }
+
         // 返回JSON结果
+        resp.setContentType("application/json");
+        resp.setCharacterEncoding("UTF-8");
         resp.getWriter().print(gson.toJson(result));
     }
 }

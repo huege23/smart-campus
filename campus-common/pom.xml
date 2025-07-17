@@ -30,13 +30,32 @@
     <artifactId>mysql-connector-java</artifactId>
     <version>8.0.33</version>
   </dependency>
-
   <dependency>
+    <groupId>javax.servlet</groupId>
+    <artifactId>javax.servlet-api</artifactId>
+    <version>4.0.1</version>
+    <scope>provided</scope>
+  </dependency>
+
+  <!-- JavaMail (邮件发送) -->
+<!--  <dependency>-->
+<!--    <groupId>com.sun.mail</groupId>-->
+<!--    <artifactId>javax.mail</artifactId>-->
+<!--    <version>1.6.2</version>-->
+<!--  </dependency>-->
+    <dependency>
     <groupId>javax</groupId>
     <artifactId>javax.mail</artifactId>
     <version>1.0</version>
     <scope>system</scope>
     <systemPath>${basedir}/src/main/webapp/WEB-INF/lib/javax.mail.jar</systemPath>
+  </dependency>
+  <dependency>
+    <groupId>activation</groupId>
+    <artifactId>activation-1.1.1</artifactId>
+    <version>1.0</version>
+    <scope>system</scope>
+    <systemPath>${basedir}/src/main/webapp/WEB-INF/lib/activation-1.1.1.jar</systemPath>
   </dependency>
 </dependencies>
 <build>

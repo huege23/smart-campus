@@ -32,8 +32,8 @@ public class StudentBiz {
         params.add(size);
 
         List<?> list = db.query(sql, params.toArray());
-
-        return Map.of("total", total, "list", list);
+        return list;
+//        return Map.of("total", total, "list", list);
     }
 
 //    public void save(String id, String user_code, String name, String class_name, String email) {

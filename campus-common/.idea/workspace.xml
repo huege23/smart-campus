@@ -9,7 +9,23 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="0c9ea4e5-cfaa-49f3-add8-3b613668eccf" name="更改" comment="忘记密码和注册界面" />
+    <list default="true" id="0c9ea4e5-cfaa-49f3-add8-3b613668eccf" name="更改" comment="忘记密码和注册界面">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/cmp/biz/SignBiz.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/cmp/biz/SignBiz.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/cmp/biz/StudentBiz.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/cmp/biz/StudentBiz.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/cmp/servlet/BaseServlet.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/cmp/servlet/BaseServlet.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/cmp/servlet/SignServlet.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/cmp/servlet/SignServlet.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/webapp/WEB-INF/config.properties" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/webapp/WEB-INF/config.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/webapp/aindex.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/webapp/css/index.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/webapp/css/index.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/webapp/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/webapp/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/campus-common/aindex.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/campus-common/css/index.css" beforeDir="false" afterPath="$PROJECT_DIR$/target/campus-common/css/index.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/campus-common/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/target/campus-common/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -37,6 +53,9 @@
     <option name="FILTER_DEBUG" value="true" />
     <option name="CUSTOM_FILTER" />
   </component>
+  <component name="ProblemsViewState">
+    <option name="selectedTabId" value="CurrentFile" />
+  </component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 6
 }</component>
@@ -45,27 +64,28 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "Maven.campus-common [clean].executor": "Run",
-    "Maven.campus-common [package].executor": "Run",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "Tomcat 服务器.Tomcat 10.1.42.executor": "Run",
-    "git-widget-placeholder": "master",
-    "last_opened_file_path": "D:/IDEA/smart-campus/campus-common/src/main/webapp/WEB-INF/lib",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "project.structure.last.edited": "模块",
-    "project.structure.proportion": "0.0",
-    "project.structure.side.proportion": "0.0",
-    "settings.editor.selected.configurable": "reference.projectsettings.compiler.javacompiler",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Maven.campus-common [clean].executor&quot;: &quot;Run&quot;,
+    &quot;Maven.campus-common [compile].executor&quot;: &quot;Run&quot;,
+    &quot;Maven.campus-common [package].executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;Tomcat 服务器.Tomcat 10.1.42.executor&quot;: &quot;Run&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
+    &quot;last_opened_file_path&quot;: &quot;D:/IDEA/smart-campus/campus-common/src/main/webapp/WEB-INF/lib&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;project.structure.last.edited&quot;: &quot;模块&quot;,
+    &quot;project.structure.proportion&quot;: &quot;0.15&quot;,
+    &quot;project.structure.side.proportion&quot;: &quot;0.2&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;reference.projectsettings.compiler.javacompiler&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="D:\IDEA\smart-campus\campus-common\src\main\webapp\WEB-INF\lib" />
@@ -77,7 +97,9 @@
   </component>
   <component name="RunManager">
     <configuration name="Tomcat 10.1.42" type="#com.intellij.j2ee.web.tomcat.TomcatRunConfigurationFactory" factoryName="Local" APPLICATION_SERVER_NAME="Tomcat 10.1.42" ALTERNATIVE_JRE_ENABLED="false" nameIsGenerated="true">
-      <option name="OPEN_IN_BROWSER_URL" value="http://localhost:8080/campus_common_war_exploded/" />
+      <option name="COMMON_VM_ARGUMENTS" value="-Dfile.encoding=UTF-8" />
+      <option name="UPDATE_ON_FRAME_DEACTIVATION" value="true" />
+      <option name="UPDATE_CLASSES_ON_FRAME_DEACTIVATION" value="true" />
       <option name="UPDATING_POLICY" value="restart-server" />
       <deployment>
         <artifact name="smart-campus:war exploded">
@@ -181,7 +203,8 @@
       <option name="presentableId" value="Default" />
       <updated>1752590503679</updated>
       <workItem from="1752590504774" duration="173000" />
-      <workItem from="1752625962665" duration="24855000" />
+      <workItem from="1752625962665" duration="37963000" />
+      <workItem from="1752708566802" duration="23471000" />
     </task>
     <task id="LOCAL-00001" summary="学生和管理员登录界面">
       <option name="closed" value="true" />
@@ -199,7 +222,15 @@
       <option name="project" value="LOCAL" />
       <updated>1752657600237</updated>
     </task>
-    <option name="localTasksCounter" value="3" />
+    <task id="LOCAL-00003" summary="忘记密码和注册界面">
+      <option name="closed" value="true" />
+      <created>1752658039784</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1752658039784</updated>
+    </task>
+    <option name="localTasksCounter" value="4" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -219,6 +250,7 @@
   <component name="VcsManagerConfiguration">
     <MESSAGE value="用户端和管理端主界面初步设计" />
     <MESSAGE value="学生和管理员登录界面" />
+    <MESSAGE value="Merge remote-tracking branch 'origin/master'&#10;&#10;# Conflicts:&#10;#&#9;campus-common/pom.xml&#10;#&#9;campus-common/src/main/java/com/cmp/biz/SignBiz.java&#10;#&#9;campus-common/src/main/java/com/cmp/servlet/BaseServlet.java&#10;#&#9;campus-common/src/main/java/com/cmp/servlet/SignServlet.java&#10;#&#9;campus-common/src/main/java/com/cmp/util/EmailUtil.java&#10;#&#9;campus-common/src/main/java/com/cmp/vo/SignServlet.java&#10;#&#9;campus-common/src/main/webapp/aindex.html&#10;#&#9;campus-common/target/campus-common/aindex.html" />
     <MESSAGE value="忘记密码和注册界面" />
     <option name="LAST_COMMIT_MESSAGE" value="忘记密码和注册界面" />
     <option name="GROUP_MULTIFILE_MERGE_BY_DIRECTORY" value="true" />
