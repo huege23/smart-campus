@@ -146,33 +146,121 @@ body {
 
 
 
-Vue.component('myFrame', {
+// Vue.component('myFrame', {
+//     template: `
+//     <el-container>
+//             <el-header>
+//                 <div class="flex flex-between" style="width: 100%">
+//                     <h1>智慧校园系统</h1>
+//                     <div class="flex gap-20">
+//                         <el-link :underline="false">登录</el-link>
+//                         <el-link :underline="false">注册</el-link>
+//                         <el-avatar
+//                             size="small"
+//                             src="https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png"
+//                             style="margin-left: 10px; cursor: pointer">
+//                         </el-avatar>
+//                     </div>
+//                 </div>
+//             </el-header>
+//             <el-container>
+//                 <el-aside>
+//                     <slot name="aside"></slot>
+//                 </el-aside>
+//                 <el-main>
+//                     <slot></slot>
+//                 </el-main>
+//             </el-container>
+//             <el-footer>
+//                 © 2025 智慧校园系统 | 技术支持：校园信息中心
+//             </el-footer>
+//         </el-container>`
+// });
+
+// admin-frame
+Vue.component('admin-frame', {
     template: `
     <el-container>
-            <el-header>
-                <div class="flex flex-between" style="width: 100%">
-                    <h1>智慧校园系统</h1>
-                    <div class="flex gap-20">
-                        <el-link :underline="false">登录</el-link>
-                        <el-link :underline="false">注册</el-link>
-                        <el-avatar 
-                            size="small" 
-                            src="https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png"
-                            style="margin-left: 10px; cursor: pointer">
-                        </el-avatar>
-                    </div>
+        <el-header>
+            <div class="flex flex-between" style="width: 100%">
+                <h1>智慧校园系统</h1>
+                <div class="flex gap-20 header-actions">
+                    <el-link :underline="false">登录</el-link>
+                    <el-link :underline="false">注册</el-link>
+                    <el-avatar 
+                        size="small" 
+                        src="https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png"
+                        style="margin-left: 10px; cursor: pointer">
+                    </el-avatar>
                 </div>
-            </el-header>
-            <el-container>
-                <el-aside>
-                    <slot name="aside"></slot>
-                </el-aside>
-                <el-main>
-                    <slot></slot>
-                </el-main>
-            </el-container>
-            <el-footer>
-                © 2025 智慧校园系统 | 技术支持：校园信息中心
-            </el-footer>
-        </el-container>`
+            </div>
+        </el-header>
+        <el-container>
+            <el-aside>
+                <slot name="aside"></slot>
+            </el-aside>
+            <el-main>
+                <slot></slot>
+            </el-main>
+        </el-container>
+        <el-footer>
+            © 2025 智慧校园系统 | 技术支持：校园信息中心
+        </el-footer>
+    </el-container>`
+});
+
+// user-frame
+Vue.component('user-frame', {
+    props: ['unreadCount', 'dialogVisible'],
+    methods: {
+        openDialog() {
+            this.$emit('update:dialogVisible', true);
+        },
+        closeDialog() {
+            this.$emit('update:dialogVisible', false);
+        }
+    },
+    template: `
+    <el-container>
+        <el-header>
+            <div class="flex flex-between" style="width: 100%">
+                <h1>智慧校园系统</h1>
+                <div class="flex gap-20 header-actions">
+                    <!-- 消息图标 -->
+                    <el-badge :value="unreadCount" class="item" v-if="unreadCount > 0">
+                        <el-button icon="el-icon-bell" size="mini" @click="dialogVisible = true"></el-button>
+                    </el-badge>
+                    <el-button icon="el-icon-bell" size="mini" v-else @click="dialogVisible = true"></el-button>
+
+                    <!-- 登录注册 -->
+                    <el-link :underline="false">登录</el-link>
+                    <el-link :underline="false">注册</el-link>
+                    <el-avatar 
+                        size="small" 
+                        src="https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png"
+                        style="margin-left: 10px; cursor: pointer">
+                    </el-avatar>
+                </div>
+            </div>
+
+            <!-- 弹出消息对话框 -->
+            <el-dialog title="我的消息" :visible.sync="dialogVisible" width="50%" :modal="false">
+                <p>你有 {{ unreadCount }} 条未读消息</p>
+                <span slot="footer">
+                    <el-button @click="dialogVisible = false">关闭</el-button>
+                </span>
+            </el-dialog>
+        </el-header>
+        <el-container>
+            <el-aside>
+                <slot name="aside"></slot>
+            </el-aside>
+            <el-main>
+                <slot></slot>
+            </el-main>
+        </el-container>
+        <el-footer>
+            © 2025 智慧校园系统 | 技术支持：校园信息中心
+        </el-footer>
+    </el-container>`
 });

@@ -15,7 +15,9 @@
 </head>
 <body>
 <div id="app">
-    <my-frame>
+    <user-frame
+            :unread-count="unreadCount"
+            :dialog-visible.sync="dialogVisible">
         <template #aside>
             <el-menu @select="selectMenu" v-model="selectMenu">
                 <!-- 一级菜单项 -->
@@ -42,12 +44,14 @@
                 <iframe v-else :src="t.content" style="width: 100%; height: 90%; border: 0"></iframe>
             </el-tab-pane>
         </el-tabs>
-    </my-frame>
+    </user-frame>
 </div>
 <script>
     new Vue({
         el: '#app',
         data:{
+            unreadCount: 0,
+            dialogVisible: false,
             menus: [
                 {
                     title: '个人中心',
@@ -184,6 +188,12 @@
                 }
                 this.selectedMenu = newValue;
             }
+        },
+        mounted() {
+            axios.get('/user/message/unreadCount')
+                .then(res => {
+                    this.unreadCount = res.data.count;
+                });
         }
     })
 </script>
