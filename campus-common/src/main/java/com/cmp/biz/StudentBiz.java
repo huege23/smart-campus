@@ -87,20 +87,6 @@ public class StudentBiz {
 
     }
 
-//    // 添加学生
-//    public boolean insertStudent(String studentId, String name, String className) {
-//        DBHelper db = new DBHelper();
-//        String sql = "INSERT INTO user (user_code, name, class_name, password, role, registered) " +
-//                "VALUES (?, ?, ?, null, 0, false)";
-//        return db.update(sql, studentId, name, className) > 0;
-//    }
-//
-//    // 编辑学生
-//    public boolean updateStudent(String id, String name, String className) {
-//        DBHelper db = new DBHelper();
-//        String sql = "UPDATE user SET name = ?, class_name = ? WHERE id = ?";
-//        return db.update(sql, name, className, id) > 0;
-//    }
 
 
     public Result delete(String id) {
@@ -167,7 +153,13 @@ public class StudentBiz {
         for (int i = 0; i < list.size(); i++) {
             StudentExcel s = list.get(i);
             String rowInfo = "第" + (i + 1) + "行";
+            // 忽略整行都为空的情况
+            if (s.getStudentId() == null && s.getName() == null && s.getClassName() == null) {
+                continue; // 跳过空行
+            }
 
+
+//            System.out.println(s.getStudentId() + s.getName() + s.getClassName());
             // 校验字段
             if (Utils.isEmpty(s.getStudentId()) || Utils.isEmpty(s.getName()) || Utils.isEmpty(s.getClassName())) {
                 errors.add(rowInfo + "：学号/姓名/班级不能为空");
