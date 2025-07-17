@@ -1,0 +1,10 @@
+<changelist name="在进行更新之前于_2025_7_17_15_57_取消提交了更改_[更改]" date="1752739040932" recycled="false" toDelete="true">
+  <option name="PATH" value="$PROJECT_DIR$/.idea/shelf/在进行更新之前于_2025_7_17_15_57_取消提交了更改_[更改]/shelved.patch" />
+  <option name="DESCRIPTION" value="在进行更新之前于 2025/7/17 15:57 取消提交了更改 [更改]" />
+  <binary>
+    <option name="BEFORE_PATH" value="target/campus-common/images/bg.jpg" />
+  </binary>
+  <binary>
+    <option name="BEFORE_PATH" value="target/campus-common/WEB-INF/images/bg.jpg" />
+  </binary>
+</changelist>
