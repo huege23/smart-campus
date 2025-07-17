@@ -6,11 +6,9 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import java.util.Map;
 
-
-@WebServlet("/user/*")
-public class StudentServlet extends BaseServlet {
+@WebServlet("/admin/users/*")
+public class StudentServlet extends com.cmp.servlet.BaseServlet {
 
     private StudentBiz biz = new StudentBiz();
 
