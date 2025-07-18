@@ -179,7 +179,7 @@ body {
 
 // admin-frame
 Vue.component('admin-frame', {
-    props: ['currentUser'],
+    props: ['currentUser', 'logout'],
     methods:{
         logout() {
             this.$emit('logout'); // 触发父组件的logout事件

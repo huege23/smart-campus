@@ -15,7 +15,7 @@
 </head>
 <body>
 <div id="app">
-    <admin-frame>
+    <admin-frame :current-user="currentUser" ref="a">
         <template #aside>
             <el-menu @select="selectMenu" v-model="selectMenu">
                 <el-submenu v-for="menu in menus" :index="menu.name" :key="menu.name">
