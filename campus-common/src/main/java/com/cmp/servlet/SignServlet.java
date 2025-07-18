@@ -22,13 +22,17 @@ public class SignServlet extends BaseServlet {
         HttpSession session = req.getSession();
         String sessionVcode = (String) session.getAttribute("vcode");
 
-        return signBiz.StudentLogin(
+
+        Result result = signBiz.studentLogin(
                 req.getParameter("id"),
-                req.getParameter("name"),
                 req.getParameter("pwd"),
                 req.getParameter("vcode"),
                 sessionVcode
         );
+        if (result.getCode() == 1) {
+            req.getSession().setAttribute("currentUser", result.getData());
+        }
+        return result;
     }
 
     /**
@@ -36,10 +40,16 @@ public class SignServlet extends BaseServlet {
      * 路径: POST sign/admin
      */
     public Result admin(HttpServletRequest req, HttpServletResponse resp) {
-        return signBiz.AdminLogin(
+        Result result = signBiz.adminLogin(
                 req.getParameter("id"),
                 req.getParameter("name"),
                 req.getParameter("pwd")
         );
+        if (result.getCode() == 1) {
+            // 登录成功，写入 Session
+            req.getSession().setAttribute("currentUser", result.getData());
+        }
+        return result;
+
     }
 }

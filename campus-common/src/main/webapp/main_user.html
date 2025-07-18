@@ -47,7 +47,7 @@
     </user-frame>
 </div>
 <script>
-    new Vue({
+    var b = new Vue({
         el: '#app',
         data:{
             unreadCount: 0,
@@ -194,6 +194,18 @@
                 .then(res => {
                     this.unreadCount = res.data.count;
                 });
+            axios.get('/user/info').then(res => {
+                if (res.data.code === 1) {
+                    const user = res.data.data;
+                    if (user.role !== 0) {  // 判断是否是学生（role == 0）
+                        alert('无权限访问用户端');
+                        window.location.href = 'index.html';
+                    }
+                } else {
+                    alert('请先登录');
+                    window.location.href = 'index.html';
+                }
+            });
         }
     })
 </script>

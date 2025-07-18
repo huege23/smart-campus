@@ -179,18 +179,35 @@ body {
 
 // admin-frame
 Vue.component('admin-frame', {
+    props: ['currentUser'],
+    methods:{
+        logout() {
+            this.$emit('logout'); // 触发父组件的logout事件
+        },
+        handleAvatarClick() {
+            // 可以在这里添加头像点击后的菜单
+            this.$confirm('确定要退出登录吗?', '提示', {
+                confirmButtonText: '确定',
+                cancelButtonText: '取消',
+                type: 'warning'
+            }).then(() => {
+                this.logout();
+            }).catch(() => {});
+        }
+    },
     template: `
     <el-container>
         <el-header>
             <div class="flex flex-between" style="width: 100%">
                 <h1>智慧校园系统</h1>
                 <div class="flex gap-20 header-actions">
-                    <el-link :underline="false">登录</el-link>
-                    <el-link :underline="false">注册</el-link>
+                <span>欢迎，{{ currentUser ? currentUser.name : '未登录' }}</span>  <!-- 显示当前用户的姓名 -->                    
+                <el-link :underline="false" @click="logout">退出</el-link>  <!-- 添加退出功能 -->
                     <el-avatar 
                         size="small" 
                         src="https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png"
-                        style="margin-left: 10px; cursor: pointer">
+                        style="margin-left: 10px; cursor: pointer"
+                        @click="handleAvatarClick">
                     </el-avatar>
                 </div>
             </div>

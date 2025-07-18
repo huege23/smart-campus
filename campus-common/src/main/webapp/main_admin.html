@@ -40,9 +40,10 @@
 </div>
 
 <script>
-    new Vue({
+    var a = new Vue({
         el: '#app',
         data:{
+            currentUser: null,
             menus: [
                 {
                     title: '系统管理',
@@ -167,6 +168,32 @@
                 if (tabName === '0') return;
                 this.tabs = this.tabs.filter(t => t.name !== tabName);
                 this.selectedTab = '0';
+            },
+            logout() {
+                axios.get('/sign/logout').then(() => {
+                    window.location.href = 'index.html';
+                }).catch(error => {
+                    console.error('登出失败:', error);
+                    window.location.href = 'index.html';
+                });
+            },
+            fetchUserInfo() {
+                axios.get('user/info').then(res => {
+                    if (res.data.code === 1) {
+                        this.currentUser = res.data.data;
+
+                        if (this.currentUser.role !== 1) {
+                            alert('无权限访问管理员后台');
+                            window.location.href = 'index.html';
+                        }
+                    } else {
+                        alert('请先登录');
+                        window.location.href = 'index.html';
+                    }
+                }).catch(error => {
+                    console.error('获取用户信息失败:', error);
+                    window.location.href = 'index.html';
+                });
             }
         },
         watch: {
@@ -174,8 +201,21 @@
                 if (newValue === '0') return;
                 this.selectedMenu = newValue;
             }
+        },
+
+        // 页面挂载时获取用户信息并验证身份
+        mounted() {
+            this.fetchUserInfo();
         }
+
     });
 </script>
 </body>
 </html>
+
+
+<!--登出时的前端调用-->
+<!--axios.get('/sign/logout').then(() => {-->
+<!--window.location.href = 'index.html';-->
+<!--});-->
+

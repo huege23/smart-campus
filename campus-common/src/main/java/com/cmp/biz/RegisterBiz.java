@@ -51,34 +51,43 @@ public class RegisterBiz {
     private Result checkIfStudentExists(String studentId, String realName,
                                         String password, String email) {
         try {
-            // 1. 检查学号是否存在
-            String checkIdSql = "SELECT * FROM user WHERE user_code = ?";
+            // 1. 检查学号是否存在 - 修改为只检查学号
+            String checkIdSql = "SELECT COUNT(*) FROM user WHERE user_code = ?";
             int idCount = db.count(checkIdSql, studentId);
 
             if (idCount == 0) {
-                return new Result(-1, "非法账号", null);
+                return new Result(-1, "学号不存在", null);
             }
-            // 2. 检查是否已注册
-            String checkStatusSql = "SELECT * FROM user WHERE user_code = ? AND registered = TRUE";
+
+            // 2. 检查姓名是否匹配 - 新增单独检查
+            String checkNameSql = "SELECT COUNT(*) FROM user WHERE user_code = ? AND name = ?";
+            int nameMatchCount = db.count(checkNameSql, studentId, realName.trim());
+
+            if (nameMatchCount == 0) {
+                return new Result(-1, "姓名与学号不匹配", null);
+            }
+
+            // 3. 检查是否已注册
+            String checkStatusSql = "SELECT COUNT(*) FROM user WHERE user_code = ? AND registered = TRUE";
             int registeredCount = db.count(checkStatusSql, studentId);
 
             if (registeredCount > 0) {
                 return new Result(-1, "该账号已被注册", null);
             }
 
-            // 3. 保存学生信息
-            boolean success = saveStudent(studentId, realName, password, email);
+            // 4. 保存学生信息
+            boolean success = saveStudent(studentId, password, email);
             return success ?
                     new Result(1, "注册成功", null) :
                     new Result(0, "注册失败，请重试", null);
         } catch (Exception e) {
+            e.printStackTrace(); // 添加日志
             return new Result(-500, "系统错误: " + e.getMessage(), null);
         }
     }
-
-    private boolean saveStudent(String studentId, String realName,
+    private boolean saveStudent(String studentId,
                                 String password, String email) {
-        String sql = "UPDATE user SET name=?, password=?, email=?, register_time=NOW(), registered=TRUE WHERE user_code=?";
-        return db.update(sql, realName, password, email, studentId) > 0;
+        String sql = "UPDATE user SET password=?, email=?, register_time=NOW(), registered=TRUE WHERE user_code=?";
+        return db.update(sql , password, email, studentId) > 0;
     }
 }
