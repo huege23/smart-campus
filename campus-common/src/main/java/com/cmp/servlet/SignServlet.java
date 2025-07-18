@@ -1,44 +1,45 @@
 package com.cmp.servlet;
-import com.google.gson.Gson;
+
 import com.cmp.biz.SignBiz;
 import com.cmp.vo.Result;
-import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.*;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
-import java.io.IOException;
-
-@WebServlet("/sign")
-public class SignServlet extends HttpServlet {
+/**
+ * 区分为用户和管理员不同的路径
+ */
+@WebServlet("/sign/*")
+public class SignServlet extends BaseServlet {
     private final SignBiz signBiz = new SignBiz();
-    private final Gson gson = new Gson();
 
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp)
-            throws ServletException, IOException {
-        String type = req.getParameter("type"); // 区分登录类型
-        String id = req.getParameter("id");
-        String name = req.getParameter("name");
-        String pwd = req.getParameter("pwd");
-        String vcode = req.getParameter("vcode");
-
-        Result result;
+    /**
+     * 学生登录接口
+     * 路径: POST sign/student
+     */
+    public Result student(HttpServletRequest req, HttpServletResponse resp) {
         HttpSession session = req.getSession();
+        String sessionVcode = (String) session.getAttribute("vcode");
 
-        // 检查type参数
-        if (type == null || (!"student".equals(type) && !"admin".equals(type))) {
-            result = new Result(-1, "无效的登录类型", null);
-        } else if ("student".equals(type)) {
-            // 学生登录
-            String sessionVcode = (String) session.getAttribute("vcode");
-            result = signBiz.StudentLogin(id, name, pwd, vcode, sessionVcode);
-        } else {
-            // 管理员登录
-            result = signBiz.AdminLogin(id, name, pwd);
-        }
+        return signBiz.StudentLogin(
+                req.getParameter("id"),
+                req.getParameter("name"),
+                req.getParameter("pwd"),
+                req.getParameter("vcode"),
+                sessionVcode
+        );
+    }
 
-        // 返回JSON结果
-        resp.setContentType("application/json");
-        resp.setCharacterEncoding("UTF-8");
-        resp.getWriter().print(gson.toJson(result));
+    /**
+     * 管理员登录接口
+     * 路径: POST sign/admin
+     */
+    public Result admin(HttpServletRequest req, HttpServletResponse resp) {
+        return signBiz.AdminLogin(
+                req.getParameter("id"),
+                req.getParameter("name"),
+                req.getParameter("pwd")
+        );
     }
 }

@@ -8,7 +8,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 
 @WebServlet("/admin/users/*")
-public class StudentServlet extends com.cmp.servlet.BaseServlet {
+public class StudentServlet extends BaseServlet {
 
     private StudentBiz biz = new StudentBiz();
 
