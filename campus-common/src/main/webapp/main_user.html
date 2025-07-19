@@ -14,10 +14,9 @@
     </style>
 </head>
 <body>
+<!--:unread-count="unreadCount"-->
 <div id="app">
-    <user-frame
-            :unread-count="unreadCount"
-            :dialog-visible.sync="dialogVisible">
+    <user-frame :current-user="currentUser" ref="b" :dialog-visible.sync="dialogVisible">
         <template #aside>
             <el-menu @select="selectMenu" v-model="selectMenu">
                 <!-- 一级菜单项 -->
@@ -46,11 +45,12 @@
         </el-tabs>
     </user-frame>
 </div>
+<!--unreadCount: 0,-->
 <script>
     var b = new Vue({
         el: '#app',
         data:{
-            unreadCount: 0,
+            currentUser: null,
             dialogVisible: false,
             menus: [
                 {
@@ -179,7 +179,35 @@
                 // 找到要删除的标签页
                 this.tabs = this.tabs.filter(t=>t.name !== tabName);
                 this.selectedTab = '0';
-            }
+            },
+            fetchUserInfo() {
+                // TODO 消息通知 未读消息统计
+                // axios.get('user/message/unreadCount')
+                //     .then(res => {
+                //         this.unreadCount = res.data.count;
+                //     });
+                axios.get('user/info').then(res => {
+                    if (res.data.code === 1) {
+                        this.currentUser = res.data.data;
+                        if (user.role !== 0) {  // 判断是否是学生（role == 0）
+                            alert('无权限访问用户端');
+                            window.location.href = 'index.html';
+                        }
+                    } else {
+                        alert('请先登录');
+                        // 跳转（重定向）到当前网站根目录下的 index.html 页面
+                        window.location.href = 'index.html';
+                    }
+                });
+            },
+            logout() {
+                axios.get('/sign/logout').then(() => {
+                    window.location.href = 'index.html';
+                }).catch(error => {
+                    console.error('登出失败:', error);
+                    window.location.href = 'index.html';
+                });
+            },
         },
         watch: {
             selectedTab(newValue, oldValue){
@@ -189,23 +217,9 @@
                 this.selectedMenu = newValue;
             }
         },
+        // 页面挂载时获取用户信息并验证身份
         mounted() {
-            axios.get('/user/message/unreadCount')
-                .then(res => {
-                    this.unreadCount = res.data.count;
-                });
-            axios.get('/user/info').then(res => {
-                if (res.data.code === 1) {
-                    const user = res.data.data;
-                    if (user.role !== 0) {  // 判断是否是学生（role == 0）
-                        alert('无权限访问用户端');
-                        window.location.href = 'index.html';
-                    }
-                } else {
-                    alert('请先登录');
-                    window.location.href = 'index.html';
-                }
-            });
+            this.fetchUserInfo();
         }
     })
 </script>

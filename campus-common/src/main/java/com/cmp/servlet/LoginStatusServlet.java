@@ -1,5 +1,6 @@
 package com.cmp.servlet;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -20,7 +21,7 @@ public class LoginStatusServlet extends BaseServlet {
             resp.getWriter().write("{\"code\":-1, \"msg\":\"未登录\"}");
         } else {
             // 返回当前登录用户信息
-            com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+            ObjectMapper mapper = new ObjectMapper();
             resp.getWriter().write(mapper.writeValueAsString(
                     new com.cmp.vo.Result(1, "已登录", currentUser)
             ));

@@ -179,19 +179,19 @@ body {
 
 // admin-frame
 Vue.component('admin-frame', {
-    props: ['currentUser', 'logout'],
+    props: ['currentUser'],
     methods:{
         logout() {
             this.$emit('logout'); // 触发父组件的logout事件
         },
-        handleAvatarClick() {
-            // 可以在这里添加头像点击后的菜单
+        handleLogout() {
             this.$confirm('确定要退出登录吗?', '提示', {
                 confirmButtonText: '确定',
                 cancelButtonText: '取消',
                 type: 'warning'
             }).then(() => {
-                this.logout();
+                // 调用父组件的logout方法
+                this.$parent.logout();
             }).catch(() => {});
         }
     },
@@ -202,12 +202,12 @@ Vue.component('admin-frame', {
                 <h1>智慧校园系统</h1>
                 <div class="flex gap-20 header-actions">
                 <span>欢迎，{{ currentUser ? currentUser.name : '未登录' }}</span>  <!-- 显示当前用户的姓名 -->                    
-                <el-link :underline="false" @click="logout">退出</el-link>  <!-- 添加退出功能 -->
+                <el-link :underline="false" @click="handleLogout">退出</el-link>  <!-- 添加退出功能 -->
                     <el-avatar 
                         size="small" 
                         src="https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png"
-                        style="margin-left: 10px; cursor: pointer"
-                        @click="handleAvatarClick">
+                        style="margin-left: 10px; cursor: pointer">
+<!--                        @click="handleAvatarClick">-->
                     </el-avatar>
                 </div>
             </div>
@@ -226,15 +226,30 @@ Vue.component('admin-frame', {
     </el-container>`
 });
 
+
+
+
+
 // user-frame
 Vue.component('user-frame', {
-    props: ['unreadCount', 'dialogVisible'],
+    // props: [ 'currentUser', 'unreadCount', 'dialogVisible'],
+    props: [ 'currentUser', 'dialogVisible'],
     methods: {
         openDialog() {
             this.$emit('update:dialogVisible', true);
         },
         closeDialog() {
             this.$emit('update:dialogVisible', false);
+        },
+        handleLogout() {
+            this.$confirm('确定要退出登录吗?', '提示', {
+                confirmButtonText: '确定',
+                cancelButtonText: '取消',
+                type: 'warning'
+            }).then(() => {
+                // 调用父组件的logout方法
+                this.$parent.logout();
+            }).catch(() => {});
         }
     },
     template: `
@@ -244,14 +259,15 @@ Vue.component('user-frame', {
                 <h1>智慧校园系统</h1>
                 <div class="flex gap-20 header-actions">
                     <!-- 消息图标 -->
-                    <el-badge :value="unreadCount" class="item" v-if="unreadCount > 0">
-                        <el-button icon="el-icon-bell" size="mini" @click="dialogVisible = true"></el-button>
-                    </el-badge>
-                    <el-button icon="el-icon-bell" size="mini" v-else @click="dialogVisible = true"></el-button>
+                    
+<!--                    <el-badge :value="unreadCount" class="item" v-if="unreadCount > 0">-->
+<!--                    <el-badge class="item">-->
+<!--                        <el-button icon="el-icon-bell" size="mini" @click="dialogVisible = true"></el-button>-->
+<!--                    </el-badge>-->
+<!--                    <el-button icon="el-icon-bell" size="mini" v-else @click="dialogVisible = true"></el-button>-->
+                    <span>欢迎，{{ currentUser ? currentUser.name : '未登录' }}</span>  <!-- 显示当前用户的姓名 --> 
+                    <el-link :underline="false" @click="handleLogout">退出</el-link>  <!-- 添加退出功能 -->
 
-                    <!-- 登录注册 -->
-                    <el-link :underline="false">登录</el-link>
-                    <el-link :underline="false">注册</el-link>
                     <el-avatar 
                         size="small" 
                         src="https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png"
@@ -262,7 +278,7 @@ Vue.component('user-frame', {
 
             <!-- 弹出消息对话框 -->
             <el-dialog title="我的消息" :visible.sync="dialogVisible" width="50%" :modal="false">
-                <p>你有 {{ unreadCount }} 条未读消息</p>
+<!--                <p>你有 {{ unreadCount }} 条未读消息</p>-->
                 <span slot="footer">
                     <el-button @click="dialogVisible = false">关闭</el-button>
                 </span>
