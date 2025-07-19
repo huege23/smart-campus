@@ -32,4 +32,12 @@ public class StudentServlet extends BaseServlet {
         String id = req.getParameter("id");
         return biz.delete(id);
     }
+
+
+    public Object querySendUsers(HttpServletRequest req, HttpServletResponse resp) {
+        String keyword = req.getParameter("keyword");  // 学号关键字
+        return biz.querySendUsers(keyword);  // 查询学生方法，返回符合条件的学生列表
+    }
+
+
 }

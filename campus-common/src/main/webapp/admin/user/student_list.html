@@ -39,6 +39,13 @@
         .registered-tag {
             margin-left: 10px;
         }
+        .el-table-column__header,
+        .el-table-column__cell {
+            white-space: nowrap;  /* 防止换行 */
+            overflow: hidden;     /* 超出部分隐藏 */
+            text-overflow: ellipsis; /* 显示省略号 */
+        }
+
     </style>
 </head>
 <body>
@@ -71,7 +78,7 @@
         <el-main>
             <el-table :data="students" border style="width: 100%" v-loading="loading">
                 <el-table-column prop="id" label="ID" width="80" align="center"></el-table-column>
-                <el-table-column prop="studentId" label="学号" width="150" align="center"></el-table-column>
+                <el-table-column prop="studentId" label="学号" width="130" align="center"></el-table-column>
                 <el-table-column prop="name" label="姓名" width="120" align="center"></el-table-column>
                 <el-table-column prop="className" label="班级" width="160" align="center"></el-table-column>
                 <el-table-column prop="email" label="邮箱" align="center">
@@ -88,7 +95,7 @@
                 </el-table-column>
                 <el-table-column prop="registerTime" label="注册时间" width="200" align="center">
                     <template slot-scope="scope">
-                        {{ scope.row.registerTime || '未注册' }}
+                        {{ scope.row.registerTime ? scope.row.registerTime : '尚未注册' }}
                     </template>
                 </el-table-column>
                 <el-table-column label="操作" width="180" align="center">
@@ -284,7 +291,7 @@
                         className: item.class_name,
                         email: item.email,
                         registered: item.registered,
-                        registerTime: item.created_at,
+                        registerTime: item.register_time || '尚未注册',
                         id: item.id
                     }));
                     this.total = res.data.total;

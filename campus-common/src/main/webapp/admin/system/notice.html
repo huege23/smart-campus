@@ -40,6 +40,22 @@
                 justify-content: flex-start;
             }
         }
+        /* 去除 el-dialog 背景遮罩层的黑色 */
+        .el-overlay {
+            background-color: rgba(0, 0, 0, 0) !important; /* 设置透明背景 */
+        }
+        /* 强制固定列宽并处理超出内容 */
+        .el-table th, .el-table td {
+            white-space: nowrap; /* 防止内容换行 */
+            overflow: hidden;    /* 隐藏超出部分 */
+            text-overflow: ellipsis; /* 显示省略号 */
+        }
+
+        /* 如果不希望表格自动缩放，可以使用固定宽度 */
+        .el-table {
+            width: 100%;
+            table-layout: fixed;  /* 固定表格布局，防止自动伸缩 */
+        }
     </style>
 </head>
 <body>
@@ -106,34 +122,57 @@
     <!-- 新增/编辑通知弹窗 -->
     <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="60%">
         <el-form :model="form" ref="form" label-width="100px">
-            <el-form-item label="标题" prop="title" :rules="rules.title">
-                <el-input v-model="form.title"></el-input>
-            </el-form-item>
-            <el-form-item label="内容" prop="content" :rules="rules.content">
-                <el-input type="textarea" v-model="form.content" rows="4"></el-input>
-            </el-form-item>
-            <el-select v-model="form.type" placeholder="请选择通知类型" @change="onTypeChange">
-                <el-option label="公告" :value="0"></el-option>
-                <el-option label="通知" :value="1"></el-option>
-            </el-select>
+            <!-- 类型 -->
+            <el-row>
+                <el-col :span="24">
+                    <el-form-item label="类型" prop="type" :rules="rules.type">
+                        <el-select v-model="form.type" placeholder="请选择通知类型">
+                            <el-option label="公告" :value="0"></el-option>
+                            <el-option label="通知" :value="1"></el-option>
+                        </el-select>
+                    </el-form-item>
+                </el-col>
+            </el-row>
+
+            <!-- 标题 -->
+            <el-row>
+                <el-col :span="24">
+                    <el-form-item label="标题" prop="title" :rules="rules.title">
+                        <el-input v-model="form.title"></el-input>
+                    </el-form-item>
+                </el-col>
+            </el-row>
+
+            <!-- 内容 -->
+            <el-row>
+                <el-col :span="24">
+                    <el-form-item label="内容" prop="content" :rules="rules.content">
+                        <el-input type="textarea" v-model="form.content" rows="4"></el-input>
+                    </el-form-item>
+                </el-col>
+            </el-row>
+
 
             <!-- 接收人选择，仅在通知时显示 -->
             <el-form-item label="接收人" v-if="form.type == 1">
                 <el-input placeholder="学号搜索" v-model="searchKeyword" @input="loadUsers"></el-input>
                 <el-table :data="userList" @selection-change="onUserSelect" max-height="200" align="center">
                     <el-table-column type="selection" width="50" align="center"></el-table-column>
-                    <el-table-column prop="id" label="用户ID" width="80" align="center"></el-table-column>
-                    <el-table-column prop="user_code" label="学号" align="center"></el-table-column>
-                    <el-table-column prop="name" label="姓名" width="150" align="center"></el-table-column>
-                    <el-table-column prop="class_name" label="班级" width="200" align="center"></el-table-column>
+                    <el-table-column prop="id" label="ID" width="40" align="center"></el-table-column>
+                    <el-table-column prop="user_code" label="学号" align="center" :width="130"></el-table-column>
+                    <el-table-column prop="name" label="姓名" width="100" align="center"></el-table-column>
+                    <el-table-column prop="class_name" label="班级" width="150" align="center"></el-table-column>
                 </el-table>
             </el-form-item>
         </el-form>
+        </el-form>
+
         <span slot="footer" class="dialog-footer">
-            <el-button @click="dialogVisible = false">取 消</el-button>
-            <el-button type="primary" @click="submitForm">确 定</el-button>
-        </span>
+        <el-button @click="dialogVisible = false">取 消</el-button>
+        <el-button type="primary" @click="submitForm">确 定</el-button>
+    </span>
     </el-dialog>
+
 </div>
 
 <script>
@@ -207,6 +246,10 @@
             submitForm() {
                 this.$refs.form.validate(valid => {
                     if (!valid) return;
+                    if (this.form.type === 1 && this.form.receiverIds.length === 0) {
+                        this.$message.error('请至少选择一个接收人'); // 提示错误信息
+                        return;
+                    }
                     if (this.form.type === 1) {
                         this.form.receiverIds = this.selectedUserList.map(user => user.id);
                     }
@@ -229,7 +272,8 @@
             },
             handleBatchDelete() {
                 const selectedIds = this.selectedRows.map(item => item.id);
-                axios.post('/admin/messages/deleteBatch', { ids: selectedIds }).then(() => {
+                axios.post('../../admin/messages/deleteBatch', { ids: selectedIds }
+                ).then(() => {
                     this.queryMessages();
                     this.$message.success('通知已删除');
                 }).catch(() => {
@@ -244,11 +288,17 @@
                     this.loadUsers();
                 }
             },
+
             loadUsers() {
-                axios.get('/admin/user/registered', {
+                axios.get("../../admin/users/querySendUsers", {
                     params: { keyword: this.searchKeyword }
                 }).then(res => {
-                    this.userList = res.data;
+                    this.userList = res.data.list.map(item => ({
+                        id: item.id,
+                        user_code: item.user_code,
+                        name: item.name,
+                        class_name: item.class_name
+                    }));
                 });
             },
             onUserSelect(val) {
@@ -256,12 +306,12 @@
             },
             // 防抖 输入时不用频繁刷新表格
             loadUsers: _.debounce(function () {
-                axios.get('/admin/user/registered', {
+                axios.get("../../admin/users/querySendUsers", {
                     params: { keyword: this.searchKeyword }
                 }).then(res => {
                     this.userList = res.data;
                 });
-            }, 300)
+            }, 600)
 
         },
         created() {

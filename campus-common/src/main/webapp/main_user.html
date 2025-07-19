@@ -189,7 +189,7 @@
                 axios.get('user/info').then(res => {
                     if (res.data.code === 1) {
                         this.currentUser = res.data.data;
-                        if (user.role !== 0) {  // 判断是否是学生（role == 0）
+                        if (this.currentUser.role !== 0) {  // 判断是否是学生（role == 0）
                             alert('无权限访问用户端');
                             window.location.href = 'index.html';
                         }

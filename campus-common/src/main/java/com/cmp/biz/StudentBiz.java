@@ -1,5 +1,6 @@
 package com.cmp.biz;
 
+import com.cmp.entity.Student;
 import com.cmp.excel.StudentExcel;
 import com.cmp.util.DBHelper;
 import com.cmp.util.Utils;
@@ -202,7 +203,13 @@ public class StudentBiz {
     }
 
 
+    public List<Map<String, Object>> querySendUsers(String keyword) {
+        DBHelper db = new DBHelper();
+        String sql = "SELECT id, user_code, name, class_name FROM user WHERE role = 0 AND user_code LIKE concat('%', ?, '%')";
 
+        // 执行查询
+        List<Map<String, Object>> resultList = db.query(sql, new Object[]{keyword});
 
-
+        return resultList;
+    }
 }
