@@ -203,6 +203,10 @@
         methods: {
             handleSearch() {
                 this.currentPage = 1;
+                if (this.searchParams.type !== 'ALL') {
+                    // 如果 type 不是 'ALL'，则将其转为整数类型
+                    this.searchParams.type = parseInt(this.searchParams.type);
+                }
                 this.queryMessages();
             },
             resetSearch() {
@@ -212,7 +216,7 @@
             queryMessages() {
                 this.loading = true;
                 const { title, type, dateRange } = this.searchParams;
-                axios.get('/admin/messages/query', {
+                axios.get('../../admin/messages/query', {
                     params: {
                         title,
                         type,
@@ -246,14 +250,14 @@
             submitForm() {
                 this.$refs.form.validate(valid => {
                     if (!valid) return;
+                    // if (this.form.type === 1) {
+                    //     this.form.receiverIds = this.selectedUserList.map(user => user.id);
+                    // }
                     if (this.form.type === 1 && this.form.receiverIds.length === 0) {
                         this.$message.error('请至少选择一个接收人'); // 提示错误信息
                         return;
                     }
-                    if (this.form.type === 1) {
-                        this.form.receiverIds = this.selectedUserList.map(user => user.id);
-                    }
-                    axios.post('/admin/messages/save', this.form).then(() => {
+                    axios.post('../../admin/messages/save', this.form).then(() => {
                         this.dialogVisible = false;
                         this.queryMessages();
                         this.$message.success('通知发布成功');
@@ -302,7 +306,12 @@
                 });
             },
             onUserSelect(val) {
+                // 确保选中的用户 ID 被添加到 form.receiverIds 数组中
                 this.selectedUserList = val;
+                this.form.receiverIds = val.map(user => user.id); // 确保将 ID 存储到 receiverIds 数组中
+
+                // 打印选中的 ID，查看是否正确返回
+                console.log("Selected User IDs:", this.form.receiverIds);
             },
             // 防抖 输入时不用频繁刷新表格
             loadUsers: _.debounce(function () {

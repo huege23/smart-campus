@@ -1,5 +1,6 @@
 package com.cmp.servlet;
 
+import com.cmp.vo.Result;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -19,7 +20,7 @@ public class AdminInfoServlet extends BaseServlet {
         } else {
             // 返回当前登录的管理员信息
             ObjectMapper mapper = new ObjectMapper();
-            resp.getWriter().write(mapper.writeValueAsString(new com.cmp.vo.Result(1, "已登录", currentUser)));
+            resp.getWriter().write(mapper.writeValueAsString(new Result(1, "已登录", currentUser)));
         }
     }
 }
