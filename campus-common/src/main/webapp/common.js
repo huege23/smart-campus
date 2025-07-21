@@ -204,39 +204,6 @@ body {
 }
 </style>`);
 
-
-
-// Vue.component('myFrame', {
-//     template: `
-//     <el-container>
-//             <el-header>
-//                 <div class="flex flex-between" style="width: 100%">
-//                     <h1>智慧校园系统</h1>
-//                     <div class="flex gap-20">
-//                         <el-link :underline="false">登录</el-link>
-//                         <el-link :underline="false">注册</el-link>
-//                         <el-avatar
-//                             size="small"
-//                             src="https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png"
-//                             style="margin-left: 10px; cursor: pointer">
-//                         </el-avatar>
-//                     </div>
-//                 </div>
-//             </el-header>
-//             <el-container>
-//                 <el-aside>
-//                     <slot name="aside"></slot>
-//                 </el-aside>
-//                 <el-main>
-//                     <slot></slot>
-//                 </el-main>
-//             </el-container>
-//             <el-footer>
-//                 © 2025 智慧校园系统 | 技术支持：校园信息中心
-//             </el-footer>
-//         </el-container>`
-// });
-
 // admin-frame
 Vue.component('admin-frame', {
     props: ['currentUser'],
@@ -368,9 +335,9 @@ Vue.component('user-frame', {
                 <div class="flex gap-20 header-actions">
                     <!-- 消息图标 -->
                 <el-badge :value="unreadCount" v-if="unreadCount > 0">
-                    <el-button icon="el-icon-bell" size="small" @click="dialogVisible = true" />
+                    <el-button icon="el-icon-bell" size="small" @click="openDialog" />
                 </el-badge>
-                <el-button v-else icon="el-icon-bell" size="small" @click="dialogVisible = true" />
+                <el-button v-else icon="el-icon-bell" size="small" @click="openDialog" />
 
                     <span>欢迎，{{ currentUser ? currentUser.name : '未登录' }}</span>  <!-- 显示当前用户的姓名 --> 
                     <el-link :underline="false" @click="handleLogout">退出</el-link>  <!-- 添加退出功能 -->
@@ -412,7 +379,7 @@ Vue.component('user-frame', {
             
             <div slot="footer">
                 <el-button @click="markAllAsRead" v-if="hasUnread">全部标为已读</el-button>
-                <el-button @click="dialogVisible = false">关闭</el-button>
+                <el-button @click="closeDialog">关闭</el-button>
             </div>
         </el-dialog>
 
@@ -434,32 +401,34 @@ Vue.component('user-frame', {
 Vue.component('message-list', {
     props: ['messages'],
     template: `
-        <el-list v-if="messages.length > 0" class="message-container">
-            <el-list-item v-for="message in messages" :key="message.id" 
-                         :class="['message-item', {read: message.read_flag}]">
-                <div class="message-content">
-                    <div class="message-header">
-                        <el-tag size="mini" :type="message.type === 0 ? 'primary' : 'success'">
-                            {{ message.type === 0 ? '公告' : '通知' }}
-                        </el-tag>
-                        <h4>{{ message.title }}</h4>
-                        <span class="message-time">{{ formatTime(message.updated_at) }}</span>
-                    </div>
-                    <p class="message-text">{{ message.content }}</p>
-                    <div class="message-actions">
-                        <el-button size="mini" v-if="!message.read_flag" 
-                                  @click="$emit('read', message.id)">
-                            标为已读
-                        </el-button>
-                        <el-button size="mini" type="text" 
-                                  @click="$emit('detail', message)">
-                            查看详情
-                        </el-button>
+        <div class="message-container">
+            <template v-if="messages.length > 0">
+                <div v-for="message in messages" :key="message.id" 
+                     :class="['message-item', {read: message.read_flag}]">
+                    <div class="message-content">
+                        <div class="message-header">
+                            <el-tag size="mini" :type="message.type === 0 ? 'primary' : 'success'">
+                                {{ message.type === 0 ? '公告' : '通知' }}
+                            </el-tag>
+                            <h4>{{ message.title }}</h4>
+                            <span class="message-time">{{ formatTime(message.updated_at) }}</span>
+                        </div>
+                        <p class="message-text">{{ message.content }}</p>
+                        <div class="message-actions">
+                            <el-button size="mini" v-if="!message.read_flag" 
+                                      @click="$emit('read', message.id)">
+                                标为已读
+                            </el-button>
+                            <el-button size="mini" type="text" 
+                                      @click="$emit('detail', message)">
+                                查看详情
+                            </el-button>
+                        </div>
                     </div>
                 </div>
-            </el-list-item>
-        </el-list>
-        <el-empty v-else description="暂无消息"></el-empty>
+            </template>
+            <el-alert v-else title="暂无消息" type="info" :closable="false"></el-alert>
+        </div>
     `,
     methods: {
         formatTime(time) {
