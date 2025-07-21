@@ -27,6 +27,18 @@ public class MessageDaoImpl implements MessageDao {
         return db.update(sql, msg.getTitle(), msg.getContent(), msg.getType(), msg.getSenderId(), msg.getReceiverId());
     }
 
+    // 查询所有已注册用户的ID
+    @Override
+    public List<Integer> findAllRegisteredUserIds() {
+        String sql = "SELECT id FROM user WHERE registered = true AND role = 0";  // 查询已注册用户的ID
+        List<Map<String, Object>> result = db.query(sql);
+        List<Integer> userIds = new ArrayList<>();
+        for (Map<String, Object> row : result) {
+            userIds.add((Integer) row.get("id"));
+        }
+        return userIds;
+    }
+
     @Override
     public void saveByGroup(List<Message> messages) {
         String sql = "INSERT INTO message (title, content, type, sender_id, receiver_id) VALUES (?, ?, ?, ?, ?)";

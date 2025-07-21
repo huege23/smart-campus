@@ -40,11 +40,18 @@ public class MessageServlet extends BaseServlet {
         msg.setType((Integer) jsonMap.get("type")); // 前端传数字
         msg.setSenderId(adminId);
 
-        // 3. 如果是通知，取 receiverIds 列表
+        // 如果是通知，取 receiverIds 列表
         List<Integer> receiverIds = new ArrayList<>();
         if (msg.getType() == 1 && jsonMap.get("receiverIds") != null) {
             receiverIds = (List<Integer>) jsonMap.get("receiverIds");
         }
+        // 如果是公告，则所有已注册用户都放到receiverIds列表中
+        // 如果是公告，则所有已注册用户都放到receiverIds列表中
+        if (msg.getType() == 0) {
+            receiverIds = biz.getAllRegisteredUserIds();  // 通过业务层获取所有已注册用户的ID
+        }
+
+
 
         // 4. 调用业务逻辑
         new MessageBiz().save(msg, receiverIds, adminId);

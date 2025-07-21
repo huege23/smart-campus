@@ -12,16 +12,41 @@ public class MessageBiz {
 
     /**
      * ---------------------------------管理员端的消息操作---------------------------------------------------------------
+     *
      * @param
      * @return
      */
 
+    // 获取所有已注册用户的ID
+    public List<Integer> getAllRegisteredUserIds() {
+        // 调用 DAO 层查询所有注册用户
+        return dao.findAllRegisteredUserIds();
+    }
+
     // 发送消息
     public void save(Message baseMsg, List<Integer> receiverIds, int sender_id) {
         if (baseMsg.getType() == 0) {
-            // 公告：只保存一条记录，receiverId = null
-            baseMsg.setReceiverId(null);
-            dao.save(baseMsg);
+            // 公告：对所有已注册用户发送
+            // 不再将 receiverId 设置为 null，而是将 receiverIds 作为接收者列表
+            if (receiverIds.isEmpty()) {
+                // 如果公告接收者列表为空（应该为所有已注册用户），
+                // 可以调用业务层的 getAllRegisteredUserIds 方法来获取所有已注册的用户 ID
+                receiverIds = new MessageBiz().getAllRegisteredUserIds();
+            }
+
+            // 批量插入消息数据
+            List<Message> list = new ArrayList<>();
+            for (Integer rid : receiverIds) {
+                Message clone = new Message();
+                clone.setTitle(baseMsg.getTitle());
+                clone.setContent(baseMsg.getContent());
+                clone.setType(0);  // 设置为公告类型
+                clone.setSenderId(baseMsg.getSenderId());
+                clone.setReceiverId(rid);  // 为每个接收者插入一条记录
+                list.add(clone);
+            }
+            // 批量保存公告消息
+            dao.saveByGroup(list);
         } else {
             // 通知：批量插入，每个用户一条
             List<Message> list = new ArrayList<>();
@@ -30,11 +55,12 @@ public class MessageBiz {
                 Message clone = new Message();
                 clone.setTitle(baseMsg.getTitle());
                 clone.setContent(baseMsg.getContent());
-                clone.setType(1);
+                clone.setType(1);  // 设置为通知类型
                 clone.setSenderId(baseMsg.getSenderId());
-                clone.setReceiverId(rid);
+                clone.setReceiverId(rid);  // 为每个接收者插入一条记录
                 list.add(clone);
             }
+            // 批量保存通知消息
             dao.saveByGroup(list);
         }
     }
@@ -45,9 +71,9 @@ public class MessageBiz {
     }
 
 
-
     /**
      * ---------------------------------------------用户端的消息操作-----------------------------------------------------
+     *
      * @param userId
      * @return
      */

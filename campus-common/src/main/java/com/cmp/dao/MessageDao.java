@@ -10,6 +10,9 @@ import java.util.Map;
 public interface MessageDao {
     int save(Message msg);
 
+    // 查询所有已注册用户的ID
+    List<Integer> findAllRegisteredUserIds();
+
     void saveByGroup(List<Message> messages);
 
     Object findByPage(String title, Integer type, String startDate, String endDate, int page, int size);
