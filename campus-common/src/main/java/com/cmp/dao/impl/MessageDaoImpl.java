@@ -69,6 +69,14 @@ public class MessageDaoImpl implements MessageDao {
 
         List<Map<String, Object>> list = db.query(dataSql, pageParams.toArray());
 
+        // 转换 type 字段为 0 或 1
+        for (Map<String, Object> row : list) {
+            Object typeValue = row.get("type");
+            if (typeValue instanceof Boolean) {
+                row.put("type", (Boolean) typeValue ? 1 : 0);  // 将布尔值转换为 1 或 0
+            }
+        }
+
         // 返回数据
         Map<String, Object> result = new HashMap<>();
         result.put("total", total); // 总记录数
