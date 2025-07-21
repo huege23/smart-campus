@@ -5,6 +5,7 @@ import com.cmp.entity.Message;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public class MessageBiz {
     private final MessageDaoImpl dao = new MessageDaoImpl();
@@ -33,15 +34,10 @@ public class MessageBiz {
     }
 
     // 查询消息
-    public List<Message> findByPage(String title, Integer type, String startDate, String endDate, int page, int size) {
+    public Object findByPage(String title, Integer type, String startDate, String endDate, int page, int size) {
         return dao.findByPage(title, type, startDate, endDate, page, size);
     }
 
-    // 查询符合条件的消息总数
-    public int count(String title, Integer type, String startDate, String endDate) {
-        // 调用 DAO 层的 count 方法，传递过滤条件
-        return dao.count(title, type, startDate, endDate);
-    }
 
 }
 

@@ -202,7 +202,9 @@
             },
             logout() {
                 axios.get('/sign/logout').then(() => {
-                    window.location.href = 'index.html';
+                    // window.location.href = 'index.html';
+                    window.location.href = 'index.html?' + new Date().getTime(); // 通过添加时间戳避免缓存
+
                 }).catch(error => {
                     console.error('登出失败:', error);
                     window.location.href = 'index.html';

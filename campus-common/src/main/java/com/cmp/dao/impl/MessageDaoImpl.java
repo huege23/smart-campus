@@ -3,9 +3,12 @@ package com.cmp.dao.impl;
 import com.cmp.dao.MessageDao;
 import com.cmp.entity.Message;
 import com.cmp.util.DBHelper;
+import com.cmp.util.Utils;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class MessageDaoImpl implements MessageDao {
 
@@ -30,55 +33,42 @@ public class MessageDaoImpl implements MessageDao {
     }
 
     @Override
-    public List<Message> findByPage(String title, Integer type, String startDate, String endDate, int page, int size) {
-        StringBuilder sql = new StringBuilder("SELECT * FROM message WHERE 1=1");
-        List<Object> params = new ArrayList<>();
+    public Object findByPage(String title, Integer type, String startDate, String endDate, int page, int size) {
 
-        if (title != null && !title.trim().isEmpty()) {
-            sql.append(" AND title LIKE ?");
-            params.add("%" + title + "%");
-        }
-        if (type != null) {
-            sql.append(" AND type = ?");
+        List<Object> params = new ArrayList<>();
+        String where = " where 1=1";
+        where += Utils.appendSqlParameter(title, " and title like concat('%', ?, '%')", params);
+        // 如果 type 不是 ALL，则添加 type 查询条件
+        if (type != null && type != -1) {  // -1 表示所有类型
+            where += " and type = ?";
             params.add(type);
         }
-        if (startDate != null && !startDate.isEmpty()) {
-            sql.append(" AND updated_at >= ?");
-            params.add(startDate);
-        }
-        if (endDate != null && !endDate.isEmpty()) {
-            sql.append(" AND updated_at <= ?");
-            params.add(endDate);
-        }
+        where += Utils.appendSqlParameter(startDate , " and updated_at >= ?", params);
+        where += Utils.appendSqlParameter(endDate , " and updated_at <= ?", params);
 
-        sql.append(" ORDER BY updated_at DESC");
-        return db.query(sql.toString(), Message.class, params.toArray());
+        String countSql = "select count(*) from message " + where;
+        int total = db.count(countSql, params.toArray());
+        System.out.println(total);
+
+
+        // 查询分页数据
+        String dataSql = "SELECT title, type, sender_id AS senderId, " +
+                "DATE_FORMAT(updated_at, '%Y-%m-%d %H:%i:%s') AS updatedAt FROM message" + where +
+                " ORDER BY updatedAt DESC LIMIT ?, ?";
+
+        List<Object> pageParams = new ArrayList<>(params);
+        pageParams.add((page - 1) * size);
+        pageParams.add(size);
+
+        List<Map<String, Object>> list = db.query(dataSql, pageParams.toArray());
+
+        // 返回数据
+        Map<String, Object> result = new HashMap<>();
+        result.put("total", total); // 总记录数
+        result.put("list", list);   // 分页数据
+        return result;
     }
 
-    @Override
-    public int count(String title, Integer type, String startDate, String endDate) {
-        StringBuilder sql = new StringBuilder("SELECT COUNT(*) FROM message WHERE 1=1");
-        List<Object> params = new ArrayList<>();
-
-        if (title != null && !title.trim().isEmpty()) {
-            sql.append(" AND title LIKE ?");
-            params.add("%" + title + "%");
-        }
-        if (type != null) {
-            sql.append(" AND type = ?");
-            params.add(type);
-        }
-        if (startDate != null && !startDate.isEmpty()) {
-            sql.append(" AND updated_at >= ?");
-            params.add(startDate);
-        }
-        if (endDate != null && !endDate.isEmpty()) {
-            sql.append(" AND updated_at <= ?");
-            params.add(endDate);
-        }
-
-        return db.count(sql.toString(), params.toArray());
-    }
 
     @Override
     public int revokeById(int id) {
