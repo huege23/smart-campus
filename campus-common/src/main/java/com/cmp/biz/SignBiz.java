@@ -61,6 +61,7 @@ public class SignBiz {
                 return new Result(-1, "密码错误", null);
             }
         } catch (Exception e) {
+            e.printStackTrace();
             logger.severe("学生登录异常: " + e.getMessage());
             return new Result(-500, "系统异常，请稍后再试", null);
         }
@@ -95,6 +96,7 @@ public class SignBiz {
                 return new Result(-1, "工号或密码错误", null);
             }
         } catch (Exception e) {
+            e.printStackTrace();
             logger.severe("管理员登录异常: " + e.getMessage());
             return new Result(-500, "系统错误，请稍后再试", null);
         }

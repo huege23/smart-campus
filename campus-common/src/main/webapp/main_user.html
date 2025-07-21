@@ -16,7 +16,7 @@
 <body>
 <!--:unread-count="unreadCount"-->
 <div id="app">
-    <user-frame :current-user="currentUser" ref="b" :dialog-visible.sync="dialogVisible">
+    <user-frame :current-user="currentUser" ref="b"  :unread-count="unreadCount" :dialog-visible.sync="dialogVisible" :messages="messages">
         <template #aside>
             <el-menu @select="selectMenu" v-model="selectMenu">
                 <!-- 一级菜单项 -->
@@ -52,6 +52,16 @@
         data:{
             currentUser: null,
             dialogVisible: false,
+            unreadCount: 0,
+
+            activeMessageTab: 'all',
+            currentPage: 1,
+            pageSize: 5,
+            // 测试
+            messages: [
+            //     { id: 1, title: 'Test Message 1', content: 'Content for message 1', updatedAt: '2025-07-21 10:00:00' },
+            //     { id: 2, title: 'Test Message 2', content: 'Content for message 2', updatedAt: '2025-07-21 10:05:00' }
+            ],
             menus: [
                 {
                     title: '个人中心',
@@ -181,11 +191,6 @@
                 this.selectedTab = '0';
             },
             fetchUserInfo() {
-                // TODO 消息通知 未读消息统计
-                // axios.get('user/message/unreadCount')
-                //     .then(res => {
-                //         this.unreadCount = res.data.count;
-                //     });
                 axios.get('user/info').then(res => {
                     if (res.data.code === 1) {
                         this.currentUser = res.data.data;
@@ -198,7 +203,16 @@
                         // 跳转（重定向）到当前网站根目录下的 index.html 页面
                         window.location.href = 'index.html';
                     }
+                }).catch(error => {
+                    console.error('获取用户信息失败:', error);
+                    window.location.href = 'index.html';
                 });
+
+                // TODO 消息通知 未读消息统计
+                axios.get('user/messages/unreadCount', { params: { userId: this.currentUser.id } })
+                    .then(res => {
+                        this.unreadCount = res.data.count;
+                    });
             },
             logout() {
                 axios.get('/sign/logout').then(() => {
@@ -210,18 +224,65 @@
                     window.location.href = 'index.html';
                 });
             },
+            markAsRead(messageId) {
+                axios.post('/api/messages/read', { id: messageId }).then(() => {
+                    const msg = this.messages.find(m => m.id === messageId);
+                    if (msg) {
+                        msg.read_flag = true;
+                        this.unreadCount = this.messages.filter(m => !m.read_flag).length;
+                    }
+                });
+            },
+            markAllAsRead() {
+                const unreadIds = this.messages
+                    .filter(m => !m.read_flag)
+                    .map(m => m.id);
+
+                if (unreadIds.length > 0) {
+                    axios.post('/api/messages/read-all', { ids: unreadIds }).then(() => {
+                        this.messages.forEach(m => {
+                            if (!m.read_flag) m.read_flag = true;
+                        });
+                        this.unreadCount = 0;
+                    });
+                }
+            },
+            showDetail(message) {
+                // 实现消息详情查看逻辑
+                this.$message.info(`查看消息详情: ${message.title}`);
+            }
+
         },
         watch: {
             selectedTab(newValue, oldValue){
-                if (newValue === '0'){
-                    return;
-                }
+                if (newValue === '0'){ return;}
                 this.selectedMenu = newValue;
             }
         },
         // 页面挂载时获取用户信息并验证身份
         mounted() {
             this.fetchUserInfo();
+        },
+        computed: {
+            filteredMessages() {
+                // 实现过滤逻辑
+                let filtered = this.messages;
+
+                switch(this.activeMessageTab) {
+                    case 'announcement':
+                        filtered = filtered.filter(m => m.type === 0);
+                        break;
+                    case 'notification':
+                        filtered = filtered.filter(m => m.type === 1);
+                        break;
+                    case 'unread':
+                        filtered = filtered.filter(m => !m.read_flag);
+                        break;
+                }
+
+                const start = (this.currentPage - 1) * this.pageSize;
+                return filtered.slice(start, start + this.pageSize);
+            }
         }
     })
 </script>

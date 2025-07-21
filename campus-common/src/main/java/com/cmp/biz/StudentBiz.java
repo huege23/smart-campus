@@ -33,7 +33,9 @@ public class StudentBiz {
         int total = db.count(countSql, params.toArray());
 
         // 查分页数据
-        String dataSql = "select * from user" + where + " limit ?, ?";
+//        String dataSql = "select * from user" + where + " limit ?, ?";
+        // 显示标准日期格式
+        String dataSql = "select id, user_code, name, class_name, email, registered, " + "DATE_FORMAT(register_time, '%Y-%m-%d %H:%i:%s') AS register_time from user" + where + " limit ?, ?";
         List<Object> pageParams = new ArrayList<>(params);
         pageParams.add((page - 1) * size);
         pageParams.add(size);
@@ -205,7 +207,8 @@ public class StudentBiz {
 
     public List<Map<String, Object>> querySendUsers(String keyword) {
         DBHelper db = new DBHelper();
-        String sql = "SELECT id, user_code, name, class_name FROM user WHERE role = 0 AND user_code LIKE concat('%', ?, '%')";
+        // 查询已注册的学生中符合学号条件的学生
+        String sql = "SELECT id, user_code, name, class_name FROM user WHERE role = 0 AND registered = TRUE AND user_code LIKE concat('%', ?, '%')";
 
         // 执行查询
         List<Map<String, Object>> resultList = db.query(sql, new Object[]{keyword});

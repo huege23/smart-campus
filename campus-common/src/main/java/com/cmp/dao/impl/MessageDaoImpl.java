@@ -14,6 +14,12 @@ public class MessageDaoImpl implements MessageDao {
 
     private final DBHelper db = new DBHelper();
 
+    /**
+     * 管理员端的消息操作
+     * @param msg
+     * @return
+     */
+
     @Override
     public int save(Message msg) {
         System.out.println("Inserting message: " + msg);
@@ -52,9 +58,10 @@ public class MessageDaoImpl implements MessageDao {
 
 
         // 查询分页数据
-        String dataSql = "SELECT title, type, sender_id AS senderId, " +
-                "DATE_FORMAT(updated_at, '%Y-%m-%d %H:%i:%s') AS updatedAt FROM message" + where +
-                " ORDER BY updatedAt DESC LIMIT ?, ?";
+        String dataSql = "SELECT title, type, sender_id, " +
+                "DATE_FORMAT(updated_at, '%Y-%m-%d %H:%i:%s') AS updated_at FROM message" + where +
+                " ORDER BY updated_at DESC LIMIT ?, ?";
+
 
         List<Object> pageParams = new ArrayList<>(params);
         pageParams.add((page - 1) * size);
@@ -85,4 +92,59 @@ public class MessageDaoImpl implements MessageDao {
         sql.append(")");
         return db.update(sql.toString(), ids.toArray());
     }
+
+
+    /**
+     * 用户端的消息操作
+     * @param userId
+     * @return
+     */
+
+
+    // 获取未读消息数
+    public int getUnreadCount(int userId) {
+        String sql = "SELECT count(*) FROM message WHERE receiver_id = ? AND read_flag = false";
+        return db.count(sql, userId);
+    }
+
+    // 查询用户消息（分页）
+    public Object findMessagesByUser(int userId, String title, Integer type, String startDate, String endDate, int page, int size) {
+        List<Object> params = new ArrayList<>();
+        String where = " WHERE receiver_id = ?";
+        params.add(userId);  // 只查询该用户的消息
+
+        where += Utils.appendSqlParameter(title, " AND title LIKE concat('%', ?, '%')", params);
+        if (type != null && type != -1) {
+            where += " AND type = ?";
+            params.add(type);
+        }
+        where += Utils.appendSqlParameter(startDate, " AND updated_at >= ?", params);
+        where += Utils.appendSqlParameter(endDate, " AND updated_at <= ?", params);
+
+        String countSql = "SELECT count(*) FROM message" + where;
+        int total = db.count(countSql, params.toArray());
+
+        String dataSql = "SELECT title, type, sender_id, " +
+                "DATE_FORMAT(updated_at, '%Y-%m-%d %H:%i:%s') AS updated_at FROM message" + where +
+                " ORDER BY updated_at DESC LIMIT ?, ?";
+        List<Object> pageParams = new ArrayList<>(params);
+        pageParams.add((page - 1) * size);
+        pageParams.add(size);
+
+        List<Map<String, Object>> list = db.query(dataSql, pageParams.toArray());
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("total", total);
+        result.put("list", list);
+        return result;
+    }
+
+    // 标记消息为已读
+    public boolean updateMessageReadFlag(int messageId, int userId) {
+        String sql = "UPDATE message SET read_flag = true WHERE id = ? AND receiver_id = ?";
+        return db.update(sql, messageId, userId) > 0;  // 返回更新成功的行数
+    }
+
+
+
 }
