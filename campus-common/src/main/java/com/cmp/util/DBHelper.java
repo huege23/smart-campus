@@ -426,6 +426,34 @@ public class DBHelper {
 		return null;
 	}
 
+
+	public int batchUpdate(String sql, List<Object[]> paramsList) {
+		// 获取数据库连接
+		try (Connection conn = openConnection();
+			 PreparedStatement ps = conn.prepareStatement(sql)) {
+
+			// 添加所有批处理参数
+			for (Object[] params : paramsList) {
+				for (int i = 0; i < params.length; i++) {
+					ps.setObject(i + 1, params[i]);
+				}
+				ps.addBatch();  // 添加到批处理队列
+			}
+
+			// 执行批处理并返回影响的行数
+			int[] result = ps.executeBatch();
+			int totalAffected = 0;
+			for (int count : result) {
+				totalAffected += count;  // 统计总的插入条数
+			}
+			return totalAffected;
+
+		} catch (SQLException e) {
+			throw new RuntimeException("批量插入失败!", e);
+		}
+	}
+
+
 	public static void main(String[] args) {
 
 		DBHelper dbhelper = new DBHelper();

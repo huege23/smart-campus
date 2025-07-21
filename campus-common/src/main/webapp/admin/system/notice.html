@@ -90,7 +90,12 @@
         <el-main>
             <el-table :data="messages" border v-loading="loading" @selection-change="handleSelectionChange">
                 <el-table-column type="selection" width="55" align="center"></el-table-column>
-                <el-table-column label="序号" type="index" width="70" align="center"></el-table-column>
+                <el-table-column label="序号" width="70" align="center">
+                    <template slot-scope="scope">
+                        <!-- 计算序号，跨页自增 -->
+                        {{ (currentPage - 1) * pageSize + scope.$index + 1 }}
+                    </template>
+                </el-table-column>
                 <el-table-column prop="title" label="公告标题" align="center"></el-table-column>
                 <el-table-column prop="type" label="类型" width="120" align="center">
                     <template slot-scope="scope">
@@ -183,7 +188,7 @@
                 searchParams: { title: '', type: 'ALL', dateRange: [] },
                 messages: [],
                 total: 0,
-                pageSize: 8,
+                pageSize: 5,
                 currentPage: 1,
                 loading: false,
                 dialogVisible: false,
@@ -203,6 +208,10 @@
         methods: {
             handleSearch() {
                 this.currentPage = 1;
+                if (this.searchParams.type !== 'ALL') {
+                    // 如果 type 不是 'ALL'，则将其转为整数类型
+                    this.searchParams.type = parseInt(this.searchParams.type);
+                }
                 this.queryMessages();
             },
             resetSearch() {
@@ -212,7 +221,7 @@
             queryMessages() {
                 this.loading = true;
                 const { title, type, dateRange } = this.searchParams;
-                axios.get('/admin/messages/query', {
+                axios.get('../../admin/messages/query', {
                     params: {
                         title,
                         type,
@@ -222,7 +231,7 @@
                         pageSize: this.pageSize
                     }
                 }).then(res => {
-                    this.messages = res.data.messages;
+                    this.messages = res.data.list;
                     this.total = res.data.total;
                     this.loading = false;
                 }).catch(() => this.loading = false);
@@ -246,14 +255,14 @@
             submitForm() {
                 this.$refs.form.validate(valid => {
                     if (!valid) return;
+                    // if (this.form.type === 1) {
+                    //     this.form.receiverIds = this.selectedUserList.map(user => user.id);
+                    // }
                     if (this.form.type === 1 && this.form.receiverIds.length === 0) {
                         this.$message.error('请至少选择一个接收人'); // 提示错误信息
                         return;
                     }
-                    if (this.form.type === 1) {
-                        this.form.receiverIds = this.selectedUserList.map(user => user.id);
-                    }
-                    axios.post('/admin/messages/save', this.form).then(() => {
+                    axios.post('../../admin/messages/save', this.form).then(() => {
                         this.dialogVisible = false;
                         this.queryMessages();
                         this.$message.success('通知发布成功');
@@ -302,7 +311,12 @@
                 });
             },
             onUserSelect(val) {
+                // 确保选中的用户 ID 被添加到 form.receiverIds 数组中
                 this.selectedUserList = val;
+                this.form.receiverIds = val.map(user => user.id); // 确保将 ID 存储到 receiverIds 数组中
+
+                // 打印选中的 ID，查看是否正确返回
+                console.log("Selected User IDs:", this.form.receiverIds);
             },
             // 防抖 输入时不用频繁刷新表格
             loadUsers: _.debounce(function () {
