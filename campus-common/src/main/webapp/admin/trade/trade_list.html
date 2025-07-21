@@ -49,10 +49,10 @@
                             placeholder="请选择"
                             @change="handleParentChange">
                         <el-option
-                                v-for="item in parentOptions"
-                                :key="item.name"
-                                :label="item.name"
-                                :value="item.name">
+                                v-for="(item, index) in parentOptions"
+                                :key="index"
+                                :label="item.pname"
+                                :value="item.pname">
                         </el-option>
                     </el-select>
                 </div>
@@ -66,26 +66,29 @@
                             placeholder="请选择"
                             :disabled="value1.length === 0">
                         <el-option
-                                v-for="item in childOptions"
-                                :key="item.name"
-                                :label="item.name"
-                                :value="item.name">
+                                v-for="(item, index) in childOptions"
+                                :key="index"
+                                :label="item.cname"
+                                :value="item.cname">
                         </el-option>
                     </el-select>
                 </div>
                 <div class="search-item">
                     <label>类别状态：</label>
-                    <el-select v-model="searchParams.status" placeholder="请选择状态" width="60px">
-                        <el-option label="全部" :value="null" />
-                        <el-option label="上架" :value="1" />
-                        <el-option label="下架" :value="0" />
+                    <el-select v-model="searchParams.status" placeholder="请选择状态">
+                        <el-option
+                                v-for="(item,index) in statusOptions"
+                                :key="index"
+                                :label="item.label"
+                                :value="item.value"
+                        />
                     </el-select>
                 </div>
-                <el-button type="primary" @click="handleSearch">搜索</el-button>
+                <el-button type="primary" @click="query">搜索</el-button>
                 <el-button @click="resetSearch">重置</el-button>
                 <div class="operation-buttons">
-                    <el-button type="success">新增类别</el-button>
-                    <el-button type="danger">批量删除</el-button>
+                    <el-button type="success" @click="editItem">新增类别</el-button>
+                    <el-button type="danger" @click="batchDelete">批量删除</el-button>
                 </div>
             </div>
         </el-header>
@@ -95,13 +98,14 @@
                     :data="goodstypeData"
                     tooltip-effect="dark"
                     style="width: 100%"
+                    border style="width: 100%"
                     @selection-change="handleSelectionChange">
                 <el-table-column type="selection" width="80"></el-table-column>
                 <el-table-column fixed prop="id" label="ID" width="120" align="center"></el-table-column>
                 <el-table-column fixed prop="pname" label="商品父类" width="180" align="center"></el-table-column>
                 <el-table-column fixed prop="cname" label="商品子类" width="180" align="center"></el-table-column>
                 <el-table-column fixed prop="item_count" label="商品数量" width="150" align="center"></el-table-column>
-                <el-table-column fixed prop="status" label="在架状态" width="220" align="center">
+                <el-table-column fixed prop="status" label="在架状态" align="center">
                     <template slot-scope="scope">
                         <el-switch
                                 v-model="scope.row.status"
@@ -113,8 +117,12 @@
                         </el-switch>
                     </template>
                 </el-table-column>
-                <el-table-column prop="created_at" label="修改时间" width="230" align="center"></el-table-column>
-                <el-table-column label="操作" width="288" align="center">
+                <el-table-column prop="created_at" label="修改时间" width="230" align="center">
+                    <template slot-scope="scope">
+                        {{ scope.row.created_at || '-' }}
+                    </template>
+                </el-table-column>
+                <el-table-column label="操作" width="280" align="center">
                     <template slot-scope="scope">
                         <el-button type="primary" icon="el-icon-edit" circle @click="editItem(scope.row)"></el-button>
                         <el-button type="danger" icon="el-icon-delete" circle @click="deleteItem(scope.row)"></el-button>
@@ -134,20 +142,54 @@
             </el-pagination>
         </el-footer>
     </el-container>
+    <el-dialog title="商品类别信息" :visible.sync="dialogFormVisible">
+            <el-form :model="type" :rules="rules" ref="form">
+                <el-form-item label="商品父类" label-width="120px" prop="pname">
+                    <el-input v-model="type.pname" autocomplete="off" maxlength="10" show-word-limit></el-input>
+                </el-form-item>
+                <el-form-item label="商品子类" label-width="120px" prop="cname">
+                    <el-input v-model="type.cname" autocomplete="off" maxlength="10" show-word-limit></el-input>
+                </el-form-item>
+                <el-form-item label="在架状态" label-width="120px" prop="status">
+                    <el-select
+                            v-model="type.status"
+                            :placeholder="type.status === null ? '请选择在架状态' : ''">
+                        <el-option label="上架" :value="1"></el-option>
+                        <el-option label="下架" :value="0"></el-option>
+                    </el-select>
+                </el-form-item>
+            </el-form>
+            <div class="dialog-footer" slot="footer">
+                <el-button type="primary" @click="save">确定</el-button>
+                <el-button @click="resetForm">重置</el-button>
+            </div>
+    </el-dialog>
 </div>
 <script>
     new Vue({
         el: '#Manage',
         data() {
             return {
-                goodstypeData: [],
-                multipleSelection: [],
+                goodstypeData: [],//查到结果存在这里
+                multipleSelection: [],//多选行(适合于批量选择删除)
                 parentOptions: [], // 大类选项
                 childOptions: [], // 当前可选的小类选项
                 value1: [], // 选中的大类名称数组
                 value2: [], // 选中的小类名称数组
                 searchParams: {
-                    status: null // 状态筛选参数
+                    status: null, // 状态筛选参数
+                },
+                statusOptions: [
+                    { label: '全部', value: null },
+                    { label: '上架', value: 1 },
+                    { label: '下架', value: 0 }
+                ],
+                type:{pname:"", cname:"",item_count:"",status:null,created_at:""},
+                dialogFormVisible:false,
+                rules: {
+                    pname: [{ required: true, message: '请输入商品父类', trigger: 'blur' }],
+                    cname: [{ required: true, message: '请输入商品子类', trigger: 'blur' }],
+                    status: [{ required: true, message: '请选择在架状态', trigger: 'blur' }]
                 },
                 total: 0,
                 pageSize: 8,
@@ -159,13 +201,18 @@
             query() {
                 axios.get("../../admin/tradelist/query", {
                     params: {
+                        pnames: this.value1.join(','), // 选中的大类名称
+                        cnames: this.value2.join(','), // 选中的小类名称
+                        status: this.searchParams.status,
                         page: this.currentPage,
                         rows: this.pageSize
                     }
                 }).then(res => {
-                        this.goodstypeData = res.data.data;
-                        this.total = res.data.total;
-                    });
+                    this.goodstypeData = res.data.data;
+                    this.total = res.data.total;
+                }).catch(error => {
+                    this.$message.error("加载商品类别失败，请稍后重试");
+                });
             },
 
             // 处理选中项变化
@@ -181,71 +228,45 @@
                         status: row.status
                     }
                 }).then(res => {
-                        if (res.data.code === 1) {
-                            this.$message({
-                                message: res.data.msg,
-                                type: 'success'
-                            });
-                            this.query(); // 刷新列表
-                        } else {
-                            this.$message.error(res.data.msg);
-                            row.status = row.status === 1 ? 0 : 1; // 重置状态
-                        }
-                    });
+                    if (res.data.code === 1) {
+                        this.$message({
+                            message: res.data.msg,
+                            type: 'success'
+                        });
+                        this.query(); // 刷新列表
+                    } else {
+                        this.$message.error(res.data.msg);
+                        row.status = row.status === 1 ? 0 : 1; // 重置状态
+                    }
+                });
             },
 
-            // 加载商品大类选项
-            loadParentCategories() {
-                axios.get("../../admin/tradelist/parent")
-                    .then(res => {
-                        this.parentOptions = res.data;
-                    })
-                    .catch(error => {
-                        this.$message.error("加载商品大类失败，请稍后重试");
-                    });
-            },
-
-            // 处理大类选择变化
             handleParentChange(selectedParents) {
                 this.value2 = []; // 清空已选小类
 
                 if (selectedParents.length > 0) {
-                    // 获取第一个选中大类的小类
-                    axios.get("../../admin/tradelist/child", {
-                        params: { pname: selectedParents[0] }
-                    })
-                        .then(res => {
-                            this.childOptions = res.data;
-                        })
-                        .catch(error => {
-                            console.error("加载商品小类失败:", error);
-                            this.$message.error("加载商品小类失败，请稍后重试");
-                        });
+                    // 获取所有选中大类对应的小类
+                    axios.get("../../admin/tradelist/doChild", {
+                        params: {
+                            pnames: selectedParents.join(',') // 传递多个大类名称
+                        }
+                    }).then(res => {
+                        this.childOptions = res.data;
+                    }).catch(error => {
+                        this.$message.error("加载商品小类失败");
+                    });
                 } else {
                     this.childOptions = []; // 未选择大类时清空小类
                 }
             },
 
-            // 处理搜索
-            handleSearch() {
-                // 构建搜索参数
-                const params = {
-                    pnames: this.value1.join(','), // 选中的大类名称
-                    cnames: this.value2.join(','), // 选中的小类名称
-                    status: this.searchParams.status,
-                    page: this.currentPage,
-                    rows: this.pageSize
-                };
-
-                axios.get("../../admin/tradelist/search", { params })
+            // 加载商品大类选项 (初始化时调用)
+            loadParentCategories() {
+                axios.get("../../admin/tradelist/doParent")
                     .then(res => {
-                        this.goodstypeData = res.data.data;
-                        // 假设后端返回总记录数，这里需要根据实际接口调整
-                        this.total = res.data.total;
-                    })
-                    .catch(error => {
-                        console.error("搜索商品类别失败:", error);
-                        this.$message.error("搜索商品类别失败，请稍后重试");
+                        this.parentOptions = res.data;
+                    }).catch(error => {
+                        this.$message.error("加载商品大类失败");
                     });
             },
 
@@ -269,31 +290,111 @@
                 this.query();
             },
 
-            // 编辑商品类别（预留方法）
-            editItem(row) {
-                this.$message({
-                    message: `编辑商品类别: ${row.pname} - ${row.cname}`,
-                    type: 'info'
-                });
-                // 这里可以打开编辑对话框
+            // 重置表单
+            resetForm() {
+                this.$refs.form.resetFields();
+                this.type = {
+                    pname: "",
+                    cname: "",
+                    status: ""
+                };
             },
-
-            // 删除商品类别（预留方法）
+            // 新增和编辑商品类别共用
+            editItem(row) {
+                // 如果是新增操作
+                // 新增记录时不应该有 id（由数据库自动生成）
+                // 编辑记录时必须要有 id（用于知道要更新哪条记录）
+                if(row instanceof PointerEvent){
+                    for (let name in this.type) {
+                        this.type[name] = null;
+                    }
+                    delete this.type.id;// 确保没有id（因为要新增）
+                }else{
+                    for(let name in row){
+                        this.type[name] = row[name];// 把行数据(包括id)复制到表单对象
+                    }
+                }
+                this.dialogFormVisible = true;
+            },
+            save(){
+                // 使用 Vue.set 或 this.$set 强制触发响应式
+                this.$set(this.type, 'created_at',
+                    new Date().toLocaleString('zh-CN', {
+                        year: 'numeric',
+                        month: '2-digit',
+                        day: '2-digit',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit',
+                        hour12: false // 24小时制
+                    }).replace(/\//g, '-')
+                );
+                let params = new URLSearchParams();
+                for(let name in this.type){
+                    params.append(name,this.type[name]);
+                }
+                axios.post("../../admin/tradelist/save",this.type)
+                    .then(res=>{
+                        if(res.data.code == 1){
+                        this.dialogFormVisible = false;
+                        this.query();
+                        this.$message.success(res.data.msg);
+                    }else{
+                        this.$message.warning(res.data.msg);
+                    }
+                });
+            },
+            // 删除商品类别
             deleteItem(row) {
                 this.$confirm(`确定要删除商品类别: ${row.pname} - ${row.cname} 吗?`, '提示', {
                     confirmButtonText: '确定',
                     cancelButtonText: '取消',
                     type: 'warning'
                 }).then(() => {
-                    // 实际项目中应调用删除接口
-                    this.$message({
-                        message: '删除功能开发中',
-                        type: 'info'
-                    });
+                    axios.get("../../admin/tradelist/del", {
+                        params: {
+                            id: row.id,
+                            count: row.item_count
+                        }
+                    }).then(res => {
+                        if (res.data.code === 1) {
+                            this.$message.success(res.data.msg);
+                            this.goodstypeData = this.goodstypeData.filter(item => item.id !== row.id);
+                        } else {
+                            this.$message.error(res.data.msg || '删除失败');
+                        }
+                    })
                 }).catch(() => {
-                    // 取消操作
+                    this.$message.error(res.data.msg||"删除操作已取消");
                 });
-            }
+            },
+            // 批量删除方法
+            batchDelete() {
+                if (this.multipleSelection.length === 0) {
+                    this.$message.warning('请至少选择一项');
+                    return;
+                }
+
+                this.$confirm(`确定要删除选中的 ${this.multipleSelection.length} 项吗?`, '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    const ids = this.multipleSelection.map(item => item.id);
+                    axios.post("../../admin/tradelist/batchDel", { ids })
+                        .then(res => {
+                            if (res.data.code === 1) {
+                                this.$message.success(res.data.msg);
+                                this.query(); // 刷新列表
+                            } else {
+                                this.$message.error(res.data.msg);
+                            }
+                        });
+                }).catch(() => {
+                    this.$message.info('已取消删除');
+                });
+            },
+
         },
         created() {
             this.loadParentCategories();
