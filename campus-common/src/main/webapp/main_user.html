@@ -59,7 +59,7 @@
             activeMessageTab: 'all',
             currentPage: 1,
             pageSize: 5,
-            // 测试
+            // 测试 硬编码
             messages: [
                 {
                     id: 1,
@@ -78,6 +78,7 @@
                     updated_at: '2025-07-21T10:05:00'
                 }
             ],
+            // messages: [],
             menus: [
                 {
                     title: '个人中心',
@@ -210,9 +211,13 @@
                 axios.get('user/info').then(res => {
                     if (res.data.code === 1) {
                         this.currentUser = res.data.data;
+                        console.log("User info fetched:", this.currentUser);  // 检查返回的用户数据
+
                         if (this.currentUser.role !== 0) {  // 判断是否是学生（role == 0）
                             alert('无权限访问用户端');
                             window.location.href = 'index.html';
+                        } else {
+                            // this.fetchMessages();
                         }
                     } else {
                         alert('请先登录');
@@ -235,6 +240,24 @@
                     window.location.href = 'index.html';
                 });
             },
+            // 获取消息数据
+            fetchMessages() {
+                axios.get('user/messages')  // 向后端请求消息数据
+                    .then(res => {
+                        if (res.data) {
+                            this.messages = res.data;  // 将消息数据存储到 messages 数组中
+                            this.unreadCount = this.messages.filter(m => !m.read_flag).length;  // 更新未读消息数
+                        }else {
+                            console.error("返回的数据格式错误:", res.data);  // 如果返回的数据不是数组，打印错误信息
+                            this.messages = [];  // 赋空数组，避免后续出现类型错误
+                        }
+                    })
+                    .catch(error => {
+                        console.error('获取消息数据失败:', error);
+                        this.messages = [];  // 请求失败时确保 messages 是空数组
+                    });
+            },
+            // 标记消息为已读
             markAsRead(messageId) {
                 axios.post('/api/messages/read', { id: messageId }).then(() => {
                     const msg = this.messages.find(m => m.id === messageId);
@@ -244,6 +267,7 @@
                     }
                 });
             },
+            // 标记全部消息为已读
             markAllAsRead() {
                 const unreadIds = this.messages
                     .filter(m => !m.read_flag)
@@ -258,8 +282,8 @@
                     });
                 }
             },
+            // 查看消息详情
             showDetail(message) {
-                // 实现消息详情查看逻辑
                 this.$message.info(`查看消息详情: ${message.title}`);
             }
 
@@ -272,12 +296,13 @@
         },
         // 页面挂载时获取用户信息并验证身份
         mounted() {
-            this.fetchUserInfo();
+            this.fetchUserInfo();  // 获取用户信息
         },
         computed: {
             filteredMessages() {
                 // 实现过滤逻辑
-                let filtered = this.messages;
+                // let filtered = this.messages;
+                let filtered = Array.isArray(this.messages) ? this.messages : [];
 
                 switch(this.activeMessageTab) {
                     case 'announcement':

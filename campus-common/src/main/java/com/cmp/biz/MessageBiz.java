@@ -84,8 +84,8 @@ public class MessageBiz {
     }
 
     // 查询消息
-    public Object queryUserMessages(int userId, String title, Integer type, String startDate, String endDate, int page, int size) {
-        return dao.findMessagesByUser(userId, title, type, startDate, endDate, page, size);  // 根据用户查询消息
+    public Object queryUserMessages(int userId, Integer type, int page, int size) {
+        return dao.findMessagesByUser(userId, type, page, size);  // 根据用户查询消息
     }
 
     // 将消息标记为已读

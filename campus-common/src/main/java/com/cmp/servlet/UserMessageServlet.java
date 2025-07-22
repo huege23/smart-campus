@@ -21,28 +21,21 @@ public class UserMessageServlet extends BaseServlet {
             .registerModule(new JavaTimeModule()) // 添加 Java 8 日期时间支持
             .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS); // 禁用时间戳
 
-    // 获取未读消息数量
-    public void getUnreadCount(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+    /**
+     * 获取用户消息列表，支持分页和筛选
+     */
+    public void queryUserMessages(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         int userId = SessionUtils.getCurrentUserId(req.getSession());  // 获取当前用户 ID
-        int unreadCount = biz.getUnreadCount(userId);  // 获取未读消息数量
-
-        resp.setContentType("application/json;charset=utf-8");
-        mapper.writeValue(resp.getWriter(), Map.of("count", unreadCount));  // 返回未读消息数
-    }
-
-    // 查询消息
-    public void queryMessages(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        int userId = SessionUtils.getCurrentUserId(req.getSession());  // 获取当前用户 ID
-        String title = req.getParameter("title");
+//        String title = req.getParameter("title");
         String typeStr = req.getParameter("type");
-        String startDate = req.getParameter("startDate");
-        String endDate = req.getParameter("endDate");
+//        String startDate = req.getParameter("startDate");
+//        String endDate = req.getParameter("endDate");
         int page = Integer.parseInt(req.getParameter("page"));
         int pageSize = Integer.parseInt(req.getParameter("pageSize"));
 
         Integer type = null;
         if ("ALL".equals(typeStr)) {
-            type = -1;
+            type = -1; // -1 表示查询所有类型
         } else if (typeStr != null) {
             try {
                 type = Integer.parseInt(typeStr);
@@ -51,32 +44,40 @@ public class UserMessageServlet extends BaseServlet {
             }
         }
 
-        try {
-            // 获取分页消息
-            Map<String, Object> result = (Map<String, Object>) biz.queryUserMessages(userId, title, type, startDate, endDate, page, pageSize);
+            // 调用业务层查询方法
+            Map<String, Object> result = (Map<String, Object>) biz.queryUserMessages(userId, type, page, pageSize);
 
+            // 获取未读消息数量
+            result.put("unreadCount", biz.getUnreadCount(userId));
+
+            // 返回成功响应
             resp.setContentType("application/json;charset=utf-8");
             mapper.writeValue(resp.getWriter(), result);
-        } catch (Exception e) {
-            e.printStackTrace();
-            resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-            Map<String, Object> error = new HashMap<>();
-            error.put("code", 0);
-            error.put("message", "查询失败: " + e.getMessage());
-            mapper.writeValue(resp.getWriter(), error);
-        }
     }
 
-    // 标记消息为已读
-    public void markAsRead(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+    /**
+     * 标记消息为已读
+     */
+    public void markMessageAsRead(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         int messageId = Integer.parseInt(req.getParameter("messageId"));
         int userId = SessionUtils.getCurrentUserId(req.getSession());
 
-        // 调用业务层将消息标记为已读
         boolean success = biz.markMessageAsRead(messageId, userId);
 
         resp.setContentType("application/json;charset=utf-8");
         mapper.writeValue(resp.getWriter(), Map.of("success", success));
+    }
+
+    /**
+     * 获取未读消息数量
+     */
+    public void getUnreadCount(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        int userId = SessionUtils.getCurrentUserId(req.getSession());
+
+        int unreadCount = biz.getUnreadCount(userId);
+
+        resp.setContentType("application/json;charset=utf-8");
+        mapper.writeValue(resp.getWriter(), Map.of("unreadCount", unreadCount));
     }
 }
 
