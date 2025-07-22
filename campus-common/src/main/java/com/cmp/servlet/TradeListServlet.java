@@ -7,35 +7,66 @@ import com.cmp.vo.Result;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
 
 @WebServlet("/admin/tradelist/*")
 public class TradeListServlet extends BaseServlet {
-    DBHelper db = new DBHelper();
-    public Object query(
-            HttpServletRequest req, HttpServletResponse resp){
 
-        Utils.SqlBuilder sql = Utils.buildSql("select * from trade_category where 1=1");
-        //获取分页参数page和row
-        String page = req.getParameter("page");
-        String rows = req.getParameter("rows");
-        int ipage = Integer.parseInt(page);
-        int row = Integer.parseInt(rows);
-        int begin = (ipage - 1) * row;
-        // 查询总记录数
+    public Object query(HttpServletRequest req, HttpServletResponse resp) {
+        DBHelper db = new DBHelper();
+        StringBuilder sql = new StringBuilder("select * from trade_category where 1=1");
+        String pnames = req.getParameter("pnames");
+        String cnames = req.getParameter("cnames");
+        String status = req.getParameter("status");
 
-        int total = db.count1(sql.getSql());
-        System.out.println("begin"+begin+"row"+row+"total"+total);
-        sql.append(begin, " limit ?");
-        sql.append(row, ",?");
-        List<?> data = db.query(sql.getSql(), sql.getParams());
+        // 获取分页参数
+        int ipage = Integer.parseInt(req.getParameter("page"));
+        int irow = Integer.parseInt(req.getParameter("rows"));
+        int begin = (ipage - 1) * irow;
+
+        // 参数列表
+        List<Object> params = new ArrayList<>();
+
+        // 处理小类查询条件
+        if (!Utils.isEmpty(cnames)) {
+            String[] cnameArr = cnames.split(",");
+            String placeholders = String.join(",", Collections.nCopies(cnameArr.length, "?"));
+
+            sql.append(" and cname in (").append(placeholders).append(")");
+            for (String cname : cnameArr) {
+                params.add(cname.trim());
+            }
+        }
+        // 处理大类查询条件（如果没有小类条件）
+        else if (!Utils.isEmpty(pnames)) {
+            String[] pnameArr = pnames.split(",");
+            String placeholders = String.join(",", Collections.nCopies(pnameArr.length, "?"));
+
+            sql.append(" and pname in (").append(placeholders).append(")");
+            for (String pname : pnameArr) {
+                params.add(pname.trim());
+            }
+        }
+
+        // 处理状态条件
+        if (!Utils.isEmpty(status)) {
+            sql.append(" and status = ?");
+            params.add(Integer.parseInt(status));
+        }
+        int total = db.count1(sql.toString(),params.toArray());
+        // 添加分页
+        sql.append(" limit ?, ?");
+        params.add(begin);
+        params.add(irow);
+
+        // 执行查询
+        List<?> data = db.query(sql.toString(), params.toArray());
         return Map.of("total", total, "data", data);
-
     }
-
     /**
      * 更新商品在架状态
      */
@@ -54,38 +85,50 @@ public class TradeListServlet extends BaseServlet {
     }
 
     // 获取所有大类
-    public List<Map<String,Object>> parent() {
-
-        return db.query("select distinct pname as name from trade_category");
+    public List<Map<String,Object>> doParent(HttpServletRequest req, HttpServletResponse resp) {
+        DBHelper db = new DBHelper();
+        // 返回的Map中有"name"字段，与前端option的:value="item.name"对应
+        return db.query("select distinct pname from trade_category");
     }
 
-    // 根据大类获取对应小类
-    public List<Map<String,Object>> child(String pname) {
-        return db.query("select cname as name from trade_category where pname = ?", pname);
+    // 根据多个大类获取对应小类
+    public List<Map<String,Object>> doChild(HttpServletRequest req, HttpServletResponse resp) {
+        DBHelper db = new DBHelper();
+        String pnames = req.getParameter("pnames"); // 接收逗号分隔的大类名称
+        String[] pnameArray = pnames.split(",");
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < pnameArray.length; i++) {
+            if (i > 0) {sb.append(",");}
+            sb.append("?");
+        }
+        String placeholders = sb.toString();
+        // 构建IN查询
+        String sql = "select cname from trade_category where pname in (" + placeholders + ")";
+        return db.query(sql, (Object[]) pnameArray);
     }
 
-    /**
-     * 多条件组明晰查询
-     * @param req
-     * @param resp
-     * @return
-     */
-    public List<Map<String,Object>> search(
-            HttpServletRequest req, HttpServletResponse resp) {
-        String pnames = req.getParameter("pnames");
-        String cnames = req.getParameter("cnames");
+    public Result del(
+            HttpServletRequest req, HttpServletResponse resp){
+        String id = req.getParameter("id");
+        String count = req.getParameter("count");
+        if(Integer.parseInt(count)>0) {
+            return new Result(0, "该商品类别下有商品不可删除", null);
+        }
+        tz.delete(id,count);
+        return new Result(1, "商品类别删除成功", null);
+    }
+
+    public Result save(
+            HttpServletRequest req, HttpServletResponse resp){
+
+        String id = req.getParameter("id");
+        String pname = req.getParameter("pname");
+        String cname = req.getParameter("cname");
         String status = req.getParameter("status");
-        Utils.SqlBuilder sql = Utils.buildSql("select * from trade_category where 1=1");
-        if (!Utils.isEmpty(cnames)) {
-            // 优先按小类名称查询
-            sql.append(cnames," and cname in (?)");
-        } else if (!Utils.isEmpty(pnames)) {
-            // 按大类名称查询
-            sql.append(pnames," and pname in (?)");
-        }
-        if (!Utils.isEmpty(status)) {
-            sql.append(status," and status = ?");
-        }
-        return db.query(sql.toString());
+        String created_time = req.getParameter("created_at");
+        tz.save(id,pname,cname,status,created_time);
+        String successMessage = (id != null && !id.trim().isEmpty()) ? pname+"-"+cname+"修改成功" : pname+"-"+cname+"添加成功";
+        return new Result(1, successMessage, null);
     }
+
 }
