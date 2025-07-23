@@ -7,6 +7,10 @@ import com.cmp.vo.Result;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -111,10 +115,11 @@ public class TradeListServlet extends BaseServlet {
             HttpServletRequest req, HttpServletResponse resp){
         String id = req.getParameter("id");
         String count = req.getParameter("count");
+        Utils.checkEmpty(id, "被删除的商品类别编号不能为空");
         if(Integer.parseInt(count)>0) {
             return new Result(0, "该商品类别下有商品不可删除", null);
         }
-        tz.delete(id,count);
+        tz.delete(id);
         return new Result(1, "商品类别删除成功", null);
     }
 
@@ -126,9 +131,20 @@ public class TradeListServlet extends BaseServlet {
         String cname = req.getParameter("cname");
         String status = req.getParameter("status");
         String created_time = req.getParameter("created_at");
-        tz.save(id,pname,cname,status,created_time);
+        // 1. 解析 ISO 时间
+        Instant instant = Instant.parse(created_time);
+        // 2. 转换成 MySQL 格式
+        DateTimeFormatter mysqlFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+                .withZone(ZoneId.systemDefault());
+        String mysqlDateTime = mysqlFormatter.format(instant);
+        tz.save(id,pname,cname,status,mysqlDateTime);
         String successMessage = (id != null && !id.trim().isEmpty()) ? pname+"-"+cname+"修改成功" : pname+"-"+cname+"添加成功";
         return new Result(1, successMessage, null);
     }
 
+    public Result batchDel(HttpServletRequest req, HttpServletResponse resp) {
+        String idsParam = req.getParameter("ids");
+        String[] ids = idsParam.split(",");
+        return tz.batchDelete(ids);
+    }
 }
