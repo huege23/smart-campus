@@ -128,23 +128,24 @@ public class MessageDaoImpl implements MessageDao {
     }
 
     // 查询用户消息（分页）
-    public Object findMessagesByUser(int userId, String title, Integer type, String startDate, String endDate, int page, int size) {
+    public Object findMessagesByUser(int userId, Integer type, int page, int size) {
         List<Object> params = new ArrayList<>();
         String where = " WHERE receiver_id = ?";
         params.add(userId);  // 只查询该用户的消息
 
-        where += Utils.appendSqlParameter(title, " AND title LIKE concat('%', ?, '%')", params);
+        // 先只做简单的查询
+//        where += Utils.appendSqlParameter(title, " AND title LIKE concat('%', ?, '%')", params);
         if (type != null && type != -1) {
             where += " AND type = ?";
             params.add(type);
         }
-        where += Utils.appendSqlParameter(startDate, " AND updated_at >= ?", params);
-        where += Utils.appendSqlParameter(endDate, " AND updated_at <= ?", params);
+//        where += Utils.appendSqlParameter(startDate, " AND updated_at >= ?", params);
+//        where += Utils.appendSqlParameter(endDate, " AND updated_at <= ?", params);
 
         String countSql = "SELECT count(*) FROM message" + where;
         int total = db.count(countSql, params.toArray());
 
-        String dataSql = "SELECT title, type, sender_id, " +
+        String dataSql = "SELECT id, title, content, type, read_flag, " +
                 "DATE_FORMAT(updated_at, '%Y-%m-%d %H:%i:%s') AS updated_at FROM message" + where +
                 " ORDER BY updated_at DESC LIMIT ?, ?";
         List<Object> pageParams = new ArrayList<>(params);
