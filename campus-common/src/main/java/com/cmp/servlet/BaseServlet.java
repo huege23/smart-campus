@@ -1,5 +1,6 @@
 package com.cmp.servlet;
 
+import com.cmp.util.Utils;
 import com.google.gson.Gson;
 import com.cmp.biz.BizException;
 import com.cmp.vo.Result;
@@ -35,7 +36,7 @@ import java.lang.reflect.Method;
  * 自动将结果转为 JSON 返回给浏览器
  */
 public class BaseServlet extends HttpServlet {
-    protected Gson gson = new Gson();
+    protected Gson gson = Utils.buildGson();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {

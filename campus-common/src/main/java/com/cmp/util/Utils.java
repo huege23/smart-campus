@@ -1,7 +1,14 @@
 package com.cmp.util;
 
 import com.cmp.biz.BizException;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.TypeAdapter;
+import com.google.gson.stream.JsonReader;
+import com.google.gson.stream.JsonWriter;
 
+import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -105,5 +112,21 @@ public class Utils {
         public Object[] getParams() {
             return params.toArray();
         }
+    }
+
+    public static Gson buildGson(){
+        return new GsonBuilder()
+                .registerTypeAdapter(LocalDateTime.class, new TypeAdapter<LocalDateTime>() {
+                    @Override
+                    public void write(JsonWriter out, LocalDateTime value) throws IOException {
+                        out.value(value.toString()); // 序列化为字符串
+                    }
+
+                    @Override
+                    public LocalDateTime read(JsonReader in) throws IOException {
+                        return LocalDateTime.parse(in.nextString()); // 从字符串反序列化
+                    }
+                })
+                .create();
     }
 }
