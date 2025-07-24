@@ -9,6 +9,17 @@ public class Result {
         this.msg = msg;
         this.data = data;
     }
+    public Result(int code, Object data) {
+        this.code = code;
+        this.msg = null;
+        this.data = data;
+    }
+    public Result(int code) {
+        this.code = code;
+        this.msg = null;
+        this.data = null;
+    }
+
 
     public int getCode() {
         return code;

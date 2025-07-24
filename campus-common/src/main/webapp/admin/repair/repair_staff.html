@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" style="overflow: hidden">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>维修人员管理</title>
+  <link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@5/css/all.min.css">
+  <style>
+    body {
+      font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f5f7fa;
+      color: #333;
+    }
+    .app-container {
+      padding: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      background: #fff;
+      padding: 15px 20px;
+      border-radius: 6px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+    }
+    .search-form {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .search-form .el-form-item {
+      margin-bottom: 0;
+    }
+    .card {
+      background: #fff;
+      border-radius: 6px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .status-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .status-0 { background: #fef0f0; color: #f56c6c; }
+    .status-1 { background: #f0f9eb; color: #67c23a; }
+    .status-2 { background: #f4f4f5; color: #909399; }
+    .avatar-container { display: flex; align-items: center; }
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      margin-right: 10px;
+      background-color: #409EFF;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    .pagination-container { margin-top: 20px; text-align: right; }
+    /* 对话框表单风格 */
+    .el-dialog .el-form {
+      padding: 20px;
+    }
+    .el-dialog .el-form-item {
+      margin-bottom: 20px;
+    }
+    .el-dialog .el-input,
+    .el-dialog .el-select {
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+<div id="app" class="app-container">
+  <!-- 工具栏：查询和新增按钮 -->
+  <div class="toolbar">
+    <el-form :inline="true" :model="searchForm" class="search-form">
+      <el-form-item label="姓名">
+        <el-input v-model="searchForm.name" placeholder="请输入姓名" clearable style="width: 200px;"></el-input>
+      </el-form-item>
+      <el-form-item label="状态">
+        <el-select v-model="searchForm.status" placeholder="请选择状态" clearable style="width: 160px;">
+          <el-option label="在职" value="1"></el-option>
+          <el-option label="离职" value="0"></el-option>
+          <el-option label="休息中" value="2"></el-option>
+        </el-select>
+      </el-form-item>
+      <el-form-item>
+        <el-button type="primary" @click="handleSearch" icon="el-icon-search">查询</el-button>
+        <el-button @click="resetSearch" icon="el-icon-refresh">重置</el-button>
+      </el-form-item>
+    </el-form>
+    <el-button type="primary" @click="showAddDialog" icon="el-icon-plus">新增维修人员</el-button>
+  </div>
+
+  <!-- 数据表格 -->
+  <div class="card">
+    <el-table :data="tableData" border style="width: 100%" v-loading="loading">
+      <el-table-column prop="id" label="ID" width="80"></el-table-column>
+      <el-table-column label="姓名" width="150">
+        <template slot-scope="scope">
+          <div class="avatar-container">
+            <div class="avatar">{{ scope.row.name.charAt(0) }}</div>
+            <span>{{ scope.row.name }}</span>
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column prop="contact" label="联系方式"></el-table-column>
+      <el-table-column prop="status" label="状态" width="120">
+        <template slot-scope="scope">
+          <span class="status-badge" :class="'status-' + scope.row.status">
+            {{ formatStatus(scope.row.status) }}
+          </span>
+        </template>
+      </el-table-column>
+      <el-table-column prop="createdAt" label="创建时间" width="180"></el-table-column>
+      <el-table-column label="操作" width="180">
+        <template slot-scope="scope">
+          <el-button size="mini" @click="handleEdit(scope.$index, scope.row)">编辑</el-button>
+          <el-button size="mini" type="danger" @click="handleDelete(scope.$index, scope.row)">删除</el-button>
+        </template>
+      </el-table-column>
+    </el-table>
+
+    <!-- 分页 -->
+    <div class="pagination-container">
+      <el-pagination
+              @size-change="handleSizeChange"
+              @current-change="handleCurrentChange"
+              :current-page="pagination.currentPage"
+              :page-sizes="[5, 10, 20, 50]"
+              :page-size="pagination.pageSize"
+              layout="total, sizes, prev, pager, next, jumper"
+              :total="pagination.total">
+      </el-pagination>
+    </div>
+  </div>
+
+  <!-- 新增/编辑对话框 -->
+  <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="500px">
+    <el-form :model="form" :rules="rules" ref="form" label-width="100px">
+      <el-form-item label="姓名" prop="name">
+        <el-input v-model="form.name" placeholder="请输入姓名"></el-input>
+      </el-form-item>
+      <el-form-item label="联系方式" prop="contact">
+        <el-input v-model="form.contact" placeholder="请输入联系方式"></el-input>
+      </el-form-item>
+      <el-form-item label="状态" prop="status">
+        <el-select v-model="form.status" placeholder="请选择状态">
+          <el-option label="在职" value="1"></el-option>
+          <el-option label="离职" value="0"></el-option>
+          <el-option label="休息中" value="2"></el-option>
+        </el-select>
+      </el-form-item>
+    </el-form>
+    <span slot="footer" class="dialog-footer">
+      <el-button @click="dialogVisible = false">取 消</el-button>
+      <el-button type="primary" @click="submitForm">确 定</el-button>
+    </span>
+  </el-dialog>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+<script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+<script src="https://unpkg.com/element-ui/lib/index.js"></script>
+<script>
+  new Vue({
+    el: '#app',
+    data() {
+      return {
+        loading: false,
+        tableData: [],
+        searchForm: { name: '', status: '' },
+        pagination: { currentPage: 1, pageSize: 5, total: 0 },
+        dialogVisible: false,
+        dialogTitle: '新增维修人员',
+        form: { id: '', name: '', contact: '', status: '1' },
+        rules: {
+          name: [{ required: true, message: '请输入姓名', trigger: 'blur' }],
+          contact: [{ required: true, message: '请输入联系方式', trigger: 'blur' },   { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号格式', trigger: 'blur' }],
+          status: [{ required: true, message: '请选择状态', trigger: 'change' }]
+        },
+        currentIndex: -1
+      };
+    },
+    created() {
+      this.fetchData();
+    },
+    methods: {
+      formatStatus(status) {
+        const statusMap = { '0': '离职', '1': '在职', '2': '休息中' };
+        return statusMap[status] || '未知';
+      },
+      fetchData() {
+        this.loading = true;
+        axios.get('../../admin/staff/list', {
+          params: {
+            page: this.pagination.currentPage,
+            size: this.pagination.pageSize,
+            name: this.searchForm.name,
+            status: this.searchForm.status
+          }
+        }).then(res => {
+          this.loading = false;
+          if (res.data.code === 1) {
+            this.tableData = res.data.data.list;
+            this.pagination.total = res.data.data.total;
+          }
+        }).catch(() => this.loading = false);
+      },
+      handleSearch() {
+        this.pagination.currentPage = 1;
+        this.fetchData();
+      },
+      resetSearch() {
+        this.searchForm = { name: '', status: '' };
+        this.handleSearch();
+      },
+      handleSizeChange(val) {
+        this.pagination.pageSize = val;
+        this.fetchData();
+      },
+      handleCurrentChange(val) {
+        this.pagination.currentPage = val;
+        this.fetchData();
+      },
+      showAddDialog() {
+        this.dialogTitle = '新增维修人员';
+        this.form = { id: '', name: '', contact: '', status: '1' };
+        this.dialogVisible = true;
+        this.$nextTick(() => this.$refs.form.clearValidate());
+      },
+      handleEdit(index, row) {
+        this.dialogTitle = '编辑维修人员';
+        this.currentIndex = index;
+        this.form = JSON.parse(JSON.stringify(row));
+        this.dialogVisible = true;
+        this.$nextTick(() => this.$refs.form.clearValidate());
+      },
+      handleDelete(index, row) {
+        this.$confirm('确认删除该维修人员？', '提示', { type: 'warning' })
+                .then(() => {
+                  axios.post('../../admin/staff/delete', { id: row.id }).then(res => {
+                    if (res.data.code === 1) {
+                      this.$message.success('删除成功');
+                      this.fetchData();
+                    }
+                  });
+                });
+      },
+      submitForm() {
+        this.$refs.form.validate(valid => {
+          if (valid) {
+            const url = this.dialogTitle.includes('新增') ? '../../admin/staff/add' : '../../admin/staff/update';
+            axios.post(url, this.form).then(res => {
+              if (res.data.code === 1) {
+                this.dialogVisible = false;
+                this.$message.success(this.dialogTitle.includes('新增') ? '新增成功' : '修改成功');
+                this.fetchData();
+              }
+            });
+          }
+        });
+      }
+    }
+  });
+</script>
+
+</body>
+</html>
