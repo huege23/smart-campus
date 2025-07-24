@@ -11,7 +11,7 @@
  Target Server Version : 80024 (8.0.24)
  File Encoding         : 65001
 
- Date: 21/07/2025 15:13:56
+ Date: 24/07/2025 09:27:55
 */
 
 SET NAMES utf8mb4;
@@ -35,7 +35,7 @@ CREATE TABLE `message`  (
   INDEX `receiver_id`(`receiver_id` ASC) USING BTREE,
   CONSTRAINT `message_ibfk_1` FOREIGN KEY (`sender_id`) REFERENCES `user` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT `message_ibfk_2` FOREIGN KEY (`receiver_id`) REFERENCES `user` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 10 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 19 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of message
@@ -48,6 +48,61 @@ INSERT INTO `message` VALUES (6, '2', '2', 0, 32, NULL, 0, '2025-07-20 20:22:40'
 INSERT INTO `message` VALUES (7, '登录通知', '欢迎登录', 1, 32, 6, 0, '2025-07-20 23:49:49');
 INSERT INTO `message` VALUES (8, 'test', '测试1', 1, 32, 6, 0, '2025-07-21 00:07:50');
 INSERT INTO `message` VALUES (9, 'test', '测试1', 1, 32, 7, 0, '2025-07-21 00:07:50');
+INSERT INTO `message` VALUES (10, '测试2', '你好', 1, 32, 6, 0, '2025-07-21 15:37:14');
+INSERT INTO `message` VALUES (11, '停水通知', '今晚20:00开始停水3小时', 0, 32, NULL, 0, '2025-07-21 18:50:44');
+INSERT INTO `message` VALUES (12, '测试', '向所有人发布公告', 0, 32, 6, 0, '2025-07-21 20:41:30');
+INSERT INTO `message` VALUES (13, '测试', '向所有人发布公告', 0, 32, 7, 0, '2025-07-21 20:41:30');
+INSERT INTO `message` VALUES (14, '测试', '向所有人发布公告', 0, 32, 32, 0, '2025-07-21 20:41:30');
+INSERT INTO `message` VALUES (15, '测试', '对指定用户发布通知', 1, 32, 6, 0, '2025-07-21 20:42:21');
+INSERT INTO `message` VALUES (16, '测试', '对指定用户发布通知', 1, 32, 7, 0, '2025-07-21 20:42:21');
+INSERT INTO `message` VALUES (17, '测试2', '所有用户发布公告', 0, 32, 6, 0, '2025-07-21 20:45:22');
+INSERT INTO `message` VALUES (18, '测试2', '所有用户发布公告', 0, 32, 7, 0, '2025-07-21 20:45:22');
+
+-- ----------------------------
+-- Table structure for trade_category
+-- ----------------------------
+DROP TABLE IF EXISTS `trade_category`;
+CREATE TABLE `trade_category`  (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `pname` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '大类名称',
+  `cname` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '子类名称',
+  `item_count` int NOT NULL DEFAULT 0 COMMENT '商品数量',
+  `status` tinyint NOT NULL DEFAULT 1 COMMENT '状态：0-禁用，1-启用',
+  `created_at` datetime NULL DEFAULT NULL COMMENT '创建时间',
+  PRIMARY KEY (`id`) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 56 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '校园二手交易商品分类表' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of trade_category
+-- ----------------------------
+INSERT INTO `trade_category` VALUES (1, '学习用品', '教材', 0, 1, '2025-07-23 19:00:32');
+INSERT INTO `trade_category` VALUES (2, '学习用品', '文具', 0, 1, '2025-07-23 19:00:34');
+INSERT INTO `trade_category` VALUES (3, '学习用品', '考研资料', 0, 1, '2025-07-23 19:00:36');
+INSERT INTO `trade_category` VALUES (4, '数码电子', '手机', 0, 1, '2025-07-23 19:00:40');
+INSERT INTO `trade_category` VALUES (5, '数码电子', '电脑', 0, 1, '2025-07-23 19:00:42');
+INSERT INTO `trade_category` VALUES (6, '数码电子', '耳机', 0, 1, '2025-07-23 19:00:44');
+INSERT INTO `trade_category` VALUES (7, '生活用品', '宿舍用品', 0, 1, '2025-07-23 19:00:46');
+INSERT INTO `trade_category` VALUES (8, '生活用品', '清洁用品', 0, 1, '2025-07-23 19:00:48');
+INSERT INTO `trade_category` VALUES (9, '生活用品', '收纳工具', 0, 1, '2025-07-23 19:08:42');
+INSERT INTO `trade_category` VALUES (10, '服饰鞋包', '衣服', 0, 1, '2025-07-23 19:08:44');
+INSERT INTO `trade_category` VALUES (11, '服饰鞋包', '鞋子', 0, 1, '2025-07-23 19:08:45');
+INSERT INTO `trade_category` VALUES (12, '服饰鞋包', '包包', 0, 1, '2025-07-23 19:08:47');
+INSERT INTO `trade_category` VALUES (13, '运动户外', '球类', 0, 1, '2025-07-23 19:08:49');
+INSERT INTO `trade_category` VALUES (14, '运动户外', '健身器材', 0, 1, '2025-07-23 19:08:51');
+INSERT INTO `trade_category` VALUES (15, '运动户外', '骑行装备', 0, 1, '2025-07-23 19:08:53');
+INSERT INTO `trade_category` VALUES (16, '美妆护肤', '护肤品', 0, 1, '2025-07-23 19:08:55');
+INSERT INTO `trade_category` VALUES (17, '美妆护肤', '化妆品', 0, 1, '2025-07-23 19:00:54');
+INSERT INTO `trade_category` VALUES (18, '美妆护肤', '香水', 0, 1, '2025-07-23 19:00:56');
+INSERT INTO `trade_category` VALUES (19, '其他类别', '杂物', 0, 1, '2025-07-23 19:00:59');
+INSERT INTO `trade_category` VALUES (20, '其他类别', '礼品', 1, 1, '2025-07-23 19:01:01');
+INSERT INTO `trade_category` VALUES (47, '实习/毕业专区', '正装套装', 0, 1, '2025-07-23 18:50:32');
+INSERT INTO `trade_category` VALUES (48, '实习/毕业专区', '求职用品', 0, 1, '2025-07-23 18:52:10');
+INSERT INTO `trade_category` VALUES (49, '实习/毕业专区', '办公用品', 0, 1, '2025-07-23 18:52:36');
+INSERT INTO `trade_category` VALUES (50, '海外交流区', '外语学习资料', 0, 1, '2025-07-23 18:53:15');
+INSERT INTO `trade_category` VALUES (51, '海外交流区', '旅行用品', 0, 1, '2025-07-23 18:53:40');
+INSERT INTO `trade_category` VALUES (52, '兴趣交流区', '动漫周边', 0, 1, '2025-07-23 18:54:38');
+INSERT INTO `trade_category` VALUES (54, '兴趣交流区', '收藏品', 1, 1, '2025-07-23 18:55:36');
+INSERT INTO `trade_category` VALUES (55, '学习用品', '期末复习资料', 1, 1, '2025-07-24 09:19:30');
 
 -- ----------------------------
 -- Table structure for user
