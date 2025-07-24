@@ -26,8 +26,7 @@ public class TradeListBiz {
     public void save(String id,
                      String pname,
                      String cname,
-                     String status,
-                     String created_at){
+                     String status){
         Utils.checkEmpty(pname, "请填写商品大类");
         Utils.checkEmpty(cname, "请填写商品小类");
         Utils.checkEmpty(status, "请选择在架状态");
@@ -40,11 +39,11 @@ public class TradeListBiz {
         }
         Utils.check(db.count1(sql,pname,cname)>0,"该商品两级类别均已存在");
         if(id !=null && !id.isBlank()){
-            sql = "update trade_category set pname = ?,cname = ?,status = ?,created_at=? where id = ?";
-            db.update(sql,pname,cname,status,created_at,id);
+            sql = "update trade_category set pname = ?,cname = ?,status = ? where id = ?";
+            db.update(sql,pname,cname,status,id);
         }else{
-            sql = "insert into trade_category(id, pname, cname, status, created_at) values(default, ?, ?, ?, ?)";
-            db.update(sql, pname, cname, status, created_at);
+            sql = "insert into trade_category(id, pname, cname, status) values(default, ?, ?, ?)";
+            db.update(sql, pname, cname, status);
         }
     }
 

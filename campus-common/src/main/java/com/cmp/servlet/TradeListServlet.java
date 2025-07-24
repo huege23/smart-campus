@@ -22,7 +22,9 @@ public class TradeListServlet extends BaseServlet {
 
     public Object query(HttpServletRequest req, HttpServletResponse resp) {
         DBHelper db = new DBHelper();
-        StringBuilder sql = new StringBuilder("select * from trade_category where 1=1");
+        StringBuilder sql = new StringBuilder(
+                "select id,pname,cname,item_count,status, DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') as created_at from trade_category where 1=1"
+        );
         String pnames = req.getParameter("pnames");
         String cnames = req.getParameter("cnames");
         String status = req.getParameter("status");
@@ -130,14 +132,8 @@ public class TradeListServlet extends BaseServlet {
         String pname = req.getParameter("pname");
         String cname = req.getParameter("cname");
         String status = req.getParameter("status");
-        String created_time = req.getParameter("created_at");
-        // 1. 解析 ISO 时间
-        Instant instant = Instant.parse(created_time);
-        // 2. 转换成 MySQL 格式
-        DateTimeFormatter mysqlFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
-                .withZone(ZoneId.systemDefault());
-        String mysqlDateTime = mysqlFormatter.format(instant);
-        tz.save(id,pname,cname,status,mysqlDateTime);
+
+        tz.save(id,pname,cname,status);
         String successMessage = (id != null && !id.trim().isEmpty()) ? pname+"-"+cname+"修改成功" : pname+"-"+cname+"添加成功";
         return new Result(1, successMessage, null);
     }

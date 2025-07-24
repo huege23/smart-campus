@@ -63,13 +63,14 @@ INSERT INTO `message` VALUES (18, '测试2', '所有用户发布公告', 0, 32, 
 -- ----------------------------
 DROP TABLE IF EXISTS `trade_category`;
 CREATE TABLE `trade_category`  (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `pname` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '大类名称',
-  `cname` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '子类名称',
-  `item_count` int NOT NULL DEFAULT 0 COMMENT '商品数量',
-  `status` tinyint NOT NULL DEFAULT 1 COMMENT '状态：0-禁用，1-启用',
-  `created_at` datetime NULL DEFAULT NULL COMMENT '创建时间',
-  PRIMARY KEY (`id`) USING BTREE
+
+    `id` int NOT NULL AUTO_INCREMENT,
+    `pname` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '大类名称',
+    `cname` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '子类名称',
+    `item_count` int NOT NULL DEFAULT 0 COMMENT '商品数量',
+    `status` tinyint NOT NULL DEFAULT 1 COMMENT '状态：0-禁用，1-启用',
+    `created_at` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '修改时间',
+    PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 56 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '校园二手交易商品分类表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -102,7 +103,9 @@ INSERT INTO `trade_category` VALUES (50, '海外交流区', '外语学习资料'
 INSERT INTO `trade_category` VALUES (51, '海外交流区', '旅行用品', 0, 1, '2025-07-23 18:53:40');
 INSERT INTO `trade_category` VALUES (52, '兴趣交流区', '动漫周边', 0, 1, '2025-07-23 18:54:38');
 INSERT INTO `trade_category` VALUES (54, '兴趣交流区', '收藏品', 1, 1, '2025-07-23 18:55:36');
-INSERT INTO `trade_category` VALUES (55, '学习用品', '期末复习资料', 1, 1, '2025-07-24 09:19:30');
+INSERT INTO `trade_category` VALUES (55, '学习用品', '期末复习资料', 1, 0, '2025-07-24 11:01:36');
+
+SET FOREIGN_KEY_CHECKS = 1;
 
 -- ----------------------------
 -- Table structure for user
