@@ -71,4 +71,6 @@ public class TradeListBiz {
             return new Result(0,"成功删除："+success+"条记录，其他记录删除失败的原因："+errorMsg,successIds);
         }
     }
+
+
 }

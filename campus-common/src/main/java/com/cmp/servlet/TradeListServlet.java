@@ -7,14 +7,7 @@ import com.cmp.vo.Result;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-
-import java.time.Instant;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 
 @WebServlet("/admin/tradelist/*")
@@ -72,6 +65,34 @@ public class TradeListServlet extends BaseServlet {
         // 执行查询
         List<?> data = db.query(sql.toString(), params.toArray());
         return Map.of("total", total, "data", data);
+    }
+
+
+    public Object tree(HttpServletRequest req, HttpServletResponse resp) {
+        DBHelper db = new DBHelper();
+        String sql = "select pname, cname from trade_category where status = 1 order by id";
+        // [{"pname": "学习用品", "cname": "教材"},{"pname": "学习用品", "cname": "文具"},..]
+        List<Map<String, Object>> rawData = db.query(sql);
+
+        //{"学习用品": [...], "数码电子": [{"label": "手机"},{...}]...}
+        Map<String, List<Map<String, String>>> treeMap = new LinkedHashMap<>();
+        for (Map<String, Object> row : rawData) {
+            String pname = row.get("pname").toString();
+            String cname = row.get("cname").toString();
+
+            treeMap.computeIfAbsent(pname, k -> new ArrayList<>())
+                    .add(Map.of("label", cname));
+        }
+        //再转成前端能接收的格式
+        List<Map<String, Object>> treeData = new ArrayList<>();
+        treeMap.forEach((pname, children) -> {
+            treeData.add(Map.of(
+                    "label", pname,
+                    "children", children
+            ));
+        });
+
+        return Map.of("data", treeData);
     }
     /**
      * 更新商品在架状态
