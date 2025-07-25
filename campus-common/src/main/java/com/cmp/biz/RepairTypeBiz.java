@@ -36,8 +36,9 @@ public class RepairTypeBiz {
     }
 
     public boolean delete(int id) {
-        if (dao.hasReference(id)) return false;  // 禁止删除已关联
+        if (dao.hasReference(id)) {
+            return false;
+        }
         return dao.delete(id) > 0;
     }
 }
-

@@ -19,7 +19,7 @@ public class RepairTypeDao {
     }
 
     public int insert(RepairType type) {
-        String sql = "INSERT INTO repair_type(name, description) VALUES(?, ?)";
+        String sql = "INSERT INTO repair_type(name, description) VALUES(?, ?);";
         return db.update(sql, type.getName(), type.getDescription());
     }
 
@@ -38,4 +38,3 @@ public class RepairTypeDao {
         return db.update(sql, id);
     }
 }
-
