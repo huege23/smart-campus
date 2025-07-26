@@ -145,6 +145,7 @@ public class RepairDao {
         String sql = "SELECT r.id, r.created_at AS createdAt, r.location_desc AS locationDesc, "
                 + "r.description, r.contact_name AS contactName, r.contact_phone AS contactPhone, "
                 + "CASE r.campus WHEN 0 THEN '红湘校区' ELSE '雨母校区' END AS campusName, "
+                + "r.status_id AS statusId, "
                 + "t.name AS typeName, s.name AS statusName "
                 + "FROM repair_request r "
                 + "JOIN repair_type t ON r.type_id = t.id "

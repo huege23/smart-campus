@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" style="overflow: hidden">
 <head>
     <meta charset="UTF-8">
     <title>我的报修</title>
@@ -7,10 +7,13 @@
     <style>
         body {
             font-family: "SimSun", "宋体", serif;
-            background: #ffffff;
+            background: url('../../images/bg1.png') no-repeat center center fixed;
+            background-size: cover;
             margin: 0;
             padding: 0;
+            min-height: 100vh;
         }
+
         .el-button,
         .el-card,
         .el-pagination,
@@ -21,13 +24,28 @@
         .container {
             max-width: 1000px;
             margin: 20px auto;
-            padding: 10px;
+            padding: 20px;
+            background-color: transparent;
         }
         .repair-card {
-            margin-bottom: 20px;
+            margin-bottom: 10px;
             display: flex;
             flex-direction: row;
             height: 160px;
+            background-color: rgba(255, 255, 255, 0.7) !important; /* 半透明白色 */
+            /*border: none !important;*/
+        }
+        /* 分页组件透明化 */
+        .el-pagination {
+            background-color: transparent;
+        }
+
+        /* 轮播图透明背景 */
+        .el-carousel__arrow {
+            background-color: rgba(255, 255, 255, 0.5);
+        }
+        .el-carousel__arrow:hover {
+            background-color: rgba(255, 255, 255, 0.8);
         }
         .card-left {
             width: 180px;
@@ -59,7 +77,7 @@
             align-items: center;
             justify-content: center;
             overflow: hidden;
-            background: #f5f5f5;
+            /*background: #f5f5f5;*/
         }
         .img-container img {
             width: 100%;
@@ -74,11 +92,11 @@
         }
         .el-row {
             min-height: auto;
-            margin-bottom: 20px;
+            margin-bottom: 10px;
         }
         .el-pagination {
-            margin-top: 30px;
-            padding-bottom: 10px;
+            margin-top: 10px;
+            padding-bottom: 0px;
             text-align: right;
         }
         .el-carousel {
@@ -89,16 +107,53 @@
             align-items: center;
             justify-content: center;
         }
-        .el-col {
-            padding: 10px !important;
+        .el-card {
+            background-color: rgba(255, 255, 255, 0.8) !important;
         }
+        /*.el-col {*/
+        /*    padding-left: 10px !important;*/
+        /*    padding-right: 20px !important;*/
+        /*}*/
+        .el-col {
+            padding-left: 15px !important;
+            padding-right: 15px !important;
+        }
+
+        .el-row {
+            margin-left: -15px !important;
+            margin-right: -15px !important;
+            margin-bottom: 20px;
+        }
+
+        .repair-card {
+            margin-bottom: 5px;
+            height: 160px;
+            transition: all 0.3s; /* 添加过渡效果 */
+        }
+
+        .repair-card:hover {
+            box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.15); /* 悬停效果 */
+        }
+        .status-overlay {
+            position: absolute;
+            top: 0px;
+            right: 0px;
+            z-index: 10;
+        }
+
     </style>
 </head>
 <body>
-<div id="app" class="container">
+<div id="app" class="container" style="padding-top: 0px">
     <el-row :gutter="20" v-loading="loading">
         <el-col v-for="item in rows" :key="item.id" :xs="24" :sm="12" :md="12">
-            <el-card shadow="hover" class="repair-card" :body-style="{padding: '0', display: 'flex'}">
+            <el-card shadow="hover" class="repair-card" :body-style="{padding: '0', display: 'flex'}" style="position: relative">
+                <!-- 状态角标 -->
+                <div class="status-overlay">
+                    <el-tag :type="statusTagType(item.statusName)">
+                        {{ item.statusName }}
+                    </el-tag>
+                </div>
                 <div class="card-left">
                     <template v-if="(item.images || []).length > 1">
                         <el-carousel trigger="click" height="160px">
@@ -117,7 +172,6 @@
                     <template v-else>
                         <div class="img-container img-placeholder">
                             <img src="../../images/repair.png" /><br>
-                            <span>暂无报修图</span>
                         </div>
                     </template>
                 </div>
@@ -187,7 +241,16 @@
                     .finally(() => { this.loading = false });
             },
             goDetail(id) {
-                window.location.href = `detail.html?id=${id}`;
+                window.location.href = `repair_detail.html?id=${id}`;
+            },
+            statusTagType(name) {
+                switch (name) {
+                    case '待处理': return 'info';
+                    case '已派单': return 'warning';
+                    case '处理中': return 'success';
+                    case '已完成': return 'danger';
+                    default: return 'default';
+                }
             }
         }
     });
