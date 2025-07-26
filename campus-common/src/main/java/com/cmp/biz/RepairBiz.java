@@ -5,7 +5,9 @@ import com.cmp.dao.RepairDao;
 import com.cmp.entity.RepairType;
 import com.cmp.vo.RepairRequestVO;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class RepairBiz {
     private final RepairDao dao = new RepairDao();
@@ -38,5 +40,39 @@ public class RepairBiz {
                 dao.insertImage(reqId, url);
             }
         }
+        // 插入初始进度：状态0 = 待处理
+        dao.insertProgress(
+                reqId,
+                0,
+                "您的报修单已成功提交，将快马加鞭为您服务"
+        );
+    }
+
+    /** 列表 + 分页 */
+    public Map<String,Object> listByUser(int userId, int page, int rows) {
+        int total  = dao.countByUser(userId);
+        int offset = (page - 1) * rows;
+        List<Map<String,Object>> list = dao.queryListByUser(userId, offset, rows);
+        // 给每条填充图片列表
+        for (Map<String,Object> m : list) {
+            int id = (Integer)m.get("id");
+            m.put("images", dao.queryImagesByReq(id));
+        }
+        Map<String,Object> result = new HashMap<>();
+        result.put("code", 1);
+        result.put("total", total);
+        result.put("rows", list);
+        return result;
+    }
+
+    /** 详情 */
+    public Map<String,Object> detail(int reqId) {
+        Map<String,Object> m = dao.queryRequestById(reqId);
+        m.put("images", dao.queryImagesByReq(reqId));
+        m.put("progress", dao.queryProgressByReq(reqId));
+        Map<String,Object> result = new HashMap<>();
+        result.put("code", 1);
+        result.put("data", m);
+        return result;
     }
 }

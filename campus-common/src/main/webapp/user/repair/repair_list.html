@@ -1,10 +1,196 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <title>我的报修</title>
+    <link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
+    <style>
+        body {
+            font-family: "SimSun", "宋体", serif;
+            background: #ffffff;
+            margin: 0;
+            padding: 0;
+        }
+        .el-button,
+        .el-card,
+        .el-pagination,
+        .el-carousel,
+        .el-col {
+            font-family: "SimSun", "宋体", serif !important;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 20px auto;
+            padding: 10px;
+        }
+        .repair-card {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: row;
+            height: 160px;
+        }
+        .card-left {
+            width: 180px;
+            flex-shrink: 0;
+        }
+        .card-right {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+        }
+        .card-body {
+            color: #606266;
+            font-size: 14px;
+            flex-grow: 1;
+        }
+        .card-body p {
+            margin: 6px 0;
+            line-height: 1.5;
+        }
+        .card-footer {
+            text-align: right;
+            padding-top: 10px;
+        }
+        .img-container {
+            width: 100%;
+            height: 160px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: #f5f5f5;
+        }
+        .img-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .img-placeholder {
+            color: #999;
+            font-size: 12px;
+            text-align: center;
+            padding: 10px;
+        }
+        .el-row {
+            min-height: auto;
+            margin-bottom: 20px;
+        }
+        .el-pagination {
+            margin-top: 30px;
+            padding-bottom: 10px;
+            text-align: right;
+        }
+        .el-carousel {
+            height: 160px;
+        }
+        .el-carousel__item {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .el-col {
+            padding: 10px !important;
+        }
+    </style>
 </head>
 <body>
+<div id="app" class="container">
+    <el-row :gutter="20" v-loading="loading">
+        <el-col v-for="item in rows" :key="item.id" :xs="24" :sm="12" :md="12">
+            <el-card shadow="hover" class="repair-card" :body-style="{padding: '0', display: 'flex'}">
+                <div class="card-left">
+                    <template v-if="(item.images || []).length > 1">
+                        <el-carousel trigger="click" height="160px">
+                            <el-carousel-item v-for="img in item.images" :key="img">
+                                <div class="img-container">
+                                    <img :src="img" />
+                                </div>
+                            </el-carousel-item>
+                        </el-carousel>
+                    </template>
+                    <template v-else-if="(item.images || []).length === 1">
+                        <div class="img-container">
+                            <img :src="item.images[0]" />
+                        </div>
+                    </template>
+                    <template v-else>
+                        <div class="img-container img-placeholder">
+                            <img src="../../images/repair.png" /><br>
+                            <span>暂无报修图</span>
+                        </div>
+                    </template>
+                </div>
+                <div class="card-right">
+                    <div class="card-body">
+                        <p><strong>提交时间：</strong>{{ formatDateTime(item.createdAt) }}</p>
+                        <p><strong>报修地点：</strong>{{ item.locationDesc }}</p>
+                        <p><strong>报修说明：</strong>{{ item.description }}</p>
+                    </div>
+                    <div class="card-footer">
+                        <el-button type="primary" size="mini" @click="goDetail(item.id)">查看详情</el-button>
+                    </div>
+                </div>
+            </el-card>
+        </el-col>
+        <el-col v-if="!rows.length && !loading" :span="24" style="text-align:center;color:#909399;font-size:13px;padding:20px 0">
+            暂无报修信息，快去提交一个吧～
+        </el-col>
+    </el-row>
 
+    <el-pagination
+            background
+            layout="prev, pager, next"
+            :total="total"
+            :page-size="rowsPerPage"
+            @current-change="fetchList">
+    </el-pagination>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="https://unpkg.com/element-ui/lib/index.js"></script>
+<script>
+    new Vue({
+        el: '#app',
+        data() {
+            return {
+                loading: false,
+                page: 1,
+                rowsPerPage: 6,
+                total: 0,
+                rows: []
+            }
+        },
+        created() {
+            this.fetchList(1);
+        },
+        methods: {
+            formatDateTime(ts) {
+                if (!ts) return '';
+                const d = new Date(ts);
+                const Y = d.getFullYear();
+                const M = String(d.getMonth() + 1).padStart(2, '0');
+                const D = String(d.getDate()).padStart(2, '0');
+                const h = String(d.getHours()).padStart(2, '0');
+                const m = String(d.getMinutes()).padStart(2, '0');
+                return `${Y}年${M}月${D}日 ${h}:${m}`;
+            },
+            fetchList(page) {
+                this.page = page;
+                this.loading = true;
+                axios.get('../../user/repairs/list', { params: { page, rows: this.rowsPerPage } })
+                    .then(res => {
+                        this.total = res.data.total;
+                        this.rows  = res.data.rows;
+                    })
+                    .finally(() => { this.loading = false });
+            },
+            goDetail(id) {
+                window.location.href = `detail.html?id=${id}`;
+            }
+        }
+    });
+</script>
 </body>
 </html>

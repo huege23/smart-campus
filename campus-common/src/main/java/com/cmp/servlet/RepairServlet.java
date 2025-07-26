@@ -63,4 +63,23 @@ public class RepairServlet extends BaseServlet {
         resp.setContentType("application/json;charset=utf-8");
         mapper.writeValue(resp.getWriter(), new Result(1, "报修提交成功"));
     }
+
+
+    /** GET  /user/repairs/list */
+    public void list(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        int page = Integer.parseInt(req.getParameter("page"));
+        int rows = Integer.parseInt(req.getParameter("rows"));
+        int userId = SessionUtils.getCurrentUserId(req.getSession());
+        Map<String,Object> result = biz.listByUser(userId, page, rows);
+        resp.setContentType("application/json;charset=utf-8");
+        mapper.writeValue(resp.getWriter(), result);
+    }
+
+    /** GET  /user/repairs/detail */
+    public void detail(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        int reqId = Integer.parseInt(req.getParameter("id"));
+        Map<String,Object> result = biz.detail(reqId);
+        resp.setContentType("application/json;charset=utf-8");
+        mapper.writeValue(resp.getWriter(), result);
+    }
 }
