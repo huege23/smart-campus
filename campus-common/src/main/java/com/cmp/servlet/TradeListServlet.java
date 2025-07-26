@@ -70,18 +70,16 @@ public class TradeListServlet extends BaseServlet {
 
     public Object tree(HttpServletRequest req, HttpServletResponse resp) {
         DBHelper db = new DBHelper();
-        String sql = "select pname, cname from trade_category where status = 1 order by id";
-        // [{"pname": "学习用品", "cname": "教材"},{"pname": "学习用品", "cname": "文具"},..]
+        String sql = "select id, pname, cname from trade_category where status = 1 order by id";
         List<Map<String, Object>> rawData = db.query(sql);
 
-        //{"学习用品": [...], "数码电子": [{"label": "手机"},{...}]...}
         Map<String, List<Map<String, String>>> treeMap = new LinkedHashMap<>();
         for (Map<String, Object> row : rawData) {
             String pname = row.get("pname").toString();
             String cname = row.get("cname").toString();
-
+            String id = row.get("id").toString();
             treeMap.computeIfAbsent(pname, k -> new ArrayList<>())
-                    .add(Map.of("label", cname));
+                    .add(Map.of("label", cname,"id",id));
         }
         //再转成前端能接收的格式
         List<Map<String, Object>> treeData = new ArrayList<>();

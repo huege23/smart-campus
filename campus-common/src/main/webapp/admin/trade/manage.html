@@ -4,7 +4,178 @@
     <meta charset="UTF-8">
     <title>商品管理</title>
 </head>
+<style>
+    .demo-table-expand {
+        font-size: 0;
+    }
+    .demo-table-expand label {
+        width: 90px;
+        color: #99a9bf;
+    }
+    .demo-table-expand .el-form-item {
+        margin-right: 0;
+        margin-bottom: 0;
+        width: 50%;
+    }
+</style>
 <body>
+<div id="tradelist">
+    <el-container>
+        <el-header>
+            <div class="search-container">
+                <div class="search-item">
+                    <label>上传者</label>
+                    <el-input
+                            placeholder="请输入名字"
+                            v-model="input1"
+                            clearable>
+                    </el-input>
+                </div>
+                <div class="search-item">
+                    <label>商品名称</label>
+                    <el-input
+                            placeholder="请输入商品名称"
+                            v-model="input2"
+                            clearable>
+                    </el-input>
+                </div>
+                <div class="search-item">
+                    <div style="width: 300px">
+                        <div style="display: flex; margin-bottom: 10px">
+                            <el-input v-model.number="priceRange[0]" size="small" style="width: 100px">
+                                <template slot="prepend">¥</template>
+                            </el-input>
+                            <span style="margin: 0 10px; line-height: 32px">-</span>
+                            <el-input v-model.number="priceRange[1]" size="small" style="width: 100px">
+                                <template slot="prepend">¥</template>
+                            </el-input>
+                        </div>
+                        <el-slider
+                                v-model="priceRange"
+                                :min="0"
+                                :max="1000"
+                                range
+                        ></el-slider>
+                    </div>
+                </div>
+                <div class="search-item">
+                    <label>在架状态</label>
+                    <el-select v-model="value" placeholder="请选择">
+                        <el-option
+                                v-for="item in options"
+                                :key="item.value"
+                                :label="item.label"
+                                :value="item.value"
+                                :disabled="item.disabled">
+                        </el-option>
+                    </el-select>
+                </div>
+            </div>
+        </el-header>
+        <el-main>
+            <el-table
+                    :data="tableData"
+                    style="width: 100%">
+                <el-table-column type="expand">
+                    <template slot-scope="props">
+                        <el-form label-position="left" inline class="demo-table-expand">
+                            <el-form-item label="商品名称">
+                                <span>{{ props.row.name }}</span>
+                            </el-form-item>
+                            <el-form-item label="所属店铺">
+                                <span>{{ props.row.shop }}</span>
+                            </el-form-item>
+                            <el-form-item label="商品 ID">
+                                <span>{{ props.row.id }}</span>
+                            </el-form-item>
+                            <el-form-item label="店铺 ID">
+                                <span>{{ props.row.shopId }}</span>
+                            </el-form-item>
+                            <el-form-item label="商品分类">
+                                <span>{{ props.row.category }}</span>
+                            </el-form-item>
+                            <el-form-item label="店铺地址">
+                                <span>{{ props.row.address }}</span>
+                            </el-form-item>
+                            <el-form-item label="商品描述">
+                                <span>{{ props.row.desc }}</span>
+                            </el-form-item>
+                        </el-form>
+                    </template>
+                </el-table-column>
+                <el-table-column
+                        label="商品 ID"
+                        prop="id">
+                </el-table-column>
+                <el-table-column
+                        label="商品名称"
+                        prop="name">
+                </el-table-column>
+                <el-table-column
+                        label="描述"
+                        prop="desc">
+                </el-table-column>
+                <el-table-column label="操作">
+                    <template slot-scope="scope">
+                        <el-button
+                                size="mini"
+                                @click="handleEdit(scope.$index, scope.row)">编辑</el-button>
+                        <el-button
+                                size="mini"
+                                type="danger"
+                                @click="handleDelete(scope.$index, scope.row)">删除</el-button>
+                    </template>
+                </el-table-column>
+            </el-table>
+        </el-main>
+        <el-footer style="text-align: right">
+            <el-pagination
+                    @size-change="handleSizeChange"
+                    @current-change="handleCurrentChange"
+                    :current-page="currentPage"
+                    :page-sizes="[8, 10, 15, 20]"
+                    :page-size="pageSize"
+                    layout="total, sizes, prev, pager, next, jumper"
+                    :total="total">
+            </el-pagination>
+        </el-footer>
+    </el-container>
+</div>
+<script>
+    new Vue({
+        el: '#manage',
+        data() {
+            return {
+                priceRange: [0, 3000],
+                input1:[],
+                input2:[],
+                tableData: [{
+                    id: '12987122',
+                    name: '好滋好味鸡蛋仔',
+                    category: '江浙小吃、小吃零食',
+                    desc: '荷兰优质淡奶，奶香浓而不腻',
+                    address: '上海市普陀区真北路',
+                    shop: '王小虎夫妻店',
+                    shopId: '10333'
+                }, {
+                    id: '12987123',
+                    name: '好滋好味鸡蛋仔',
+                    category: '江浙小吃、小吃零食',
+                    desc: '荷兰优质淡奶，奶香浓而不腻',
+                    address: '上海市普陀区真北路',
+                    shop: '王小虎夫妻店',
+                    shopId: '10333'
+                },]
+            }
+        },
+        methods: {
+            handleEdit(row) {
+            },
+            handleDelete(row) {
+            }
+        }
+    });
+</script>
 
 </body>
 </html>
