@@ -203,7 +203,9 @@ public class DBHelper {
 				Map<String, Object> row = new LinkedHashMap<>();
 				// 获取每一个字段值, 设置到一个map中
 				for (int i = 0; i < rsmd.getColumnCount(); i++) {
-					String columnName = rsmd.getColumnName(i + 1);
+//					String columnName = rsmd.getColumnName(i + 1);
+					// 更好地支持列别名
+					String columnName = rsmd.getColumnLabel(i + 1);
 					Object columnValue = rs.getObject(columnName);
 					/**
 					 * 判断当前的列值的类型, 如果是 oracle 的TIMESTAMP, 那么就是使用
@@ -266,8 +268,9 @@ public class DBHelper {
 				for (int i = 0; i < rsmd.getColumnCount(); i++) {
 					try {
 						// 根据当前的列名找对应的属性
-						String columnName = rsmd.getColumnName(i+1); // ID, NAME, AUTHER ...
-						columnName = columnName.toLowerCase(); // 转小写
+//						String columnName = rsmd.getColumnName(i+1); // ID, NAME, AUTHER ...
+						String columnName = rsmd.getColumnLabel(i + 1).toLowerCase();
+//						columnName = columnName.toLowerCase(); // 转小写
 						// 获取该类定义的属性(包括私有)
 						Field field = cls.getDeclaredField(columnName);
 						// 获取当前列的值
