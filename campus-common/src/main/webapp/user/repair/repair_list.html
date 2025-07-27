@@ -233,7 +233,7 @@
             fetchList(page) {
                 this.page = page;
                 this.loading = true;
-                axios.get('../../user/repairs/list', { params: { page, rows: this.rowsPerPage } })
+                axios.get('../../user/repairs/list', { params: { page, rows: this.rowsPerPage, _: Date.now() } })
                     .then(res => {
                         this.total = res.data.total;
                         this.rows  = res.data.rows;
@@ -246,7 +246,7 @@
             statusTagType(name) {
                 switch (name) {
                     case '待处理': return 'info';
-                    case '已派单': return 'warning';
+                    case '已派工': return 'warning';
                     case '处理中': return 'success';
                     case '已完成': return 'danger';
                     default: return 'default';

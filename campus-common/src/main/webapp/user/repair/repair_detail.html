@@ -126,7 +126,7 @@
             color: #1890ff;
         }
         .el-tag.el-tag--warning {
-            background-color: #FFE8DF;
+            background-color: #FEF2F4;
             border-color: transparent;
             color: #FF9494;
         }
@@ -229,7 +229,7 @@
                 detail: { images: [], progress: [] },
                 iconMap: {0:'el-icon-upload',1:'el-icon-s-order',2:'el-icon-setting',3:'el-icon-circle-check'},
                 colorMap:{0:'#1890ff',1:'#fa8c16',2:'#52c41a',3:'#8c8c8c'},
-                statusTextMap:{0:'待处理',1:'已派单',2:'处理中',3:'已完成'}
+                statusTextMap:{0:'待处理',1:'已派工',2:'处理中',3:'已完成'}
             };
         },
         created() { this.fetchDetail(); },
@@ -257,7 +257,7 @@
             statusTagType(name) {
                 switch (name) {
                     case '待处理': return 'info';
-                    case '已派单': return 'warning';
+                    case '已派工': return 'warning';
                     case '处理中': return 'primary';
                     case '已完成': return 'success';
                     default: return 'default';
