@@ -32,7 +32,7 @@
             display: flex;
             flex-direction: row;
             height: 160px;
-            background-color: rgba(255, 255, 255, 0.7) !important; /* 半透明白色 */
+            /*background-color: rgba(255, 255, 255, 0.7) !important; !* 半透明白色 *!*/
             /*border: none !important;*/
         }
         /* 分页组件透明化 */
@@ -107,9 +107,9 @@
             align-items: center;
             justify-content: center;
         }
-        .el-card {
-            background-color: rgba(255, 255, 255, 0.8) !important;
-        }
+        /*.el-card {*/
+        /*    background-color: rgba(255, 255, 255, 0.8) !important;*/
+        /*}*/
         /*.el-col {*/
         /*    padding-left: 10px !important;*/
         /*    padding-right: 20px !important;*/
@@ -233,7 +233,7 @@
             fetchList(page) {
                 this.page = page;
                 this.loading = true;
-                axios.get('../../user/repairs/list', { params: { page, rows: this.rowsPerPage } })
+                axios.get('../../user/repairs/list', { params: { page, rows: this.rowsPerPage, _: Date.now() } })
                     .then(res => {
                         this.total = res.data.total;
                         this.rows  = res.data.rows;
@@ -246,7 +246,7 @@
             statusTagType(name) {
                 switch (name) {
                     case '待处理': return 'info';
-                    case '已派单': return 'warning';
+                    case '已派工': return 'warning';
                     case '处理中': return 'success';
                     case '已完成': return 'danger';
                     default: return 'default';
