@@ -119,6 +119,12 @@
             margin-bottom: 0px;
             padding-top: 0px;
         }
+        .el-timeline-item__tail {
+            position: absolute;
+            left: 8px;
+            height: 100%;
+            border-left: 2px solid #D9EAFD;
+        }
 
         .el-tag.el-tag--info {
             background-color: #e6f7ff;
@@ -126,19 +132,23 @@
             color: #1890ff;
         }
         .el-tag.el-tag--warning {
-            background-color: #FEF2F4;
+            background-color: #e6f7ff;
             border-color: transparent;
-            color: #FF9494;
+            color: #1890ff;
         }
         .el-tag.el-tag--primary {
-            background-color: #F7FFE5;
+            background-color: #e6f7ff;
             border-color: transparent;
-            color: #A0C49D;
+            color: #1890ff;
         }
         .el-tag.el-tag--success {
-            background-color: #F4EEFF;
+            background-color: #e6f7ff;
             border-color: transparent;
-            color: #424874;
+            color: #1890ff;
+        }
+        .el-button i {
+            font-size: 23px;
+            color: darkgrey;
         }
 
 
@@ -228,7 +238,7 @@
                 loading: false,
                 detail: { images: [], progress: [] },
                 iconMap: {0:'el-icon-upload',1:'el-icon-s-order',2:'el-icon-setting',3:'el-icon-circle-check'},
-                colorMap:{0:'#1890ff',1:'#fa8c16',2:'#52c41a',3:'#8c8c8c'},
+                colorMap:{0:'#98C5FA',1:'#8ABFFD',2:'#79B7FF',3:'#65ABFF'},
                 statusTextMap:{0:'待处理',1:'已派工',2:'处理中',3:'已完成'}
             };
         },

@@ -159,48 +159,84 @@ public class RepairDao {
         return db.querySingle(sql, reqId);
     }
 
-
-    public List<Map<String, Object>> queryListByAdmin(int statusId, Integer typeId, Integer campus, String keyword, int offset, int rows) {
+    public List<Map<String, Object>> queryListByAdmin(Integer statusId, Integer typeId, Integer campus, String keyword, int offset, int rows) {
+        // 基础查询SQL
         StringBuilder sql = new StringBuilder()
                 .append("SELECT r.id, r.created_at AS createdAt, r.location_desc AS locationDesc, ")
-                .append("r.description, t.name AS typeName, s.name AS statusName, r.contact_name AS contactName ")
+                .append("r.description, t.name AS typeName, s.name AS statusName, r.contact_name AS contactName, ")
+                .append("CASE r.campus WHEN 0 THEN '红湘校区' WHEN 1 THEN '雨母校区' ELSE '未知校区' END AS campus ")
                 .append("FROM repair_request r ")
                 .append("JOIN repair_type t ON r.type_id = t.id ")
                 .append("JOIN repair_status s ON r.status_id = s.id ")
-                .append("WHERE 1=1 ");
+                .append("WHERE 1=1 ");  // 始终添加的基本条件
+
 
         List<Object> params = new ArrayList<>();
-        sql.append(Utils.appendSqlParameter(statusId, " AND r.status_id = ?", params))
-                .append(Utils.appendSqlParameter(typeId, " AND r.type_id = ?", params))
-                .append(Utils.appendSqlParameter(campus, " AND r.campus = ?", params))
-                .append(Utils.appendSqlParameter(keyword, " AND r.location_desc LIKE ?", params));
 
+        // 只有当条件不为空时才添加条件
+        if (statusId != null) {
+            sql.append(" AND r.status_id = ?");
+            params.add(statusId);
+        }
+        if (typeId != null) {
+            sql.append(" AND r.type_id = ?");
+            params.add(typeId);
+        }
+        if (campus != null) {
+            sql.append(" AND r.campus = ?");
+            params.add(campus);
+        }
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            sql.append(" AND r.location_desc LIKE ?");
+            params.add("%" + keyword + "%");
+        }
+
+        // 添加排序和分页条件
         sql.append(" ORDER BY r.created_at DESC ")
                 .append(" LIMIT ?, ?");
-
-        params.add(offset);
+        params.add(offset);  // 添加分页参数
         params.add(rows);
 
         DBHelper db = new DBHelper();
-        return db.query(sql.toString(), params);
+        return db.query(sql.toString(), params.toArray());
     }
 
-    public int countByAdmin(int statusId, Integer typeId, Integer campus, String keyword) {
+    public int countByAdmin(Integer statusId, Integer typeId, Integer campus, String keyword) {
+        // 基础查询SQL
         StringBuilder sql = new StringBuilder()
                 .append("SELECT COUNT(*) FROM repair_request r ")
                 .append("JOIN repair_type t ON r.type_id = t.id ")
                 .append("JOIN repair_status s ON r.status_id = s.id ")
-                .append("WHERE 1=1 ");
+                .append("WHERE 1=1 ");  // 始终添加的基本条件
 
         List<Object> params = new ArrayList<>();
-        sql.append(Utils.appendSqlParameter(statusId, " AND r.status_id = ?", params))
-                .append(Utils.appendSqlParameter(typeId, " AND r.type_id = ?", params))
-                .append(Utils.appendSqlParameter(campus, " AND r.campus = ?", params))
-                .append(Utils.appendSqlParameter(keyword, " AND r.location_desc LIKE ?", params));
+
+        // 只有当条件不为空时才添加条件
+        if (statusId != null) {
+            sql.append(" AND r.status_id = ?");
+            params.add(statusId);
+        }
+        if (typeId != null) {
+            sql.append(" AND r.type_id = ?");
+            params.add(typeId);
+        }
+        if (campus != null) {
+            sql.append(" AND r.campus = ?");
+            params.add(campus);
+        }
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            sql.append(" AND r.location_desc LIKE ?");
+            params.add("%" + keyword + "%");
+        }
 
         DBHelper db = new DBHelper();
-        return db.count(sql.toString(), params);
+        // 修改这里：当没有参数时传递空数组
+        return params.isEmpty() ?
+                db.count(sql.toString()) :
+                db.count(sql.toString(), params.toArray());
     }
+
+
 
     // 根据报修单 ID 获取指派的维修人员
     public Map<String, Object> queryAssignedStaff(int requestId) {
@@ -222,14 +258,14 @@ public class RepairDao {
 
     // 更新报修单的维修人员指派，并记录进度
     public void assignRepairStaff(int repairId, int staffId) {
-        String sql = "UPDATE repair_request SET assigned_staff_id = ?, status_id = 1 WHERE id = ?";
+        String sql = "UPDATE repair_request SET assigned_staff_id = ?, status_id = 1 WHERE id = ?";             // 报修单进度更新为已派工
         DBHelper db = new DBHelper();
         db.update(sql, staffId, repairId);
 
-        // 更新报修进度，插入“已派工”进度记录
-        String progressSql = "INSERT INTO repair_progress (request_id, status_id, message) VALUES (?, 1, ?)";
-        String message = "您的报修已派工给维修人员：" + getStaffName(staffId) + "（电话：" + getStaffContact(staffId) + "），正在等待处理，请保持您的电话畅通。";
-        db.update(progressSql, repairId, message);
+//        // 更新报修进度，插入“已派工”进度记录
+//        String progressSql = "INSERT INTO repair_progress (request_id, status_id, message) VALUES (?, 1, ?)";
+//        String message = "您的报修已派工给维修人员：" + getStaffName(staffId) + "（电话：" + getStaffContact(staffId) + "），正在等待处理，请保持您的电话畅通。";
+//        db.update(progressSql, repairId, message);
     }
 
     // 重新指派维修人员
@@ -267,6 +303,9 @@ public class RepairDao {
         String sql = "SELECT name FROM repair_staff WHERE id = ?";
         DBHelper db = new DBHelper();
         Map<String, Object> staff = db.querySingle(sql, staffId);
+        if (staff == null) {
+            return "未指派"; // 或返回 null/空字符串，根据业务需求
+        }
         return (String) staff.get("name");
     }
 
@@ -278,6 +317,21 @@ public class RepairDao {
         return (String) staff.get("contact");
     }
 
+    // 更新报修单状态为待处理，并清空维修人员指派
+    public void updateRepairStatusToPending(int repairId) {
+        // SQL 查询：更新状态为待处理，并清空维修人员指派
+        String sql = "UPDATE repair_request SET status_id = 0, assigned_staff_id = NULL WHERE id = ?";
+        DBHelper db = new DBHelper();
+        db.update(sql, repairId);
+    }
+
+    public Integer getStaffIdByRepairId(int repairId) {
+        String sql = "SELECT assigned_staff_id FROM repair_request WHERE id = ?";
+        DBHelper db = new DBHelper();
+        Map<String, Object> result = db.querySingle(sql, repairId);
+
+        return result != null ? (Integer) result.get("assigned_staff_id") : null;
+    }
 
 
 

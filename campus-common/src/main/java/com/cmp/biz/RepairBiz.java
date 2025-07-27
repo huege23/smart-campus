@@ -49,21 +49,30 @@ public class RepairBiz {
     }
 
     /** 列表 + 分页 */
-    public Map<String,Object> listByUser(int userId, int page, int rows) {
-        int total  = dao.countByUser(userId);
+    public Map<String, Object> listByUser(int userId, int page, int rows) {
+        // 计算分页偏移量
         int offset = (page - 1) * rows;
-        List<Map<String,Object>> list = dao.queryListByUser(userId, offset, rows);
-        // 给每条填充图片列表
-        for (Map<String,Object> m : list) {
-            int id = (Integer)m.get("id");
-            m.put("images", dao.queryImagesByReq(id));
+
+        // 获取报修单的总数
+        int total = dao.countByUser(userId);
+
+        // 查询报修单列表
+        List<Map<String, Object>> list = dao.queryListByUser(userId, offset, rows);
+
+        // 给每条报修单填充图片列表
+        for (Map<String, Object> m : list) {
+            int id = (Integer) m.get("id");
+            m.put("images", dao.queryImagesByReq(id));  // 获取图片
         }
-        Map<String,Object> result = new HashMap<>();
+
+        // 返回结果
+        Map<String, Object> result = new HashMap<>();
         result.put("code", 1);
         result.put("total", total);
         result.put("rows", list);
         return result;
     }
+
 
     /** 详情 */
     public Map<String,Object> detail(int reqId) {
@@ -77,8 +86,9 @@ public class RepairBiz {
     }
 
 
-    public Map<String, Object> listByAdmin(int page, int rows, int statusId, Integer typeId, Integer campus, String keyword) {
+    public Map<String, Object> listByAdmin(int page, int rows, Integer statusId, Integer typeId, Integer campus, String keyword) {
         int total = dao.countByAdmin(statusId, typeId, campus, keyword);
+
         int offset = (page - 1) * rows;
 
         List<Map<String, Object>> list = dao.queryListByAdmin(statusId, typeId, campus, keyword, offset, rows);
@@ -112,7 +122,7 @@ public class RepairBiz {
     }
 
 
-    // 指派维修人员
+    // 指派维修人员   用户已提交但未派工时
     public void assignStaff(int repairId, int staffId) {
         String staffName = getStaffName(staffId);
         String staffContact = getStaffContact(staffId);
@@ -134,35 +144,47 @@ public class RepairBiz {
         String staffName = getStaffName(staffId);
         String staffContact = getStaffContact(staffId);
 
-        String message = "您的报修已重新指派给维修人员：" + staffName + "（电话：" + staffContact + "），正在等待处理，请保持您的电话畅通。";
-
-        dao.reassignRepairStaff(repairId, staffId);
-        dao.insertProgress(repairId, 1, message);
+//        String message = "您的报修已重新指派给维修人员：" + staffName + "（电话：" + staffContact + "），正在等待处理，请保持您的电话畅通。";
+//
+//        dao.reassignRepairStaff(repairId, staffId);
+//        dao.insertProgress(repairId, 1, message);
+        setToPending(repairId);
+        assignStaff(repairId, staffId);
     }
 
     // 设置为待处理
     public void setToPending(int repairId) {
-        // 删除进度记录，保留待处理状态
+        // 删除非待处理状态的所有进度记录
         dao.deleteProgressForPending(repairId);
-//        String message = "您的报修单已被重置为待处理状态";
-//        dao.updateRepairStatus(repairId, 0, message);
+
+        // 更新报修单状态为待处理，并清空维修人员指派信息
+        dao.updateRepairStatusToPending(repairId);
     }
+
 
     // 根据状态生成消息
     private String generateStatusMessage(int repairId, int statusId) {
         String message = "";
-        String staffName = getStaffName(repairId);
-        String staffContact = getStaffContact(repairId);
+        // 先获取报修单的staffId
+        Integer staffId = dao.getStaffIdByRepairId(repairId);
+
+        String staffName = "未指派";
+        String staffContact = "";
+
+        if (staffId != null) {
+            staffName = getStaffName(staffId);
+            staffContact = getStaffContact(staffId);
+        }
 
         switch (statusId) {
             case 1:  // 已派工
                 message = "您的报修已派工给维修人员：" + staffName + "（电话：" + staffContact + "），正在等待处理，请保持您的电话畅通。";
                 break;
             case 2:  // 处理中
-                message = "维修人员：" + staffName + " 开始处理您的报修，请保持电话畅通。";
+                message = "维修人员：" + "[" + staffName + "]" + " 开始处理您的报修，请保持电话畅通。";
                 break;
             case 3:  // 已完成
-                message = "维修人员：" + staffName + " 已完成您的报修，感谢您的耐心等待。";
+                message = "维修人员：" + "[" + staffName + "]" + " 已完成您的报修，感谢您的耐心等待。";
                 break;
             default:
                 message = "状态更新成功";

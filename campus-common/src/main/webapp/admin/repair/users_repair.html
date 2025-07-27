@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>报修管理</title>
+    <title>用户报修管理</title>
     <!-- 引入 Element UI 样式 -->
     <link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
     <!-- 引入 Vue -->
@@ -13,94 +13,220 @@
     <!-- 引入 Element UI 脚本 -->
     <script src="https://unpkg.com/element-ui/lib/index.js"></script>
     <style>
+        body, .el-button, .el-input__inner, .el-select, .el-tag, .el-dialog__title {
+            font-family: "SimSun", "宋体", serif !important;
+        }
         body {
-            font-family: "SimSun", "宋体", serif;
-            background-color: #f4f6f8;
+            background-color: #fff;
+            color: #333;
         }
         .repair-manage {
-            max-width: 1000px;
-            margin: 20px auto;
-            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
         }
         .repair-card {
-            margin-bottom: 20px;
+            position: relative;
             background-color: #fff;
-            padding: 15px;
+            padding: 20px;
             border-radius: 8px;
-            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border: 1px solid #ebeef5;
+        }
+        .repair-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
         }
         .status-tag {
             position: absolute;
-            top: 10px;
-            right: 10px;
+            top: 0px;
+            right: 0px;
+            font-size: 12px;
+        }
+        .el-form-item {
+            margin-bottom: 12px;
+        }
+        .el-form-item__label {
+            font-size: 12px;
+        }
+        .el-input__inner, .el-select, .el-button {
+            font-size: 12px;
+        }
+        .el-button {
+            padding: 8px 12px;
+        }
+        .el-pagination {
+            margin-top: 20px;
+            text-align: center;
+        }
+        .card-content p {
+            margin: 8px 0;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        .card-actions {
+            margin-top: 15px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .query-form {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .card-title {
+            font-weight: 600;
+            color: #444;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        .card-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0px;
+        }
+        .card-row-item {
+            flex: 1;
+            min-width: 0;
+        }
+        .card-row-item + .card-row-item {
+            margin-left: 15px;
         }
     </style>
 </head>
 <body>
 <div id="app" class="repair-manage">
     <!-- 查询条件 -->
-    <el-form :inline="true" :model="query" label-width="80px">
-        <el-form-item label="报修状态">
-            <el-select v-model="query.statusId" placeholder="请选择">
-                <el-option label="全部" :value="null"></el-option>
-                <el-option label="待处理" :value="0"></el-option>
-                <el-option label="已派工" :value="1"></el-option>
-                <el-option label="处理中" :value="2"></el-option>
-                <el-option label="已完成" :value="3"></el-option>
-            </el-select>
-        </el-form-item>
-        <el-form-item label="报修类型">
-            <el-select v-model="query.typeId" placeholder="请选择">
-                <el-option v-for="type in types" :key="type.id" :label="type.name" :value="type.id"></el-option>
-            </el-select>
-        </el-form-item>
-        <el-form-item label="校区">
-            <el-select v-model="query.campus" placeholder="请选择">
-                <el-option label="全部" :value="null"></el-option>
-                <el-option label="红湘校区" :value="0"></el-option>
-                <el-option label="雨母校区" :value="1"></el-option>
-            </el-select>
-        </el-form-item>
-        <el-form-item label="地点">
-            <el-input v-model="query.keyword" placeholder="请输入报修地点"></el-input>
-        </el-form-item>
-        <el-form-item>
-            <el-button type="primary" @click="fetchRepairs">查询</el-button>
-        </el-form-item>
-    </el-form>
+    <div class="query-form">
+        <el-form :inline="true" :model="query" label-width="70px" size="small">
+            <el-form-item label="报修状态">
+                <el-select v-model="query.statusId" placeholder="全部" style="width: 100px">
+                    <el-option label="全部" :value="null"></el-option>
+                    <el-option label="待处理" :value="0"></el-option>
+                    <el-option label="已派工" :value="1"></el-option>
+                    <el-option label="处理中" :value="2"></el-option>
+                    <el-option label="已完成" :value="3"></el-option>
+                </el-select>
+            </el-form-item>
+            <el-form-item label="报修类型">
+                <el-select v-model="query.typeId" placeholder="全部" style="width: 120px">
+                    <el-option v-for="type in types" :key="type.id" :label="type.name" :value="type.id"></el-option>
+                </el-select>
+            </el-form-item>
+            <el-form-item label="校区">
+                <el-select v-model="query.campus" placeholder="全部" style="width: 100px">
+                    <el-option label="全部" :value="null"></el-option>
+                    <el-option label="红湘校区" :value="0"></el-option>
+                    <el-option label="雨母校区" :value="1"></el-option>
+                </el-select>
+            </el-form-item>
+            <el-form-item label="地点">
+                <el-input v-model="query.keyword" placeholder="请输入地点" style="width: 150px"></el-input>
+            </el-form-item>
+            <el-form-item>
+                <el-button type="primary" @click="fetchRepairs">查询</el-button>
+                <el-button @click="resetQuery">重置</el-button>
+            </el-form-item>
+        </el-form>
+    </div>
+    <!-- 卡片列表 - 使用网格布局 -->
+    <div class="cards-container">
+        <div v-for="repair in repairs" :key="repair.id" class="repair-card">
+            <div class="card-content">
+                <div class="card-title">报修单 #{{ repair.id }}</div>
 
-    <!-- 卡片列表 -->
-    <div v-for="repair in repairs" :key="repair.id" class="repair-card">
-        <div>
-            <p><strong>提交时间：</strong>{{ formatDateTime(repair.createdAt) }}</p>
-            <p><strong>报修人：</strong>{{ repair.contactName }}</p>
-            <p><strong>报修校区：</strong>{{ repair.campusName }}</p>
-            <p><strong>报修地点：</strong>{{ repair.locationDesc }}</p>
-            <p><strong>报修详情：</strong>{{ repair.description }}</p>
-            <p v-if="repair.assignedStaff"><strong>维修人员：</strong>{{ repair.assignedStaff.name }}</p>
-        </div>
-        <div class="status-tag">
-            <el-tag :type="statusTagType(repair.statusName)">
-                {{ repair.statusName }}
-            </el-tag>
-        </div>
-        <div>
-            <el-button v-if="repair.statusName === '待处理'" @click="assignStaff(repair.id)" size="mini">指派维修人员</el-button>
-            <el-button v-if="repair.statusName === '待处理'" @click="viewDetail(repair.id)" size="mini">查看详情</el-button>
+                <div class="card-row">
+                    <div class="card-row-item">
+                        <p><strong>报修人：</strong>{{ repair.contactName }}</p>
+                    </div>
+                    <div class="card-row-item">
+                        <p><strong>提交时间：</strong>{{ formatDateTime(repair.createdAt) }}</p>
+                    </div>
+                </div>
 
-            <el-button v-if="repair.statusName === '已派工'" @click="setToPending(repair.id)" size="mini">设为待处理</el-button>
-            <el-button v-if="repair.statusName === '已派工'" @click="reassignStaff(repair.id)" size="mini">重新指派</el-button>
-            <el-button v-if="repair.statusName === '已派工'" @click="setToProcessing(repair.id)" size="mini">设为处理中</el-button>
-            <el-button v-if="repair.statusName === '已派工'" @click="viewDetail(repair.id)" size="mini">查看详情</el-button>
+                <div class="card-row">
+                    <div class="card-row-item">
+                        <p><strong>报修校区：</strong>{{ repair.campus }}</p>
+                    </div>
+                    <div class="card-row-item">
+                        <p><strong>报修地点：</strong>{{ repair.locationDesc }}</p>
+                    </div>
+                </div>
 
-            <el-button v-if="repair.statusName === '处理中'" @click="setToPending(repair.id)" size="mini">设为待处理</el-button>
-            <el-button v-if="repair.statusName === '处理中'" @click="reassignStaff(repair.id)" size="mini">重新指派</el-button>
-            <el-button v-if="repair.statusName === '处理中'" @click="setToCompleted(repair.id)" size="mini">设为完成</el-button>
-            <el-button v-if="repair.statusName === '处理中'" @click="viewDetail(repair.id)" size="mini">查看详情</el-button>
+                <div class="card-row">
+                    <div class="card-row-item">
+                        <p><strong>报修详情：</strong>{{ repair.description }}</p>
+                    </div>
+                    <div class="card-row-item">
+                        <p v-if="repair.assignedStaff"><strong>维修人员：</strong>{{ repair.assignedStaff.name }}</p>
+                    </div>
+                </div>
 
-            <el-button v-if="repair.statusName === '已完成'" @click="viewDetail(repair.id)" size="mini">查看详情</el-button>
+<!--                <p><strong>报修详情：</strong>{{ repair.description }}</p>-->
+<!--                <p v-if="repair.assignedStaff"><strong>维修人员：</strong>{{ repair.assignedStaff.name }}</p>-->
+            </div>
+            <div class="status-tag">
+                <el-tag :type="statusTagType(repair.statusName)" size="medium">
+                    {{ repair.statusName }}
+                </el-tag>
+            </div>
+            <div class="card-actions">
+                <template v-if="repair.statusName === '待处理'">
+                    <el-button @click="assignStaff(repair.id)" size="mini" type="primary" plain>指派维修人员</el-button>
+                    <el-button @click="viewDetail(repair.id)" size="mini">查看详情</el-button>
+                </template>
+
+                <template v-if="repair.statusName === '已派工'">
+                    <el-button @click="setToPending(repair.id)" size="mini">设为待处理</el-button>
+                    <el-button @click="reassignStaff(repair.id)" size="mini" type="warning" plain>重新指派</el-button>
+                    <el-button @click="setToProcessing(repair.id)" size="mini" type="success" plain>设为处理中</el-button>
+                    <el-button @click="viewDetail(repair.id)" size="mini">查看详情</el-button>
+                </template>
+
+                <template v-if="repair.statusName === '处理中'">
+                    <el-button @click="setToPending(repair.id)" size="mini">设为待处理</el-button>
+                    <el-button @click="reassignStaff(repair.id)" size="mini" type="warning" plain>重新指派</el-button>
+                    <el-button @click="setToCompleted(repair.id)" size="mini" type="danger" plain>设为完成</el-button>
+                    <el-button @click="viewDetail(repair.id)" size="mini">查看详情</el-button>
+                </template>
+
+                <template v-if="repair.statusName === '已完成'">
+                    <el-button @click="setToPending(repair.id)" size="mini">设为待处理</el-button>
+                    <el-button @click="viewDetail(repair.id)" size="mini">查看详情</el-button>
+                </template>
+            </div>
         </div>
     </div>
+
+    <!-- 指派维修人员对话框 -->
+    <el-dialog :visible.sync="dialogVisible" title="指派维修人员" width="400px">
+        <el-select v-model="selectedStaffId" placeholder="选择维修人员" style="width: 100%">
+            <el-option v-for="staff in availableStaff" :key="staff.id" :label="staff.name" :value="staff.id"></el-option>
+        </el-select>
+        <span slot="footer" class="dialog-footer">
+            <el-button @click="dialogVisible = false" size="small">取消</el-button>
+            <el-button type="primary" @click="confirmAssign" size="small">确认指派</el-button>
+        </span>
+    </el-dialog>
+
+    <!-- 重新指派维修人员对话框 -->
+    <el-dialog :visible.sync="reassignDialogVisible" title="重新指派维修人员" width="400px">
+        <el-select v-model="selectedReassignedStaffId" placeholder="选择新的维修人员" style="width: 100%">
+            <el-option v-for="staff in availableStaff" :key="staff.id" :label="staff.name" :value="staff.id"></el-option>
+        </el-select>
+        <span slot="footer" class="dialog-footer">
+            <el-button @click="reassignDialogVisible = false" size="small">取消</el-button>
+            <el-button type="primary" @click="confirmReassign" size="small">确认重新指派</el-button>
+        </span>
+    </el-dialog>
 
     <!-- 分页 -->
     <el-pagination
@@ -108,19 +234,11 @@
             :current-page="page"
             :page-size="rowsPerPage"
             :total="total"
-            @current-change="fetchRepairs"
-    ></el-pagination>
+            @current-change="handlePageChange"
+            layout="prev, pager, next"
+            small
+    />
 
-    <!-- 指派维修人员对话框 -->
-    <el-dialog :visible.sync="dialogVisible" title="指派维修人员">
-        <el-select v-model="selectedStaffId" placeholder="选择维修人员">
-            <el-option v-for="staff in availableStaff" :key="staff.id" :label="staff.name" :value="staff.id"></el-option>
-        </el-select>
-        <span slot="footer" class="dialog-footer">
-            <el-button @click="dialogVisible = false">取消</el-button>
-            <el-button type="primary" @click="confirmAssign">确认指派</el-button>
-        </span>
-    </el-dialog>
 </div>
 
 <script>
@@ -130,7 +248,7 @@
             return {
                 loading: false,
                 page: 1,
-                rowsPerPage: 10,
+                rowsPerPage: 4,
                 total: 0,
                 repairs: [],
                 query: {
@@ -141,8 +259,11 @@
                 },
                 types: [],
                 dialogVisible: false,
+                reassignDialogVisible: false,
                 selectedStaffId: null,
-                availableStaff: [], // 可用维修人员列表
+                selectedReassignedStaffId: null,
+                availableStaff: [],
+                selectedRepairId: null,
             };
         },
         created() {
@@ -151,17 +272,20 @@
         },
         methods: {
             fetchTypes() {
-                axios.get('/admin/repairs/types').then((res) => {
+                axios.get('../../user/repairs/types').then((res) => {
                     this.types = res.data.data;
                 });
             },
             fetchRepairs(page = 1) {
+                if (page instanceof Event) {
+                    page = 1;
+                }
                 this.loading = true;
                 this.page = page;
                 axios
-                    .get('/admin/repairs/list', {
+                    .get('../../admin/repairs/list', {
                         params: {
-                            page,
+                            page: this.page,
                             rows: this.rowsPerPage,
                             statusId: this.query.statusId,
                             typeId: this.query.typeId,
@@ -177,6 +301,18 @@
                         this.loading = false;
                     });
             },
+            resetQuery() {
+                this.query = {
+                    statusId: null,
+                    typeId: null,
+                    campus: null,
+                    keyword: '',
+                };
+                this.fetchRepairs();
+            },
+            handlePageChange(newPage) {
+                this.fetchRepairs(newPage);
+            },
             statusTagType(name) {
                 switch (name) {
                     case '待处理': return 'info';
@@ -186,51 +322,122 @@
                     default: return 'default';
                 }
             },
+            getStatusColor(name) {
+                switch (name) {
+                    case '待处理': return '#909399';
+                    case '已派工': return '#e6a23c';
+                    case '处理中': return '#67c23a';
+                    case '已完成': return '#f56c6c';
+                    default: return '#409eff';
+                }
+            },
             assignStaff(repairId) {
+                // console.log("Selected repairId:", repairId);  // 打印确认
                 this.selectedRepairId = repairId;
-                // 获取可用维修人员
-                axios.get('/admin/repairs/assign').then(res => {
-                    this.availableStaff = res.data.data;
-                    this.dialogVisible = true;
+                axios.get('../../admin/repairs/getAvailableStaff').then(res => {
+                    // console.info(res.data.data);
+                    // 确保只有需要的字段被传递给可用维修人员数组
+                    if (res.data.data && res.data.data.length > 0) { // 确保数据正确
+                        this.availableStaff = res.data.data;
+                        console.log("Available Staff:", this.availableStaff);  // 打印数据确认获取到维修人员
+                        // console.log("assignStaff", JSON.stringify(this.availableStaff));
+                        this.dialogVisible = true;  // 显示对话框
+                    } else {
+                        this.$message.error("获取维修人员失败");
+                    }
+                }).catch(error => {
+                    console.error(error);
+                    this.$message.error("请求失败，请稍后重试");
                 });
             },
             confirmAssign() {
-                axios.post('/admin/repairs/assign', {
+                if (!this.selectedRepairId || !this.selectedStaffId) {
+                    this.$message.error("请选择维修人员和报修单！");
+                    return;
+                }
+                console.log("Selected repairId:", this.selectedRepairId);
+                console.log("Selected staffId:", this.selectedStaffId);
+                axios.post('../../admin/repairs/assignStaff', {
                     repairId: this.selectedRepairId,
                     staffId: this.selectedStaffId,
                 }).then(res => {
+                    console.log(res.data);  // 打印返回的数据
                     this.dialogVisible = false;
+                    this.fetchRepairs();
+                }).catch(error => {
+                    console.error(error);
+                    this.$message.error("指派维修人员失败");
+                });
+            },
+            reassignStaff(repairId) {
+                this.selectedRepairId = repairId;
+                axios.get('../../admin/repairs/getAvailableStaff').then(res => {
+                    this.availableStaff = res.data.data;
+                    this.reassignDialogVisible = true;
+                });
+            },
+            confirmReassign() {
+                axios.post('../../admin/repairs/reassignStaff', {
+                    repairId: this.selectedRepairId,
+                    staffId: this.selectedReassignedStaffId,
+                }).then(res => {
+                    this.reassignDialogVisible = false;
                     this.fetchRepairs();
                 });
             },
             setToPending(repairId) {
-                // 设置报修单状态为待处理（0）
-                axios.post('/admin/repairs/updateStatus', {
-                    repairId,
-                    statusId: 0,
-                    message: '设置为待处理',
+                this.$confirm('确认将此报修单重新设为"待处理"吗?', '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
                 }).then(() => {
-                    this.fetchRepairs();
+                    axios.post('../../admin/repairs/setToPending', {
+                        repairId,
+                        statusId: 0
+                    }).then(() => {
+                        this.$message.success('状态已更新为"待处理"');
+                        this.fetchRepairs();
+                    });
+                }).catch(() => {
+                    this.$message.info('已取消操作');
                 });
             },
             setToProcessing(repairId) {
-                // 设置报修单状态为处理中（2）
-                axios.post('/admin/repairs/updateStatus', {
-                    repairId,
-                    statusId: 2,
-                    message: '设置为处理中',
+                this.$confirm('确认将此报修单设为"处理中"吗?', '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
                 }).then(() => {
-                    this.fetchRepairs();
+                    axios.post('../../admin/repairs/updateStatus', {
+                        repairId,
+                        statusId: 2
+                    }).then(() => {
+                        this.$message.success('状态已更新为"处理中"');
+                        this.fetchRepairs();
+                    }).catch(() => {
+                        this.$message.error('操作失败');
+                    });
+                }).catch(() => {
+                    this.$message.info('已取消操作');
                 });
             },
             setToCompleted(repairId) {
-                // 设置报修单状态为已完成（3）
-                axios.post('/admin/repairs/updateStatus', {
-                    repairId,
-                    statusId: 3,
-                    message: '设置为已完成',
+                this.$confirm('确认将此报修单设为"已完成"吗?', '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
                 }).then(() => {
-                    this.fetchRepairs();
+                    axios.post('../../admin/repairs/updateStatus', {
+                        repairId,
+                        statusId: 3
+                    }).then(() => {
+                        this.$message.success('状态已更新为"已完成"');
+                        this.fetchRepairs();
+                    }).catch(() => {
+                        this.$message.error('操作失败');
+                    });
+                }).catch(() => {
+                    this.$message.info('已取消操作');
                 });
             },
             viewDetail(id) {
