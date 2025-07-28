@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" style="overflow: hidden">
+    <title>报修详情</title>
+    <link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
+    <style>
+        body {
+            font-family: "PingFang SC", "宋体", sans-serif;
+            margin: 0; padding: 0; height: 100%; overflow: auto;
+        }
+        /* 整体容器改成左右两栏 */
+        .repair-container {
+            width: 100%;
+            max-width: 1000px;
+            margin: 20px auto;
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            gap: 16px;
+        }
+        /* 左侧详情区 */
+        .detail-left {
+            flex: 1;
+        }
+        /* 右侧进度区 */
+        .detail-right {
+            width: 500px; /* 根据需要微调 */
+        }
+
+        .title {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #303133;
+            font-weight: 600;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #ebeef5;
+            display: flex; align-items: center;
+        }
+        .title:before {
+            content: "";
+            display: inline-block;
+            width: 4px; height: 16px;
+            background: #409EFF;
+            margin-right: 8px;
+            border-radius: 2px;
+        }
+        .info-row {
+            font-size: 15px; color: #606266; line-height: 1.8;
+            margin-bottom: 12px;
+        }
+        .info-row p {
+            margin: 5px 0; display: flex;
+        }
+        .info-row strong {
+            width: 80px; display: inline-block; color: #909399;
+        }
+        .description {
+            margin: 10px 0; padding-left: 10px;
+            border-radius: 6px;
+            font-size: 13px; color: #606266; line-height: 1.6;
+            white-space: pre-wrap;
+        }
+        .images-list {
+            display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px;
+        }
+        .images-list img {
+            width: 120px; height: 100px;
+            object-fit: cover; border-radius: 2px;
+            cursor: pointer; transition: transform 0.2s;
+            padding-left: 10px;
+        }
+        .images-list img:hover {
+            transform: scale(1.05);
+        }
+        .img-placeholder {
+            font-size: 13px; color: #c0c4cc;
+            text-align: center; padding: 20px 0;
+            background: #f8f9fa; border-radius: 4px;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 13px;
+            margin-left: 5px;
+        }
+        .status-0 { background: #e6f7ff; color: #1890ff; }
+        .status-1 { background: #FFE8DF; color: #FF9494; }
+        .status-2 { background: #F7FFE5; color: #A0C49D; }
+        .status-3 { background: #FEF7DC; color: #A19882; }
+
+        /* 进度条样式保持不变 */
+        .el-timeline { padding-left: 10px; }
+        .el-timeline-item__timestamp { color: #909399; font-size: 12px; }
+        /* 将返回按钮定位到页面的左上角 */
+        .back-button {
+            position: absolute;
+            top: 0px;   /* 距离页面顶部20px */
+            left: 0px;  /* 距离页面左侧20px */
+            z-index: 10; /* 确保按钮位于页面其他内容之上 */
+            padding: 5px 12px;  /* 给按钮一些内边距 */
+        }
+
+        .el-button i {
+            font-size: 18px;  /* 调整图标大小 */
+        }
+
+        /* 全局样式（非 scoped） */
+        .el-timeline-item__node {
+            width: 20px !important;
+            height: 20px !important;
+        }
+        .el-timeline-item__timestamp {
+            color: #909399;
+            font-size: 13px;
+        }
+        .el-timeline-item__timestamp.is-top {
+            margin-bottom: 0px;
+            padding-top: 0px;
+        }
+        .el-timeline-item__tail {
+            position: absolute;
+            left: 8px;
+            height: 100%;
+            border-left: 2px solid #D9EAFD;
+        }
+
+        .el-tag.el-tag--info {
+            background-color: #e6f7ff;
+            border-color: transparent;
+            color: #1890ff;
+        }
+        .el-tag.el-tag--warning {
+            background-color: #e6f7ff;
+            border-color: transparent;
+            color: #1890ff;
+        }
+        .el-tag.el-tag--primary {
+            background-color: #e6f7ff;
+            border-color: transparent;
+            color: #1890ff;
+        }
+        .el-tag.el-tag--success {
+            background-color: #e6f7ff;
+            border-color: transparent;
+            color: #1890ff;
+        }
+        .el-button i {
+            font-size: 23px;
+            color: darkgrey;
+        }
+
+
+    </style>
+</head>
+<body>
+<div id="app" class="repair-container" v-loading="loading">
+    <!-- 左侧：报修详情 -->
+    <div class="detail-left">
+        <div class="title">报修详情</div>
+
+        <div class="info-row">
+            <p><strong>提交时间：</strong>{{ formatDateTime(detail.createdAt) }}</p>
+            <p><strong>校区：</strong>{{ detail.campusName }}</p>
+            <p><strong>报修类型：</strong>{{ detail.typeName }}</p>
+            <p>
+                <strong>当前状态：</strong>
+                <span class="status-badge" :class="`status-${detail.statusId}`">
+                    {{ detail.statusName }}
+                </span>
+            </p>
+            <p v-if="detail.assignedStaff && detail.assignedStaff.length"><strong>维修人员：</strong>{{ detail.assignedStaff.name }}</p>
+            <p><strong>联系人：</strong>{{ detail.contactName }}</p>
+            <p><strong>联系电话：</strong>{{ detail.contactPhone }}</p>
+            <p><strong>报修地点：</strong>{{ detail.locationDesc }}</p>
+        </div>
+
+        <div>
+            <strong>报修说明：</strong>
+            <div class="description">{{ detail.description || '无详细说明' }}</div>
+            <div v-if="detail.images && detail.images.length" class="images-list">
+                <img v-for="(img,idx) in detail.images"
+                     :key="idx"
+                     :src="img"
+                     @click="viewImage(img)" />
+            </div>
+            <div v-else class="img-placeholder">暂无报修图片</div>
+        </div>
+
+        <div class="back-btn">
+            <el-button
+                    type="text"
+                    icon="el-icon-back"
+                    @click="goBack"
+                    size="medium"
+                    class="back-button">
+                <!--                <lable style="font-family: 宋体; font-size: 15px">返回</lable>-->
+            </el-button>
+        </div>
+    </div>
+
+    <div class="detail-right">
+        <div class="title">处理进度</div>
+        <el-timeline>
+            <el-timeline-item
+                    v-for="(step, index) in detail.progress"
+                    :key="index"
+                    :icon="iconMap[step.statusId]"
+                    :color="colorMap[step.statusId]"
+                    placement="top">
+                <div style="display: flex; align-items: center;">
+                    <!-- 状态名称在日期之前 -->
+                    <el-tag :type="statusTagType(step.statusName)" style="margin-right: 10px;">
+                        {{ step.statusName }}
+                    </el-tag>
+                    <div style="font-size: 13px; color: #909399;">
+                        {{ formatDateTime(step.time) }}
+                    </div>
+                </div>
+            </el-timeline-item>
+        </el-timeline>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="https://unpkg.com/element-ui/lib/index.js"></script>
+<script>
+    new Vue({
+        el: '#app',
+        data() {
+            return {
+                loading: false,
+                detail: { images: [], progress: [], assignedStaff: [] },
+                iconMap: {0:'el-icon-upload',1:'el-icon-s-order',2:'el-icon-setting',3:'el-icon-circle-check'},
+                colorMap:{0:'#98C5FA',1:'#8ABFFD',2:'#79B7FF',3:'#65ABFF'},
+                statusTextMap:{0:'待处理',1:'已派工',2:'处理中',3:'已完成'}
+            };
+        },
+        created() { this.fetchDetail(); },
+        methods: {
+            getId() { return new URLSearchParams(window.location.search).get('id'); },
+            fetchDetail() {
+                const id = this.getId();
+                if (!id) return;
+                this.loading = true;
+                axios.get('../../admin/repairs/detail', { params:{ id } })
+                    .then(res => { if (res.data.code===1) this.detail = res.data.data })
+                    .finally(()=>{ this.loading=false });
+            },
+            formatDateTime(ts) {
+                if (!ts) return '';
+                const d=new Date(ts), pad=n=>String(n).padStart(2,'0');
+                return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+            },
+            goBack() { window.history.back(); },
+            viewImage(img) {
+                this.$alert(`<img src="${img}" style="max-width:100%;">`, '查看图片', {
+                    dangerouslyUseHTMLString:true
+                });
+            },
+            statusTagType(name) {
+                switch (name) {
+                    case '待处理': return 'info';
+                    case '已派工': return 'warning';
+                    case '处理中': return 'primary';
+                    case '已完成': return 'success';
+                    default: return 'default';
+                }
+            }
+        }
+    });
+</script>
+</body>
+</html>

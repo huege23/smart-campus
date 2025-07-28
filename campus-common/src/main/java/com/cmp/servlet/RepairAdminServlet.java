@@ -141,4 +141,12 @@ public class RepairAdminServlet extends BaseServlet {
         result.put("msg", "业务繁忙，请联系客服！");
         sendJsonResponse(resp, result);
     }
+
+    /** GET  /admin/repairs/detail */
+    public void detail(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        int reqId = Integer.parseInt(req.getParameter("id"));
+        Map<String,Object> result = biz.detail(reqId);
+        resp.setContentType("application/json;charset=utf-8");
+        mapper.writeValue(resp.getWriter(), result);
+    }
 }
