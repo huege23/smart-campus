@@ -27,6 +27,8 @@ public class RepairAdminServlet extends BaseServlet {
         Integer typeId = Utils.isEmpty(req.getParameter("typeId")) ? null : Integer.parseInt(req.getParameter("typeId"));
         Integer campus = Utils.isEmpty(req.getParameter("campus")) ? null : Integer.parseInt(req.getParameter("campus"));
         String keyword = req.getParameter("keyword");
+        String location = req.getParameter("location");
+        String status = req.getParameter("status");
 
         Map<String, Object> result = biz.listByAdmin(page, rows, statusId, typeId, campus, keyword);
         sendJsonResponse(resp, result);

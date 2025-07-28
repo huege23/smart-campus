@@ -3,6 +3,7 @@ package com.cmp.servlet;
 
 import com.cmp.biz.MessageBiz;
 import com.cmp.util.SessionUtils;
+import com.cmp.util.Utils;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -26,33 +27,20 @@ public class UserMessageServlet extends BaseServlet {
      */
     public void queryUserMessages(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         int userId = SessionUtils.getCurrentUserId(req.getSession());  // 获取当前用户 ID
-//        String title = req.getParameter("title");
-        String typeStr = req.getParameter("type");
-//        String startDate = req.getParameter("startDate");
-//        String endDate = req.getParameter("endDate");
+        String title = req.getParameter("title");
+        Integer type = Utils.isEmpty(req.getParameter("type")) ? null : Integer.parseInt(req.getParameter("type"));
         int page = Integer.parseInt(req.getParameter("page"));
         int pageSize = Integer.parseInt(req.getParameter("pageSize"));
 
-        Integer type = null;
-        if ("ALL".equals(typeStr)) {
-            type = -1; // -1 表示查询所有类型
-        } else if (typeStr != null) {
-            try {
-                type = Integer.parseInt(typeStr);
-            } catch (NumberFormatException e) {
-                e.printStackTrace();
-            }
-        }
-
+        System.out.println("Received parameters: page=" + page + ", pageSize=" + pageSize + ", type=" + type + ", title=" + title);
             // 调用业务层查询方法
-            Map<String, Object> result = (Map<String, Object>) biz.queryUserMessages(userId, type, page, pageSize);
+        Map<String, Object> result = (Map<String, Object>) biz.queryUserMessages(userId, type, page, pageSize);
 
             // 获取未读消息数量
-            result.put("unreadCount", biz.getUnreadCount(userId));
-
+        result.put("unreadCount", biz.getUnreadCount(userId));
             // 返回成功响应
-            resp.setContentType("application/json;charset=utf-8");
-            mapper.writeValue(resp.getWriter(), result);
+        resp.setContentType("application/json;charset=utf-8");
+        mapper.writeValue(resp.getWriter(), result);
     }
 
     /**

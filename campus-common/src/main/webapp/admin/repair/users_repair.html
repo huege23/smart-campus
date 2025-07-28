@@ -100,6 +100,27 @@
         .card-row-item + .card-row-item {
             margin-left: 15px;
         }
+        .fixed-pagination {
+            position: fixed;
+            bottom: 0px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            background-color: #fff;
+            padding: 10px 0;
+            z-index: 1000;
+        }
+
+        /* 修改原来的分页容器样式 */
+        .el-pagination {
+            margin: 0;
+        }
+
+        /* 为卡片容器添加底部内边距，防止内容被分页遮挡 */
+        .cards-container {
+            padding-bottom: 0px; /* 根据分页高度调整 */
+        }
     </style>
 </head>
 <body>
@@ -229,15 +250,17 @@
     </el-dialog>
 
     <!-- 分页 -->
-    <el-pagination
-            background
-            :current-page="page"
-            :page-size="rowsPerPage"
-            :total="total"
-            @current-change="handlePageChange"
-            layout="prev, pager, next"
-            small
-    />
+    <div class="fixed-pagination">
+        <el-pagination
+                background
+                :current-page="page"
+                :page-size="rowsPerPage"
+                :total="total"
+                @current-change="handlePageChange"
+                layout="prev, pager, next"
+                small
+        ></el-pagination>
+    </div>
 
 </div>
 

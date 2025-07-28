@@ -66,8 +66,6 @@ public class MessageDaoImpl implements MessageDao {
 
         String countSql = "select count(*) from message " + where;
         int total = db.count(countSql, params.toArray());
-        System.out.println(total);
-
 
         // 查询分页数据
         String dataSql = "SELECT title, type, sender_id, " +
@@ -135,8 +133,8 @@ public class MessageDaoImpl implements MessageDao {
 
         // 先只做简单的查询
 //        where += Utils.appendSqlParameter(title, " AND title LIKE concat('%', ?, '%')", params);
-        if (type != null && type != -1) {
-            where += " AND type = ?";
+        if (type != null && type != -1) {  // -1 表示所有类型
+            where += " and type = ?";
             params.add(type);
         }
 //        where += Utils.appendSqlParameter(startDate, " AND updated_at >= ?", params);
@@ -153,6 +151,13 @@ public class MessageDaoImpl implements MessageDao {
         pageParams.add(size);
 
         List<Map<String, Object>> list = db.query(dataSql, pageParams.toArray());
+
+        for (Map<String, Object> row : list) {
+            Object typeValue = row.get("type");
+            if (typeValue instanceof Boolean) {
+                row.put("type", (Boolean) typeValue ? 1 : 0);  // 将布尔值转换为 1 或 0
+            }
+        }
 
         Map<String, Object> result = new HashMap<>();
         result.put("total", total);
