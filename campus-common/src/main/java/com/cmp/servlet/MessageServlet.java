@@ -68,8 +68,8 @@ public class MessageServlet extends BaseServlet {
         int pageSize = Integer.parseInt(req.getParameter("pageSize"));
 
         // 打印参数值
-        System.out.printf("Params: title=%s, type=%s, startDate=%s, endDate=%s, page=%d, pageSize=%d%n",
-                title, typeStr, startDate, endDate, page, pageSize);
+//        System.out.printf("Params: title=%s, type=%s, startDate=%s, endDate=%s, page=%d, pageSize=%d%n",
+//                title, typeStr, startDate, endDate, page, pageSize);
 
         Integer type = null;
         if ("ALL".equals(typeStr)) {

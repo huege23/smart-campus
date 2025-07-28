@@ -18,7 +18,7 @@
 <body>
 <!--:unread-count="unreadCount"-->
 <div id="app">
-    <user-frame :current-user="currentUser" ref="b"  :unread-count="unreadCount" :dialog-visible.sync="dialogVisible" :messages="messages">
+    <user-frame :current-user="currentUser" ref="b" >
         <template #aside>
             <el-menu @select="selectMenu" v-model="selectMenu">
                 <!-- 一级菜单项 -->
@@ -53,31 +53,28 @@
         el: '#app',
         data:{
             currentUser: null,
-            dialogVisible: false,
-            unreadCount: 0,
-
             activeMessageTab: 'all',
             currentPage: 1,
             pageSize: 5,
             // 测试 硬编码
-            messages: [
-                {
-                    id: 1,
-                    title: '系统公告',
-                    content: '校园系统将于本周六进行维护升级',
-                    type: 0, // 0=公告
-                    read_flag: false,
-                    updated_at: '2025-07-21T10:00:00'
-                },
-                {
-                    id: 2,
-                    title: '您的报修已处理',
-                    content: '您提交的宿舍水管报修已完成维修',
-                    type: 1, // 1=通知
-                    read_flag: false,
-                    updated_at: '2025-07-21T10:05:00'
-                }
-            ],
+            // messages: [
+            //     {
+            //         id: 1,
+            //         title: '系统公告',
+            //         content: '校园系统将于本周六进行维护升级',
+            //         type: 0, // 0=公告
+            //         read_flag: false,
+            //         updated_at: '2025-07-21T10:00:00'
+            //     },
+            //     {
+            //         id: 2,
+            //         title: '您的报修已处理',
+            //         content: '您提交的宿舍水管报修已完成维修',
+            //         type: 1, // 1=通知
+            //         read_flag: false,
+            //         updated_at: '2025-07-21T10:05:00'
+            //     }
+            // ],
             // messages: [],
             menus: [
                 {
@@ -177,6 +174,14 @@
             selectedTab: '0'
         },
         methods: {
+            // 点击铃铛图标时，加载消息数据
+            openDialog() {
+                this.fetchMessages();  // 获取消息数据
+                this.dialogVisible = true;  // 打开对话框
+            },
+            closeDialog() {
+                this.dialogVisible = false;  // 关闭对话框
+            },
             selectMenu(index, indexPath){
                 this.selectedTab = index;
                 // 查找
@@ -242,44 +247,52 @@
             },
             // 获取消息数据
             fetchMessages() {
-                axios.get('user/messages')  // 向后端请求消息数据
+                axios.get('/user/messages/queryUserMessages', {
+                    params: {
+                        page: this.currentPage,
+                        pageSize: this.pageSize,
+                        title: "",
+                        type: null,
+                    }
+                })
                     .then(res => {
                         if (res.data) {
-                            this.messages = res.data;  // 将消息数据存储到 messages 数组中
-                            this.unreadCount = this.messages.filter(m => !m.read_flag).length;  // 更新未读消息数
-                        }else {
-                            console.error("返回的数据格式错误:", res.data);  // 如果返回的数据不是数组，打印错误信息
-                            this.messages = [];  // 赋空数组，避免后续出现类型错误
+                            this.messages = res.data.messages;  // 获取消息数据
+                            this.unreadCount = res.data.unreadCount;  // 更新未读消息数
                         }
                     })
                     .catch(error => {
                         console.error('获取消息数据失败:', error);
-                        this.messages = [];  // 请求失败时确保 messages 是空数组
                     });
             },
             // 标记消息为已读
             markAsRead(messageId) {
-                axios.post('/api/messages/read', { id: messageId }).then(() => {
-                    const msg = this.messages.find(m => m.id === messageId);
-                    if (msg) {
-                        msg.read_flag = true;
-                        this.unreadCount = this.messages.filter(m => !m.read_flag).length;
-                    }
-                });
-            },
-            // 标记全部消息为已读
-            markAllAsRead() {
-                const unreadIds = this.messages
-                    .filter(m => !m.read_flag)
-                    .map(m => m.id);
-
-                if (unreadIds.length > 0) {
-                    axios.post('/api/messages/read-all', { ids: unreadIds }).then(() => {
-                        this.messages.forEach(m => {
-                            if (!m.read_flag) m.read_flag = true;
-                        });
-                        this.unreadCount = 0;
+                axios.post('/api/messages/read', { id: messageId })
+                    .then(() => {
+                        const msg = this.messages.find(m => m.id === messageId);
+                        if (msg) {
+                            msg.read_flag = true;
+                            this.unreadCount = this.messages.filter(m => !m.read_flag).length;
+                        }
+                    })
+                    .catch(error => {
+                        console.error('标记消息为已读失败:', error);
                     });
+            },
+            // 标记所有消息为已读
+            markAllAsRead() {
+                const unreadIds = this.messages.filter(m => !m.read_flag).map(m => m.id);
+                if (unreadIds.length > 0) {
+                    axios.post('/api/messages/read-all', { ids: unreadIds })
+                        .then(() => {
+                            this.messages.forEach(m => {
+                                if (!m.read_flag) m.read_flag = true;
+                            });
+                            this.unreadCount = 0;
+                        })
+                        .catch(error => {
+                            console.error('标记所有消息为已读失败:', error);
+                        });
                 }
             },
             // 查看消息详情
@@ -301,7 +314,7 @@
         computed: {
             filteredMessages() {
                 // 实现过滤逻辑
-                // let filtered = this.messages;
+                // lett filtered = this.messages;
                 let filtered = Array.isArray(this.messages) ? this.messages : [];
 
                 switch(this.activeMessageTab) {
