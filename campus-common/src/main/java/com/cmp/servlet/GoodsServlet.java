@@ -34,7 +34,7 @@ public class GoodsServlet extends BaseServlet{
         String type = req.getParameter("type");
         if(!Utils.isEmpty(id)){sql.append(" and g.category_id = ?");params.add(id);}
         if(!Utils.isEmpty(status)){sql.append(" and g.status = ?");params.add(status);}
-        if(!Utils.isEmpty(title)){sql.append(" and title like concat('%',?,'%')");params.add(title);}
+        if(!Utils.isEmpty(title)){sql.append(" and g.title like concat('%',?,'%')");params.add(title);}
         if(!Utils.isEmpty(startTime)&&!Utils.isEmpty(endTime)){
             sql.append("AND g.updated_at BETWEEN ? AND ? ");
             params.add(startTime);

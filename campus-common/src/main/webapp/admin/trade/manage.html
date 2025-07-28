@@ -1,66 +1,125 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
+<script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"></script>
+<script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
+<script src="https://unpkg.com/element-ui/lib/index.js"></script>
 <head>
     <meta charset="UTF-8">
     <title>商品管理</title>
 </head>
 <style>
+    .el-header {
+        margin-bottom: 20px;
+    }
     .demo-table-expand {
+        padding-left: 30px;
         font-size: 0;
+        border-radius: 4px;
+        margin: 5px 0;
     }
     .demo-table-expand label {
-        width: 90px;
+        width: 100px;
         color: #99a9bf;
+        text-align: right;
+        padding-right: 10px;
     }
     .demo-table-expand .el-form-item {
         margin-right: 0;
-        margin-bottom: 0;
-        width: 50%;
+        margin-bottom: 12px;
+        width: 48%;
+        display: inline-block;
+        vertical-align: top;
     }
+    .demo-table-expand .el-form-item span {
+        word-break: break-word;
+    }
+    .sale-on {
+        color: orange;
+        font-weight: 500;
+    }
+    .sale-off {
+        color: gray;
+        font-weight: 500;
+    }
+    .search-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-bottom: 10px;
+    }
+    .search-item {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .search-item label {
+        margin-right: 3px;
+        width: 85px;
+        text-align: right;
+    }
+    .operation-buttons {
+        margin-left: auto;
+        display: flex;
+        gap: 8px;
+    }
+
+    .image-gallery {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .image-error-slot {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        height: 100%;
+    }
+
 </style>
 <body>
-<div id="tradelist">
+<div id="manage">
     <el-container>
         <el-header>
             <div class="search-container">
                 <div class="search-item">
-                    <label>上传者</label>
+                    <label>上传者：</label>
                     <el-input
-                            placeholder="请输入名字"
-                            v-model="input1"
+                            placeholder="请输入上传者学号"
+                            v-model="goods.user_code"
                             clearable>
                     </el-input>
                 </div>
                 <div class="search-item">
-                    <label>商品名称</label>
+                    <label>名称：</label>
                     <el-input
                             placeholder="请输入商品名称"
-                            v-model="input2"
+                            v-model="goods.title"
                             clearable>
                     </el-input>
                 </div>
                 <div class="search-item">
-                    <div style="width: 300px">
-                        <div style="display: flex; margin-bottom: 10px">
-                            <el-input v-model.number="priceRange[0]" size="small" style="width: 100px">
-                                <template slot="prepend">¥</template>
-                            </el-input>
-                            <span style="margin: 0 10px; line-height: 32px">-</span>
-                            <el-input v-model.number="priceRange[1]" size="small" style="width: 100px">
-                                <template slot="prepend">¥</template>
-                            </el-input>
-                        </div>
-                        <el-slider
-                                v-model="priceRange"
-                                :min="0"
-                                :max="1000"
-                                range
-                        ></el-slider>
-                    </div>
+                    <label>价格：</label>
+                    <el-input
+                            v-model.number="priceRange[0]"
+                            style="width: 80px"
+                            placeholder="最低"
+                            @change="validatePriceRange"
+                            clearable>
+                    </el-input>
+                    <span style="margin:5px;">至</span>
+                    <el-input
+                            v-model.number="priceRange[1]"
+                            style="width: 80px"
+                            placeholder="最高"
+                            @change="validatePriceRange"
+                            clearable>
+                    </el-input>
                 </div>
                 <div class="search-item">
-                    <label>在架状态</label>
-                    <el-select v-model="value" placeholder="请选择">
+                    <label>状态：</label>
+                    <el-select v-model="goods.value" placeholder="请选择审核状态">
                         <el-option
                                 v-for="item in options"
                                 :key="item.value"
@@ -70,60 +129,97 @@
                         </el-option>
                     </el-select>
                 </div>
+                <div class="operation-buttons">
+                    <el-button type="primary" icon="el-icon-search" @click="query"></el-button>
+                    <el-button icon="el-icon-refresh" @click="resetSearch"></el-button>
+                    <el-button type="danger" @click="setStatus">批量撤回</el-button>
+                </div>
             </div>
         </el-header>
         <el-main>
             <el-table
                     :data="tableData"
-                    style="width: 100%">
+                    ref="multipleTable"
+                    :row-style="{ height: '70px' }"
+                    border style="width: 100%"
+                    @selection-change="handleSelectionChange">
                 <el-table-column type="expand">
                     <template slot-scope="props">
                         <el-form label-position="left" inline class="demo-table-expand">
-                            <el-form-item label="商品名称">
-                                <span>{{ props.row.name }}</span>
-                            </el-form-item>
-                            <el-form-item label="所属店铺">
-                                <span>{{ props.row.shop }}</span>
-                            </el-form-item>
                             <el-form-item label="商品 ID">
                                 <span>{{ props.row.id }}</span>
                             </el-form-item>
-                            <el-form-item label="店铺 ID">
-                                <span>{{ props.row.shopId }}</span>
+                            <el-form-item label="商品名称">
+                                <span>{{ props.row.title }}</span>
+                            </el-form-item>
+                            <el-form-item label="商品图片">
+                                <div class="image-gallery">
+                                    <el-image
+                                            v-for="(img, index) in getImageList(props.row.images)"
+                                            :key="index"
+                                            :src="img"
+                                            :preview-src-list="getImageList(props.row.images)"
+                                            fit="cover"
+                                            style="width: 80px; height: 80px; margin-right: 10px;">
+                                        <div slot="error" class="image-error-slot">
+                                            <i class="el-icon-picture-outline"></i>
+                                        </div>
+                                    </el-image>
+                                </div>
                             </el-form-item>
                             <el-form-item label="商品分类">
                                 <span>{{ props.row.category }}</span>
                             </el-form-item>
-                            <el-form-item label="店铺地址">
-                                <span>{{ props.row.address }}</span>
-                            </el-form-item>
                             <el-form-item label="商品描述">
-                                <span>{{ props.row.desc }}</span>
+                                <span>{{ props.row.description }}</span>
+                            </el-form-item>
+                            <el-form-item label="上传者学号">
+                                <span>{{ props.row.user_code}}</span>
+                            </el-form-item>
+                            <el-form-item label="上传时间">
+                                <span>{{ props.row.time }}</span>
+                            </el-form-item>
+                            <el-form-item label="价格">
+                                <span>{{ props.row.price }}</span>
                             </el-form-item>
                         </el-form>
                     </template>
                 </el-table-column>
+
                 <el-table-column
-                        label="商品 ID"
-                        prop="id">
+                        type="selection"
+                        width="50">
                 </el-table-column>
-                <el-table-column
-                        label="商品名称"
-                        prop="name">
-                </el-table-column>
-                <el-table-column
-                        label="描述"
-                        prop="desc">
-                </el-table-column>
-                <el-table-column label="操作">
+                <el-table-column label="商品ID" prop="id" align="center" width="120"></el-table-column>
+                <el-table-column label="商品名称" prop="title" align="center"></el-table-column>
+                <el-table-column label="上传者学号" prop="user_code" align="center"></el-table-column>
+                <el-table-column label="价格" prop="price" align="center" sortable :sort-method="sortPrice">
                     <template slot-scope="scope">
-                        <el-button
-                                size="mini"
-                                @click="handleEdit(scope.$index, scope.row)">编辑</el-button>
-                        <el-button
-                                size="mini"
-                                type="danger"
-                                @click="handleDelete(scope.$index, scope.row)">删除</el-button>
+                        {{ scope.row.price}}
+                    </template>></el-table-column>
+                <el-table-column label="上传时间" prop="time" align="center" sortable :sort-method="sortTime">
+                    <template slot-scope="scope">
+                        {{scope.row.time}}
+                    </template>
+                </el-table-column>
+                <el-table-column label="出售状态" prop="status" align="center">
+                    <template slot-scope="scope">
+                        <span :class="scope.row.status === 1 ? 'sale-on' : 'sale-off'">
+                            {{ scope.row.status === 1 ? '在售中' : (scope.row.status === 2)?'未上架':'已卖出' }}
+                        </span>
+                    </template>
+                </el-table-column>
+                <el-table-column label="审核状态" align="center">
+                    <template slot-scope="scope">
+                        <el-tag v-if="scope.row.audit_status === 0">待审核</el-tag>
+                        <el-tag v-else-if="scope.row.audit_status === 1" type="success">审核通过</el-tag>
+                        <el-tag v-else type="danger">审核拒绝</el-tag>
+                    </template>
+                </el-table-column>
+                <el-table-column label="操作"align="center">
+                    <template slot-scope="scope">
+                        <el-button type="primary" @click="editItem(scope.row)">审核</el-button>
+                        <el-button type="danger" @click="deleteItem(scope.row)">撤回</el-button>
                     </template>
                 </el-table-column>
             </el-table>
@@ -133,47 +229,208 @@
                     @size-change="handleSizeChange"
                     @current-change="handleCurrentChange"
                     :current-page="currentPage"
-                    :page-sizes="[8, 10, 15, 20]"
+                    :page-sizes="[6, 10, 15, 20]"
                     :page-size="pageSize"
                     layout="total, sizes, prev, pager, next, jumper"
                     :total="total">
             </el-pagination>
         </el-footer>
     </el-container>
+    <el-dialog
+            :title="`商品审核 - 已选择${selectedItems.length}项`"
+            :visible.sync="dialogVisible"
+            width="60%"
+            @closed="resetForm">
+        <el-form
+                :model="form"
+                ref="formRef"
+                :rules="rules"
+                label-width="100px">
+            <el-form-item label="审核结果" prop="result">
+                <el-radio-group v-model="form.result">
+                    <el-radio :label="1">审核通过</el-radio>
+                    <el-radio :label="0">审核拒绝</el-radio>
+                </el-radio-group>
+            </el-form-item>
+            <el-form-item label="审核意见" prop="comment"
+                    :rules="[
+          {
+            required: form.result === 0,
+            message: '拒绝时必须填写理由',
+            trigger: 'blur'
+          }
+        ]">
+                <el-input type="textarea" v-model="form.comment"
+                        :placeholder="form.result === 1 ? '可选填写通过意见' : '请填写拒绝理由'"
+                        rows="4">
+                </el-input>
+            </el-form-item>
+            <el-form-item label="商品信息">
+                <el-table :data="selectedItems" border style="width: 100%" height="200">
+                    <el-table-column prop="id" label="商品ID" width="100" align="center"></el-table-column>
+                    <el-table-column prop="title" label="商品名称" align="center"></el-table-column>
+                    <el-table-column prop="user_code" label="上传人学号" align="center"></el-table-column>
+                </el-table>
+            </el-form-item>
+        </el-form>
+
+        <div slot="footer" class="dialog-footer">
+            <el-button @click="dialogVisible = false">取消</el-button>
+            <el-button type="primary" @click="submitForm" :loading="submitting">提交审核</el-button>
+        </div>
+    </el-dialog>
+    <!-- 内层结果提示 -->
+    <el-dialog width="30%" :title="resultTitle"
+            :visible.sync="resultVisible" append-to-body :show-close="false">
+        <el-result :icon="resultIcon" :title="resultTitle" :sub-title="resultSubtitle">
+            <template #extra>
+                <el-button type="primary" @click="closeAll">返回列表</el-button>
+            </template>
+        </el-result>
+    </el-dialog>
 </div>
 <script>
     new Vue({
         el: '#manage',
         data() {
             return {
-                priceRange: [0, 3000],
-                input1:[],
-                input2:[],
-                tableData: [{
-                    id: '12987122',
-                    name: '好滋好味鸡蛋仔',
-                    category: '江浙小吃、小吃零食',
-                    desc: '荷兰优质淡奶，奶香浓而不腻',
-                    address: '上海市普陀区真北路',
-                    shop: '王小虎夫妻店',
-                    shopId: '10333'
-                }, {
-                    id: '12987123',
-                    name: '好滋好味鸡蛋仔',
-                    category: '江浙小吃、小吃零食',
-                    desc: '荷兰优质淡奶，奶香浓而不腻',
-                    address: '上海市普陀区真北路',
-                    shop: '王小虎夫妻店',
-                    shopId: '10333'
-                },]
+                priceRange: [0, 9999],
+                goods:{user_code:'', title:'',audit_status:'',currentPage: 1,pageSize: 6,value: null,},
+                options: [
+                    { label: '全部', value: null },
+                    { label: '待审核', value: 0 },
+                    { label: '审核通过', value: 1 },
+                    { label: '审核拒绝', value: 2 }
+                ],
+                tableData: [], // 现有数据
+                multipleSelection: [], // 多选存储
+                dialogVisible: false,
+                resultVisible: false,
+                submitting: false,
+                form: {
+                    result: 1, // 1通过 0拒绝
+                    comment: ''
+                },
+                rules: {
+                    result: [{ required: true, message: '请选择审核结果', trigger: 'change' }]
+                },
             }
         },
+        computed: {
+            resultTitle() {
+                return this.form.result === 1 ? '审核通过' : '审核拒绝'},
+            resultSubtitle() {
+                return this.form.result === 1 ? '商品已成功上架' : '商品未通过审核'},
+            resultIcon() {
+                return this.form.result === 1 ? 'success' : 'warning'}
+        },
         methods: {
-            handleEdit(row) {
+            getImageList(images) {
+                let base = "../..";
+                if (!images) return [];
+                return images.split(',')
+                    .map(path => base + path.trim())
+                    .filter(path => path.trim() !== '');
             },
-            handleDelete(row) {
+            query(){
+                let params=this.goods;
+                if(this.priceRange && this.priceRange.length ===2){
+                    [params.minPrice, params.maxPrice] = this.priceRange;
+                }
+                axios.get("../../admin/goodslist/query", {params
+                }).then(res => {
+                    this.tableData = res.data.data;
+                    this.total = res.data.total;
+                }).catch(error => {
+                    this.$message.error("加载商品数据失败，请稍后重试");
+                });
+            },
+            // 重置搜索条件
+            resetSearch() {
+                this.goods.audit_status = '';
+                this.goods.user_code = '';
+                this.goods.title = '';
+                this.priceRange = [0, 9999];
+                this.goods.value = '';
+            },
+            // 批量设置状态
+            setStatus() {
+                if (this.multipleSelection.length === 0) {
+                    this.$message.warning('请至少选择一条记录');
+                    return;
+                }
+                console.log('批量设置状态', this.multipleSelection);
+            },
+            // 单个商品状态改变
+            handleStatusChange(row) {
+                console.log('状态改变', row.id, this.value2);
+            },
+            // 分页大小改变
+            handleSizeChange(val) {
+                this.goods.pageSize = val;
+                this.query();
+            },
+            // 当前页改变
+            handleCurrentChange(val) {
+                this.goods.currentPage = val;
+                this.query();
+            },
+            // 处理选中项变化
+            handleSelectionChange(val) {
+                this.multipleSelection = val;
+            },
+            validatePriceRange() {
+                //价格不为负数
+                if (this.priceRange[0] < 0) this.priceRange[0] = 0;
+                if (this.priceRange[1] < 0) this.priceRange[1] = 0;
+                //最低价不大于最高价
+                if (this.priceRange[0] > this.priceRange[1]) {
+                    this.priceRange[0] = this.priceRange[1];
+                }
+            },
+            // 价格排序
+            sortPrice(a, b) {
+                let priceA = parseFloat(a.price.replace('￥',''));
+                let priceB = parseFloat(b.price.replace('￥',''));
+                return priceA - priceB;
+            },
+            // 时间排序
+            sortTime(a, b) {
+                return new Date(a.time) - new Date(b.time);
+            },
+            open() {
+                this.dialogVisible = true
+            },
+            // submitForm() {
+            //     this.$refs.formRef.validate(valid => {
+            //         if (valid) {
+            //             this.submitting = true
+            //             this.$axios.post('/api/audit', {
+            //                 items: this.selectedItems.map(item => item.id),
+            //                 result: this.form.result,
+            //                 comment: this.form.comment
+            //             }).then(() => {
+            //                 this.resultVisible = true
+            //             }).catch(error => {
+            //                 this.$message.error(`提交失败: ${error.message}`)
+            //             }).finally(() => {
+            //                 this.submitting = false
+            //             })
+            //         }
+            //     })
+            // },
+            resetForm() {
+                this.$refs.formRef.resetFields()
+            },
+            closeAll() {
+                this.dialogVisible = false
+                this.resultVisible = false
+                this.$emit('complete')
             }
-        }
+        },
+        created() {
+            this.query();
+        },
     });
 </script>
 

@@ -9,6 +9,10 @@
     <script src="https://unpkg.com/element-ui/lib/index.js"></script>
 </head>
 <style>
+    body {
+        font-family: "PingFang SC", "宋体", sans-serif;
+        margin: 0; padding: 0; height: 100%;
+    }
     .el-header {
         padding: 20px;
         margin-bottom: 20px;
@@ -16,24 +20,24 @@
     .search-container {
         display: flex;
         flex-wrap: wrap;
-        gap: 20px;
+        gap: 15px;
         margin-bottom: 10px;
     }
     .search-item {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 5px;
     }
 
     .search-item label {
-        margin-right: 5px;
-        width: 95px;
+        margin-right: 2px;
+        width: 80px;
         text-align: right;
     }
     .operation-buttons {
         margin-left: auto;
         display: flex;
-        gap: 10px;
+        gap: 3px;
     }
      .custom-drawer {
          width: 400px !important;
@@ -205,7 +209,7 @@
     }
 
     .detail-container {
-        height: 60vh;
+        height: 70vh;
         display: flex;
     }
 
@@ -336,7 +340,7 @@
         <el-header>
             <div class="search-container">
                 <div class="search-item">
-                    <label>商品名：</label>
+                    <label>名称：</label>
                     <el-input
                             placeholder="搜索你需要的商品"
                             v-model="goods.title"
@@ -344,7 +348,7 @@
                     </el-input>
                 </div>
                 <div class="search-item">
-                    <label>上架时间：</label>
+                    <label>时间：</label>
                     <el-date-picker
                             v-model="timeRange"
                             type="datetimerange"
@@ -358,7 +362,7 @@
                     </el-date-picker>
                 </div>
                 <div class="search-item">
-                    <label>商品状态：</label>
+                    <label>状态：</label>
                     <el-select v-model="goods.status" clearable placeholder="请选择出售状态"  @change="query">
                         <el-option
                                 v-for="(item,index) in options"
@@ -368,9 +372,9 @@
                         </el-option>
                     </el-select>
                 </div>
-                <el-button type="primary" icon="el-icon-search" @click="query">搜索</el-button>
-                <el-button icon="el-icon-delete" @click="resetSearch">重置</el-button>
                 <div class="operation-buttons">
+                    <el-button type="primary" icon="el-icon-search" @click="query">搜索</el-button>
+                    <el-button icon="el-icon-delete" @click="resetSearch">重置</el-button>
                     <el-button @click="drawer = true" type="success">
                         选择分类
                     </el-button>
