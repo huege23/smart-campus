@@ -51,7 +51,6 @@
     .search-item {
         display: flex;
         align-items: center;
-        gap: 5px;
     }
     .search-item label {
         margin-right: 3px;
@@ -132,7 +131,7 @@
                 <div class="operation-buttons">
                     <el-button type="primary" icon="el-icon-search" @click="query"></el-button>
                     <el-button icon="el-icon-refresh" @click="resetSearch"></el-button>
-                    <el-button type="danger" @click="setStatus">批量撤回</el-button>
+                    <el-button type="success" @click="batchAudit(selectedItems)">批量审核</el-button>
                 </div>
             </div>
         </el-header>
@@ -218,8 +217,16 @@
                 </el-table-column>
                 <el-table-column label="操作"align="center">
                     <template slot-scope="scope">
-                        <el-button type="primary" @click="editItem(scope.row)">审核</el-button>
-                        <el-button type="danger" @click="deleteItem(scope.row)">撤回</el-button>
+                        <el-tooltip content="该商品已审核，不可重复操作" placement="top"
+                            :disabled="scope.row.audit_status === 0">
+                           <el-button type="success" plain size="small":disabled="scope.row.audit_status !== 0"
+                                      @click="audit(scope.row)">审核</el-button>
+                        </el-tooltip>
+                        <el-tooltip content="该商品未审核，不可撤回" placement="top"
+                                    :disabled="scope.row.audit_status !== 0">
+                            <el-button type="danger" plain size="small" :disabled="scope.row.audit_status === 0"
+                                       @click="withdraw(scope.row)">撤回</el-button>
+                        </el-tooltip>
                     </template>
                 </el-table-column>
             </el-table>
@@ -228,16 +235,16 @@
             <el-pagination
                     @size-change="handleSizeChange"
                     @current-change="handleCurrentChange"
-                    :current-page="currentPage"
+                    :current-page="goods.currentPage"
                     :page-sizes="[6, 10, 15, 20]"
-                    :page-size="pageSize"
+                    :page-size="goods.pageSize"
                     layout="total, sizes, prev, pager, next, jumper"
                     :total="total">
             </el-pagination>
         </el-footer>
     </el-container>
     <el-dialog
-            :title="`商品审核 - 已选择${selectedItems.length}项`"
+            :title="currentAuditMode === 'single' ? '商品审核' : `批量有效审核 (${items.length}项)`"
             :visible.sync="dialogVisible"
             width="60%"
             @closed="resetForm">
@@ -249,13 +256,13 @@
             <el-form-item label="审核结果" prop="result">
                 <el-radio-group v-model="form.result">
                     <el-radio :label="1">审核通过</el-radio>
-                    <el-radio :label="0">审核拒绝</el-radio>
+                    <el-radio :label="2">审核拒绝</el-radio>
                 </el-radio-group>
             </el-form-item>
             <el-form-item label="审核意见" prop="comment"
                     :rules="[
           {
-            required: form.result === 0,
+            required: form.result === 2,
             message: '拒绝时必须填写理由',
             trigger: 'blur'
           }
@@ -266,21 +273,23 @@
                 </el-input>
             </el-form-item>
             <el-form-item label="商品信息">
-                <el-table :data="selectedItems" border style="width: 100%" height="200">
+                <el-table :data="currentAuditMode === 'single' ? [singleAuditItem] : items"
+                          border style="width: 100%">
                     <el-table-column prop="id" label="商品ID" width="100" align="center"></el-table-column>
                     <el-table-column prop="title" label="商品名称" align="center"></el-table-column>
-                    <el-table-column prop="user_code" label="上传人学号" align="center"></el-table-column>
+                    <el-table-column prop="user_code" label="上传者ID" align="center"></el-table-column>
+                    <el-table-column prop="seller_id" label="上传人学号" align="center"></el-table-column>
                 </el-table>
             </el-form-item>
         </el-form>
 
         <div slot="footer" class="dialog-footer">
             <el-button @click="dialogVisible = false">取消</el-button>
-            <el-button type="primary" @click="submitForm" :loading="submitting">提交审核</el-button>
+            <el-button type="primary" @click="submitAudit" :loading="submitting">提交审核</el-button>
         </div>
     </el-dialog>
     <!-- 内层结果提示 -->
-    <el-dialog width="30%" :title="resultTitle"
+    <el-dialog width="40%" :title="resultTitle"
             :visible.sync="resultVisible" append-to-body :show-close="false">
         <el-result :icon="resultIcon" :title="resultTitle" :sub-title="resultSubtitle">
             <template #extra>
@@ -303,14 +312,15 @@
                     { label: '审核拒绝', value: 2 }
                 ],
                 tableData: [], // 现有数据
-                multipleSelection: [], // 多选存储
+                selectedItems: [], // 多选存储
+                items:[],//真正能被审核的
+                total: 0,
                 dialogVisible: false,
                 resultVisible: false,
                 submitting: false,
-                form: {
-                    result: 1, // 1通过 0拒绝
-                    comment: ''
-                },
+                currentAuditMode: '', // 'single' 或 'batch'
+                singleAuditItem: null, // 存储单个审核的商品
+                form: {result: 1, comment: ''},
                 rules: {
                     result: [{ required: true, message: '请选择审核结果', trigger: 'change' }]
                 },
@@ -353,17 +363,24 @@
                 this.priceRange = [0, 9999];
                 this.goods.value = '';
             },
-            // 批量设置状态
-            setStatus() {
-                if (this.multipleSelection.length === 0) {
+            // 批量审核
+            batchAudit(selectedItems) {
+                if (selectedItems.length === 0) {
                     this.$message.warning('请至少选择一条记录');
                     return;
                 }
-                console.log('批量设置状态', this.multipleSelection);
+                this.items = selectedItems.filter(item => item.audit_status === 0);
+                if (this.items.length === 0) {
+                    this.$message.warning('选中的商品没有可审核项');
+                    return;
+                }
+                this.currentAuditMode = 'batch';
+                this.dialogVisible = true;
             },
-            // 单个商品状态改变
-            handleStatusChange(row) {
-                console.log('状态改变', row.id, this.value2);
+            audit(row){
+                this.currentAuditMode = 'single';
+                this.singleAuditItem = row;
+                this.dialogVisible = true;
             },
             // 分页大小改变
             handleSizeChange(val) {
@@ -377,7 +394,7 @@
             },
             // 处理选中项变化
             handleSelectionChange(val) {
-                this.multipleSelection = val;
+                this.selectedItems = val;
             },
             validatePriceRange() {
                 //价格不为负数
@@ -398,29 +415,73 @@
             sortTime(a, b) {
                 return new Date(a.time) - new Date(b.time);
             },
-            open() {
-                this.dialogVisible = true
+            submitAudit() {
+                this.$refs.formRef.validate(valid => {
+                    if (valid) {
+                        this.submitting = true;
+                        let itemsProcess = [];
+                        if (this.currentAuditMode === 'single') {
+                            itemsProcess = [this.singleAuditItem];
+                        } else {
+                            itemsProcess = this.items;
+                        }
+                        let requestBody = {
+                            audit_status: this.form.result,
+                            ids: itemsProcess.map(item => item.id),
+                            title: this.form.result === 1 ? '审核通过' : '审核拒绝',
+                            content: this.form.comment,
+                            receiverIds: itemsProcess.map(item => item.seller_id)
+
+                        };
+                        axios.post(`../../admin/goodslist/audit`, requestBody)
+                            .then(res => {
+                                if (res.data.code === 1) {
+                                    this.$message.success(res.data.msg || '审核成功');
+                                    this.query();
+                                    this.resultVisible = true;
+                                    this.dialogVisible = false;
+                                } else {
+                                    this.$message.error(res.data.msg || '审核失败');
+                                }
+                            }).catch(error => {
+                                this.$message.error(`提交失败`);
+                            }).finally(() => {
+                                this.submitting = false;
+                            });
+                    }
+                });
             },
-            // submitForm() {
-            //     this.$refs.formRef.validate(valid => {
-            //         if (valid) {
-            //             this.submitting = true
-            //             this.$axios.post('/api/audit', {
-            //                 items: this.selectedItems.map(item => item.id),
-            //                 result: this.form.result,
-            //                 comment: this.form.comment
-            //             }).then(() => {
-            //                 this.resultVisible = true
-            //             }).catch(error => {
-            //                 this.$message.error(`提交失败: ${error.message}`)
-            //             }).finally(() => {
-            //                 this.submitting = false
-            //             })
-            //         }
-            //     })
-            // },
+            withdraw(row) {
+                this.$confirm('确定要撤回这条审核记录吗?', '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    let params = {
+                        id: row.id
+                        //还要加....
+                    };
+                    axios.post('../../admin/goodslist/withdraw', params)
+                        .then(res => {
+                        if (res.data.code === 1) {
+                            this.$message.success(res.data.msg || '撤回成功');
+                            this.query();
+                        } else {
+                            this.$message.error(res.data.msg || '撤回失败');
+                        }
+                    }).catch(error => {
+                        this.$message.error(`请求失败: ${error.message}`);
+                    });
+                }).catch(() => {
+                    this.$message.info('已取消撤回');
+                });
+            },
+            // 重置审核相关数据
             resetForm() {
                 this.$refs.formRef.resetFields()
+                this.currentAuditMode = '';
+                this.singleAuditItem = null;
+                this.form = {result: 1, comment: ''};
             },
             closeAll() {
                 this.dialogVisible = false
