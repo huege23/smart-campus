@@ -57,7 +57,11 @@ public class GoodsServlet extends BaseServlet{
             String[] imageArray = imagesStr.split(",");
             List<String> fullPaths = new ArrayList<>();
             for (String path : imageArray) {
-                fullPaths.add("../.." + path.trim());
+                String trimmedPath = path.trim();
+                if (!trimmedPath.startsWith("../..")) {
+                    trimmedPath = "../.." + trimmedPath;
+                }
+                fullPaths.add(trimmedPath);
             }
             item.put("images", fullPaths);
             item.put("title", dbRow.get("title"));
@@ -95,10 +99,9 @@ public class GoodsServlet extends BaseServlet{
             String title = req.getParameter("title");
             String description = req.getParameter("description");
             String price = req.getParameter("price");
-            String category = req.getParameter("category_id");
-            String imagesStr = req.getParameter("images"); // "path1.jpg,path2.jpg"
-            List<Object> images = Arrays.asList(imagesStr.split(","));
-            new GoodsBiz().release(title, description, price, Integer.parseInt(category), seller_id, images);
+            String category_id = req.getParameter("category_id");
+            String imagesStr = req.getParameter("imageUrls"); // "path1.jpg,path2.jpg"
+            new GoodsBiz().release(title, description, price, Integer.parseInt(category_id), seller_id, imagesStr);
             return new Result(1, "发布成功", null);
         } catch (Exception e) {
             e.printStackTrace();

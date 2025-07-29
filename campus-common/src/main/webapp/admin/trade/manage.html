@@ -289,9 +289,9 @@
         </div>
     </el-dialog>
     <!-- 内层结果提示 -->
-    <el-dialog width="40%" :title="resultTitle"
+    <el-dialog width="40%" :title="getTitle()"
             :visible.sync="resultVisible" append-to-body :show-close="false">
-        <el-result :icon="resultIcon" :title="resultTitle" :sub-title="resultSubtitle">
+        <el-result :icon="getIcon()" :title="getTitle()" :sub-title="getSubtitle()">
             <template #extra>
                 <el-button type="primary" @click="closeAll">返回列表</el-button>
             </template>
@@ -326,15 +326,13 @@
                 },
             }
         },
-        computed: {
-            resultTitle() {
-                return this.form.result === 1 ? '审核通过' : '审核拒绝'},
-            resultSubtitle() {
-                return this.form.result === 1 ? '商品已成功上架' : '商品未通过审核'},
-            resultIcon() {
-                return this.form.result === 1 ? 'success' : 'warning'}
-        },
         methods: {
+            getTitle() {
+                return this.form.result === 1 ? '审核通过' : '审核拒绝';},
+            getSubtitle() {
+                return this.form.result === 1 ? '商品已成功上架' : '商品未通过审核';},
+            getIcon() {
+                return this.form.result === 1 ? 'success' : 'warning';},
             getImageList(images) {
                 let base = "../..";
                 if (!images) return [];
@@ -439,7 +437,6 @@
                                     this.$message.success(res.data.msg || '审核成功');
                                     this.query();
                                     this.resultVisible = true;
-                                    this.dialogVisible = false;
                                 } else {
                                     this.$message.error(res.data.msg || '审核失败');
                                 }
