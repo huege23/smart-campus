@@ -46,13 +46,11 @@ public class SignBiz {
             }
 
             // 2. 验证账号密码
-            String loginSql = "SELECT id, user_code, name, email, role FROM user WHERE user_code = ? AND password = ?";
+            String loginSql = "SELECT id, user_code, class_name, name, avatar, email, role FROM user WHERE user_code = ? AND password = ?";
             List<Map<String, Object>> userList = db.query(loginSql, studentId, password);
 
             if (!userList.isEmpty()) {
                 Map<String, Object> userInfo = userList.get(0);
-                // TODO 建立会话
-//                request.getSession().setAttribute("currentUser", userInfo);
                 // 记录登录日志
                 return new Result(1, "登录成功", userInfo);
             } else {
@@ -81,7 +79,7 @@ public class SignBiz {
         }
 
         try {
-            String sql = "SELECT id, user_code, name, email, role FROM user " +
+            String sql = "SELECT id, user_code, name, avatar, email, role FROM user " +
                     "WHERE user_code = ? AND name = ? AND password = ? AND role = 1";
             List<Map<String, Object>> result = db.query(sql, adminId, name, password);
 

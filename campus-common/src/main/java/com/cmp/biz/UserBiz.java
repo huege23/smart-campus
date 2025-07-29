@@ -1,0 +1,39 @@
+package com.cmp.biz;
+
+import com.cmp.dao.UserDao;
+import com.cmp.util.EmailHelper;
+import com.cmp.util.SessionUtils;
+import com.cmp.vo.Result;
+
+public class UserBiz {
+    private UserDao userDao = new UserDao();
+
+    // 修改邮箱
+    public Result modifyEmail(Integer userId, String email, String vcode) throws Exception {
+        // 验证验证码
+        if (!EmailHelper.verifyCode(email, vcode)) {
+            return new Result(-2, "验证码错误或已过期", null);
+        }
+
+        int result = userDao.updateEmail(userId, email);
+
+        if (result > 0) {
+            return new Result(1, "邮箱修改成功", null);
+        } else {
+            return new Result(0, "邮箱修改失败，请稍后重试", null);
+        }
+    }
+
+    // 修改密码
+    public Result modifyPassword(Integer userId, String newPassword) throws Exception {
+
+        // 更新密码
+        int result = userDao.updatePassword(userId, newPassword);
+
+        if (result > 0) {
+            return new Result(1, "密码修改成功", null);
+        } else {
+            return new Result(0, "密码修改失败，请稍后重试", null);
+        }
+    }
+}

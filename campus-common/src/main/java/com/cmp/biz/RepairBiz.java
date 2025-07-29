@@ -79,6 +79,7 @@ public class RepairBiz {
         Map<String,Object> m = dao.queryRequestById(reqId);
         m.put("images", dao.queryImagesByReq(reqId));
         m.put("progress", dao.queryProgressByReq(reqId));
+        m.put("assignedStaff", dao.queryAssignedStaff(reqId));  // 获取维修人员
         Map<String,Object> result = new HashMap<>();
         result.put("code", 1);
         result.put("data", m);
