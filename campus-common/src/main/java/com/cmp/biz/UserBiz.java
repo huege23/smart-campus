@@ -36,4 +36,15 @@ public class UserBiz {
             return new Result(0, "密码修改失败，请稍后重试", null);
         }
     }
+
+    public Result updateAvatar(int userId, String avatar) throws Exception {
+
+        int result = userDao.updateAvatar(userId, avatar);
+
+        if (result > 0) {
+            return new Result(1, "头像修改成功", null);
+        } else {
+            return new Result(0, "头像修改失败，请稍后重试", null);
+        }
+    }
 }

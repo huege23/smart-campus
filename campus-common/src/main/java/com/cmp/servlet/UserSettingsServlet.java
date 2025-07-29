@@ -42,4 +42,25 @@ public class UserSettingsServlet extends BaseServlet{
 
         return result;
     }
+
+    // 修改邮箱
+    public Object updateAvatar(HttpServletRequest req, HttpServletResponse resp) throws Exception {
+        int userId = SessionUtils.getCurrentUserId(req.getSession());
+        String avatar = req.getParameter("avatar");
+
+        // 调用业务层方法处理
+        Result result = userBiz.updateAvatar(userId, avatar) ;
+        if (result.getCode() == 1){
+            Object currentUser = req.getSession().getAttribute("currentUser");
+            if (currentUser instanceof Map) {
+                Map<String, Object> userMap = (Map<String, Object>) currentUser;
+                userMap.put("avatar", avatar);  // 更新邮箱
+                req.getSession().setAttribute("currentUser", userMap);  // 更新会话中的用户信息
+            }
+        }
+        return result;
+    }
+
+
+
 }
