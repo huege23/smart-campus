@@ -2,9 +2,226 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <title>发布闲置</title>
+    <link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"></script>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
+    <script src="https://unpkg.com/element-ui/lib/index.js"></script>
+    <style>
+        body {
+            font-family: "SimSun", "宋体", serif;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 4px;
+        }
+        .form-title {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .category-select {
+            display: flex;
+            gap: 10px;
+        }
+    </style>
 </head>
 <body>
+<div id="add" class="container">
+    <h2 class="form-title">发布闲置</h2>
+    <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+        <el-form-item label="上传图片" prop="imageUrls">
+            <el-upload
+                    ref="uploader"
+                    name="file"
+                    action="../../upload"
+                    :file-list="fileList"
+                    :auto-upload="true"
+                    list-type="picture-card"
+                    accept="image/*"
+                    :limit="3"
+                    :on-success="handleUploadSuccess"
+                    :before-remove="handleRemove"
+                    :on-preview="handlePreview">
+                <i class="el-icon-plus"></i>
+            </el-upload>
+            <div style="color: #909399; font-size: 12px; margin-top: 5px;">最多可上传3张图片</div>
+            <el-dialog :visible.sync="dialogVisible">
+                <img width="100%" :src="dialogImageUrl" alt="">
+            </el-dialog>
+        </el-form-item>
 
+        <el-form-item label="物品名称" prop="title">
+            <el-input v-model="form.title" placeholder="请输入物品名称"></el-input>
+        </el-form-item>
+
+        <el-form-item label="物品分类" prop="category_id" class="category-select">
+            <el-select v-model="form.pname" placeholder="请选择大类" @change="loadSubCategories">
+                <el-option
+                        v-for="item in parentCategories"
+                        :key="item.id"
+                        :label="item.name"
+                        :value="item.name">
+                </el-option>
+            </el-select>
+            <el-select v-model="form.cname" placeholder="请选择小类" @change="setCategoryId">
+                <el-option
+                        v-for="item in subCategories"
+                        :key="item.id"
+                        :label="item.name"
+                        :value="item.name">
+                </el-option>
+            </el-select>
+        </el-form-item>
+
+        <el-form-item label="物品价格" prop="price">
+            <el-input v-model="form.price" placeholder="请输入价格" class="price-input">
+                <template slot="append">元</template>
+            </el-input>
+        </el-form-item>
+
+        <el-form-item label="物品描述" prop="description">
+            <el-input
+                    type="textarea"
+                    v-model="form.description"
+                    placeholder="请输入物品详细描述"
+                    :rows="4">
+            </el-input>
+        </el-form-item>
+
+        <el-form-item>
+            <el-button type="primary" @click="submitForm">立即发布</el-button>
+            <el-button @click="resetForm">取消</el-button>
+        </el-form-item>
+    </el-form>
+</div>
+
+<script>
+    new Vue({
+        el: '#add',
+        data() {
+            return {
+                form: {pname: '', cname: '', title: '', description: '', imageUrls: [], category_id: '', price: ''
+                },
+                rules: {
+                    title: [
+                        { required: true, message: '请输入物品名称', trigger: 'blur' },
+                        { min: 2, max: 30, message: '长度在 2 到 30 个字符', trigger: 'blur' }
+                    ],
+                    category_id: [
+                        { required: true, message: '请选择物品分类', trigger: 'change' }
+                    ],
+                    price: [
+                        { required: true, message: '请输入价格', trigger: 'blur' },
+                        { pattern: /^\d+(\.\d{1,2})?$/, message: '请输入正确的价格格式', trigger: 'blur' }
+                    ],
+                    description: [
+                        { required: true, message: '请输入物品描述', trigger: 'blur' },
+                        { min: 10, message: '描述至少10个字符', trigger: 'blur' }
+                    ],
+                    imageUrls: [
+                        { required: true, type: 'array', min: 1, message: '请至少上传一张图片', trigger: 'change' }
+                    ]
+                },
+                fileList: [],
+                dialogImageUrl: '',
+                dialogVisible: false,
+                parentCategories: [],
+                subCategories: []
+            }
+        },
+        created() {
+            this.loadParentCategories();
+        },
+        methods: {
+            loadParentCategories() {
+                axios.get('../../admin/tradelist/doParent')
+                    .then(res => {
+                        this.parentCategories = res.data;
+                    })
+                    .catch(error => {
+                        console.error('加载大类失败:', error);
+                        this.$message.error('加载大类失败');
+                    });
+            },
+            loadSubCategories(parentName) {
+                if (!parentName) {
+                    this.subCategories = [];
+                    this.form.cname = '';
+                    return;
+                }
+                axios.get('../../user/goodslist/findCname', { params: { parentName } })
+                    .then(res => {
+                        this.subCategories = res.data;
+                        this.form.cname = '';
+                    })
+                    .catch(error => {
+                        console.error('加载子分类失败:', error);
+                        this.$message.error('加载子类失败');
+                    });
+            },
+            setCategoryId() {
+                let cname = this.form.cname;
+                if (!cname) {
+                    this.form.category_id = '';
+                    return;
+                }
+                axios.get('../../user/goodslist/findId', { params: { cname } })
+                    .then(res => {
+                        if (response.data && response.data.id) {
+                            this.form.category_id = response.data.id;
+                        } else {
+                            this.form.category_id = '';
+                            this.$message.warning('未找到对应的分类ID');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('获取分类ID失败:', error);
+                        this.$message.error('获取分类ID失败');
+                        this.form.category_id = '';
+                    });
+            },
+            handleUploadSuccess(res, file) {
+                let fileName = res.data;
+                let url = `../../upload/${fileName}`;
+                file.url = url;
+                this.form.imageUrls.push(url);
+            },
+            handleRemove(file, fileList) {
+                this.form.imageUrls = this.form.imageUrls.filter(u => u !== file.url);
+            },
+            handlePreview(file) {
+                this.dialogImageUrl = file.url;
+                this.dialogVisible = true;
+            },
+            submitForm() {
+                this.$refs.form.validate(valid => {
+                    if (valid) {
+                        axios.post('../../user/goodslist/release', this.form)
+                            .then(res => {
+                                this.$message.success('发布成功！');
+                                this.resetForm();
+                            })
+                            .catch(error => {
+                                console.error('发布失败:', error);
+                                this.$message.error('发布失败');
+                            });
+                    }
+                });
+            },
+            resetForm() {
+                this.$refs.form.resetFields();
+                this.$refs.uploader.clearFiles();
+                this.form.imageUrls = [];
+            }
+        }
+    });
+</script>
 </body>
 </html>

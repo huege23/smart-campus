@@ -1,7 +1,10 @@
 package com.cmp.servlet;
 
+import com.cmp.biz.GoodsBiz;
 import com.cmp.util.DBHelper;
+import com.cmp.util.SessionUtils;
 import com.cmp.util.Utils;
+import com.cmp.vo.Result;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -69,4 +72,36 @@ public class GoodsServlet extends BaseServlet{
         }
         return Map.of("data",resultList);
     }
-}
+    // List<Map<String,Object>> doParent已经在TradeServelt中定义
+    // 根据对应个大类获取对应小类
+    public List<Map<String,Object>> findCname(HttpServletRequest req, HttpServletResponse resp) {
+        DBHelper db = new DBHelper();
+        String pnames = req.getParameter("pname");
+        String sql = "select cname from trade_category where pname =?";
+        return db.query(sql, pnames);
+    }
+    //获取cname下面对应的id
+    public Map<String,Object> findId(HttpServletRequest req, HttpServletResponse resp) {
+        DBHelper db = new DBHelper();
+        String cname = req.getParameter("cname");
+        String sql = "select id from trade_category where cname =?";
+        return db.querySingle(sql, cname);//查询单条记录，返回 Map<String, Object>
+    }
+
+    public Result release(HttpServletRequest req, HttpServletResponse resp) {
+        try {
+            int seller_id = SessionUtils.getCurrentUserId(req.getSession());
+            System.out.println("seller_id" + seller_id);
+            String title = req.getParameter("title");
+            String description = req.getParameter("description");
+            String price = req.getParameter("price");
+            String category = req.getParameter("category_id");
+            String imagesStr = req.getParameter("images"); // "path1.jpg,path2.jpg"
+            List<Object> images = Arrays.asList(imagesStr.split(","));
+            new GoodsBiz().release(title, description, price, Integer.parseInt(category), seller_id, images);
+            return new Result(1, "发布成功", null);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new Result(0, "发布失败: " + e.getMessage(), null);
+        }
+    }}
