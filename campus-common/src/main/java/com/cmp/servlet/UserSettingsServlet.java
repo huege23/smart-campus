@@ -54,7 +54,7 @@ public class UserSettingsServlet extends BaseServlet{
             Object currentUser = req.getSession().getAttribute("currentUser");
             if (currentUser instanceof Map) {
                 Map<String, Object> userMap = (Map<String, Object>) currentUser;
-                userMap.put("avatar", avatar);  // 更新邮箱
+                userMap.put("avatar", avatar);
                 req.getSession().setAttribute("currentUser", userMap);  // 更新会话中的用户信息
             }
         }

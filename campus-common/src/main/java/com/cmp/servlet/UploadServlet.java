@@ -23,7 +23,7 @@ import java.util.UUID;
 // fileSizeThreshold: 超过该大小的文件会被写入磁盘，否则保存在内存中
 // 单位都是字节
 // 注意：如果不指定这些参数，那么默认值都是-1，即不限制
-@MultipartConfig(maxFileSize = 1024 * 1024 * 1,
+@MultipartConfig(maxFileSize = 1024 * 1024 * 3,
         maxRequestSize = 1024 * 1024 * 10,
         fileSizeThreshold = 1024 * 1024 * 5)
 public class UploadServlet extends HttpServlet {
