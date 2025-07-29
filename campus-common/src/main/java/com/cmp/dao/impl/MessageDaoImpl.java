@@ -68,7 +68,7 @@ public class MessageDaoImpl implements MessageDao {
         int total = db.count(countSql, params.toArray());
 
         // 查询分页数据
-        String dataSql = "SELECT title, type, sender_id, " +
+        String dataSql = "SELECT id, title, type, sender_id, " +
                 "DATE_FORMAT(updated_at, '%Y-%m-%d %H:%i:%s') AS updated_at FROM message" + where +
                 " ORDER BY updated_at DESC LIMIT ?, ?";
 

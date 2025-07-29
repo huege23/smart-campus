@@ -232,7 +232,6 @@
             },
             handleUploadSuccess(res, file) {
                 console.info(res);
-                // 取 res.data.data 而不是 res.data
                 const fileName = res.data;
                 const url = `../../upload/${fileName}`;
                 file.url = url;

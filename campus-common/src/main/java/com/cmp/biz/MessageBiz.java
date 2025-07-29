@@ -70,6 +70,23 @@ public class MessageBiz {
         return dao.findByPage(title, type, startDate, endDate, page, size);
     }
 
+    // 批量删除消息
+    public void deleteMessages(List<Integer> ids) {
+        int result = dao.deleteBatch(ids);
+        if (result == 0) {
+            throw new BizException("批量删除失败");
+        }
+    }
+
+    // 撤回单个消息
+    public void revokeMessage(int id) {
+        int result = dao.revokeById(id);
+        if (result == 0) {
+            throw new BizException("消息撤回失败");
+        }
+    }
+
+
 
     /**
      * ---------------------------------------------用户端的消息操作-----------------------------------------------------

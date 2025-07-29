@@ -487,7 +487,7 @@ Vue.component('admin-frame', {
                 <el-link :underline="false" @click="handleLogout">退出</el-link>  <!-- 添加退出功能 -->
                     <el-avatar 
                         size="small" 
-                        src="https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png"
+                        :src="currentUser && currentUser.avatar ? currentUser.avatar.substr(6) : 'images/profile.png'" 
                         style="margin-left: 10px; cursor: pointer">
 <!--                        @click="handleAvatarClick">-->
                     </el-avatar>
@@ -662,7 +662,7 @@ Vue.component('user-frame', {
 
                     <el-avatar 
                         size="small" 
-                        src="https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png"
+                        :src="currentUser && currentUser.avatar ? currentUser.avatar.substr(6) : 'images/profile.png'" 
                         style="margin-left: 10px; cursor: pointer">
                     </el-avatar>
                 </div>

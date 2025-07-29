@@ -99,6 +99,39 @@ public class MessageServlet extends BaseServlet {
         }
     }
 
+    // 撤回单个消息
+    public Object revoke(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        // 获取消息 ID
+        String idStr = req.getParameter("id");
+        Integer id = Integer.parseInt(idStr);
+        System.out.println(id);
+
+        try {
+            biz.revokeMessage(id);
+            return new Result(1, "消息撤回成功", null);  // 成功返回
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new Result(0, "消息撤回失败", null);  // 出错时返回失败信息
+        }
+    }
+
+    // 批量删除消息
+    public Object deleteBatch(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        // 获取消息 ID 列表
+        String[] ids = req.getParameterValues("ids");
+        List<Integer> idList = List.of(ids).stream().map(Integer::parseInt).toList();
+            // 调用业务层删除消息
+        try {
+            biz.deleteMessages(idList);
+            return new Result(1, "批量删除成功", null);  // 成功返回
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new Result(0, "批量删除失败", null);  // 出错时返回失败信息
+        }
+    }
+
+
+
 
 
 }

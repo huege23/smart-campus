@@ -45,11 +45,28 @@
             overflow: hidden;     /* 超出部分隐藏 */
             text-overflow: ellipsis; /* 显示省略号 */
         }
+        .el-table-column__cell.email-column {
+            white-space: nowrap;
+            overflow: hidden;
+            word-break: inherit;
+            text-overflow: ellipsis;
+        }
+        .el-table .cell {
+            box-sizing: border-box;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;  /* 防止文本换行 */
+            word-break: break-word;  /* 确保长单词被折断，不会溢出 */
+            line-height: 23px;
+            padding-left: 10px;
+            padding-right: 10px;
+        }
+
 
     </style>
 </head>
 <body>
-<div id="studentApp">
+<div id="studentApp" style="font-size: 14px; font-family: 宋体;">
     <el-container>
         <el-header>
             <div class="search-container">
@@ -77,11 +94,11 @@
         </el-header>
         <el-main>
             <el-table :data="students" border style="width: 100%" v-loading="loading">
-                <el-table-column prop="id" label="ID" width="80" align="center"></el-table-column>
+                <el-table-column prop="id" label="ID" width="70" align="center"></el-table-column>
                 <el-table-column prop="studentId" label="学号" width="130" align="center"></el-table-column>
                 <el-table-column prop="name" label="姓名" width="120" align="center"></el-table-column>
                 <el-table-column prop="className" label="班级" width="160" align="center"></el-table-column>
-                <el-table-column prop="email" label="邮箱" align="center">
+                <el-table-column prop="email" label="邮箱" align="center" class-name="email-column">
                     <template slot-scope="scope">
                         {{ scope.row.email || '未填写' }}
                     </template>
@@ -113,7 +130,7 @@
                     :total="total"
                     :page-size="pageSize"
                     :current-page="currentPage"
-                    :page-sizes="[8, 10, 20, 30]"
+                    :page-sizes="[7, 10, 20, 30]"
                     @size-change="handleSizeChange"
                     @current-change="handleCurrentChange">
             </el-pagination>
@@ -174,7 +191,7 @@
             currentStudent: {studentId:'', name:'', className:'', email:'', registered:false},
             students: [],
             total: 0,
-            pageSize: 8,
+            pageSize: 7,
             currentPage: 1,
             loading: false,
             dialogVisible: false,

@@ -272,7 +272,11 @@
                 });
             },
             handleRevoke(row) {
-                axios.put('/admin/messages/revoke', { messageId: row.id }).then(() => {
+                console.info("消息id:" + row.id)
+                let params = new URLSearchParams();
+                params.append("id", row.id);
+                axios.post('../../admin/messages/revoke', params)
+                    .then(() => {
                     this.queryMessages();
                     this.$message.success('通知已撤回');
                 }).catch(() => {
@@ -281,8 +285,14 @@
             },
             handleBatchDelete() {
                 const selectedIds = this.selectedRows.map(item => item.id);
-                axios.post('../../admin/messages/deleteBatch', { ids: selectedIds }
-                ).then(() => {
+
+                let params = new URLSearchParams();
+                selectedIds.forEach(id => {
+                    params.append('ids', id);  // 将每个 id 添加到 ids 参数中
+                });
+
+                axios.post('../../admin/messages/deleteBatch', params)
+                    .then(() => {
                     this.queryMessages();
                     this.$message.success('通知已删除');
                 }).catch(() => {

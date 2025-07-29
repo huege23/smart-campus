@@ -7,6 +7,11 @@ import java.sql.SQLException;
 public class UserDao {
     private DBHelper dbHelper = new DBHelper();
 
+    public int updateAvatar(int userId, String avatar) throws SQLException {
+        String sql = "UPDATE user SET avatar = ? WHERE id = ?";
+        return dbHelper.update(sql, avatar, userId);
+    }
+
     // 修改邮箱
     public int updateEmail(int userId, String email) throws SQLException {
         String sql = "UPDATE user SET email = ? WHERE id = ?";
