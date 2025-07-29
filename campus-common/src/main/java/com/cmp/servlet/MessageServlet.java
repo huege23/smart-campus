@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @WebServlet("/admin/messages/*")
 public class MessageServlet extends BaseServlet {
@@ -119,7 +120,7 @@ public class MessageServlet extends BaseServlet {
     public Object deleteBatch(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         // 获取消息 ID 列表
         String[] ids = req.getParameterValues("ids");
-        List<Integer> idList = List.of(ids).stream().map(Integer::parseInt).toList();
+        List<Integer> idList = List.of(ids).stream().map(Integer::parseInt).collect(Collectors.toList());
             // 调用业务层删除消息
         try {
             biz.deleteMessages(idList);

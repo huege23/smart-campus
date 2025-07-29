@@ -229,6 +229,82 @@ INSERT INTO `repair_type` VALUES (8, '热水系统维修', '热水故障、不�
 INSERT INTO `repair_type` VALUES (9, '厕所堵塞', '厕所堵塞疏通', '2025-07-25 15:20:33');
 INSERT INTO `repair_type` VALUES (10, '其他', '其他类型问题欢迎咨询', '2025-07-25 15:20:54');
 
+DROP TABLE IF EXISTS `user_sign_follow`;
+CREATE TABLE `user_sign_follow`  (
+                                     `id` int NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+                                     `user_id` int NOT NULL COMMENT '用户ID(签到人ID)',
+                                     `sign_date` date NOT NULL COMMENT '签到日期',
+                                     `continuous_days` int NOT NULL DEFAULT 1 COMMENT '连续签到天数',
+                                     `followed_user_id` int NULL DEFAULT NULL COMMENT '被关注人ID',
+                                     `follower_user_id` int NULL DEFAULT NULL COMMENT '关注人ID',
+                                     `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+                                     `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+                                     PRIMARY KEY (`id`) USING BTREE,
+                                     UNIQUE INDEX `idx_user_date`(`user_id` ASC, `sign_date` ASC) USING BTREE,
+                                     INDEX `idx_followed`(`followed_user_id` ASC) USING BTREE,
+                                     INDEX `idx_follower`(`follower_user_id` ASC) USING BTREE,
+                                     CONSTRAINT `fk_followed_user` FOREIGN KEY (`followed_user_id`) REFERENCES `user` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+                                     CONSTRAINT `fk_follower_user` FOREIGN KEY (`follower_user_id`) REFERENCES `user` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+                                     CONSTRAINT `fk_sign_user` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '用户签到关注表' ROW_FORMAT = Dynamic;
+
+DROP TABLE IF EXISTS `comment_favorite`;
+CREATE TABLE `comment_favorite`  (
+                                     `id` int NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+                                     `goods_id` int NOT NULL COMMENT '关联的商品ID',
+                                     `commenter_id` int NOT NULL COMMENT '评论者ID(关联user表)',
+                                     `receiver_id` int NOT NULL COMMENT '被评论者ID(关联user表)',
+                                     `content` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL COMMENT '评论内容',
+                                     `is_favorite` tinyint(1) NOT NULL DEFAULT 0 COMMENT '是否收藏：0-未收藏，1-已收藏',
+                                     `comment_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '评论时间',
+                                     `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+                                     `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+                                     PRIMARY KEY (`id`) USING BTREE,
+                                     INDEX `idx_goods`(`goods_id` ASC) USING BTREE,
+                                     INDEX `idx_commenter`(`commenter_id` ASC) USING BTREE,
+                                     INDEX `idx_receiver`(`receiver_id` ASC) USING BTREE,
+                                     CONSTRAINT `fk_comment_commenter` FOREIGN KEY (`commenter_id`) REFERENCES `user` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+                                     CONSTRAINT `fk_comment_goods` FOREIGN KEY (`goods_id`) REFERENCES `goods` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+                                     CONSTRAINT `fk_comment_receiver` FOREIGN KEY (`receiver_id`) REFERENCES `user` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '评论收藏表' ROW_FORMAT = Dynamic;
+
+DROP TABLE IF EXISTS `goods`;
+CREATE TABLE `goods`  (
+                          `id` int NOT NULL AUTO_INCREMENT COMMENT '闲置物品ID',
+                          `title` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '物品标题',
+                          `description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL COMMENT '物品描述',
+                          `price` decimal(10, 2) NOT NULL COMMENT '物品价格',
+                          `images` varchar(1000) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '物品图片(可存储多个图片URL，用逗号分隔)',
+                          `category_id` int NOT NULL COMMENT '商品分类ID(关联trade_category表)',
+                          `seller_id` int NOT NULL COMMENT '卖家ID(关联user表)',
+                          `status` tinyint NOT NULL DEFAULT 2 COMMENT '出售状态：0-已售出，1-出售中，2-待审核',
+                          `view_count` int NULL DEFAULT 0 COMMENT '浏览数',
+                          `created_at` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+                          `updated_at` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+                          `audit_status` tinyint NOT NULL DEFAULT 0 COMMENT '审核状态：0-待审核，1-审核通过，2-审核拒绝',
+                          PRIMARY KEY (`id`) USING BTREE,
+                          INDEX `idx_category`(`category_id` ASC) USING BTREE,
+                          INDEX `idx_seller`(`seller_id` ASC) USING BTREE,
+                          INDEX `idx_status`(`status` ASC) USING BTREE,
+                          CONSTRAINT `fk_goods_category` FOREIGN KEY (`category_id`) REFERENCES `trade_category` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+                          CONSTRAINT `fk_goods_user` FOREIGN KEY (`seller_id`) REFERENCES `user` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE = InnoDB AUTO_INCREMENT = 33 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '闲置物品表' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of goods
+-- ----------------------------
+INSERT INTO `goods` VALUES (1, '高等数学教材', '几乎全新的高等数学教材，第七版，有少量笔记', 25.00, '/images/math_book1.jpg,/images/math_book2.jpg', 1, 6, 2, 15, '2025-07-25 21:01:32', '2025-07-29 20:07:16', 0);
+INSERT INTO `goods` VALUES (2, 'iPhone 12 二手手机', '九成新iPhone 12，128GB，电池健康度88%，具备 IP68 级防水防尘能力，日常的泼溅、淋雨等场景下能提供一定的保护。手机已完成重置，无 ID 锁，可正常激活使用，支持升级到最新的 iOS 系统，能持续获得苹果的系统更新支持', 2200.00, '/images/iphone12_front.jpg,/images/iphone12_back.jpg,/images/iphone12_more.jpg', 4, 7, 2, 42, '2025-07-25 21:01:32', '2025-07-29 20:07:18', 0);
+INSERT INTO `goods` VALUES (3, '宿舍用台灯', 'LED护眼台灯，三档调光，毕业转让', 50.00, '/images/desk_lamp.jpg', 7, 6, 1, 28, '2025-07-25 21:01:32', '2025-07-29 20:11:59', 1);
+INSERT INTO `goods` VALUES (4, '考研英语全套资料', '包含近10年真题及解析，附带词汇手册', 80.00, '/images/eng_kaoyan1.jpg,/images/eng_kaoyan2.jpg', 3, 7, 2, 36, '2025-07-25 21:01:32', '2025-07-29 20:14:44', 2);
+INSERT INTO `goods` VALUES (5, '联想小新Pro13', 'i5十代/16GB/512GB，2.5K屏，使用一年', 3800.00, '/images/lenovo_pro13_1.jpg,/images/lenovo_pro13_2.jpg', 5, 6, 1, 57, '2025-07-25 21:01:32', '2025-07-29 20:14:52', 1);
+INSERT INTO `goods` VALUES (6, '线性代数教材', '线性代数第七版，同济大学出版，无笔记', 30.00, '/images/linear_algebra.jpg', 1, 6, 2, 22, '2025-07-25 21:01:32', '2025-07-29 20:11:39', 0);
+INSERT INTO `goods` VALUES (7, '数据结构与算法', '清华大学出版，有少量笔记，附带习题解答', 45.00, '/images/data_structure.jpg', 1, 7, 2, 18, '2025-07-25 21:01:32', '2025-07-29 20:07:36', 0);
+INSERT INTO `goods` VALUES (21, '四大名著其二', '毕业出二手正版书籍', 21.00, '../../upload/896d7abe9551409ea969569f3cefa73a.jpg,../../upload/6c6a96662a5245669881d1dc465d25da.jpg', 1, 6, 2, 0, '2025-07-29 16:37:09', '2025-07-29 20:07:38', 0);
+INSERT INTO `goods` VALUES (25, '计算机书籍', '二手书籍欢迎滴滴', 10.00, '../../upload/c477d9cb30a84ed285467baaa3fabc98.jpg,../../upload/774e9be93682401fb62f0bc4905368cd.jpg', 1, 6, 2, 0, '2025-07-29 20:54:59', '2025-07-29 20:54:59', 0);
+
+SET FOREIGN_KEY_CHECKS = 1;
+
 -- ----------------------------
 -- Table structure for trade_category
 -- ----------------------------
@@ -282,7 +358,7 @@ DROP TABLE IF EXISTS `user`;
 CREATE TABLE `user`  (
   `id` int NOT NULL AUTO_INCREMENT,
   `user_code` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
-  `name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `name` varchar(50) CHARACTER SET utf 8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   `class_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   `email` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
   `password` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
