@@ -51,8 +51,6 @@ public class SignBiz {
 
             if (!userList.isEmpty()) {
                 Map<String, Object> userInfo = userList.get(0);
-                // TODO 建立会话
-//                request.getSession().setAttribute("currentUser", userInfo);
                 // 记录登录日志
                 return new Result(1, "登录成功", userInfo);
             } else {

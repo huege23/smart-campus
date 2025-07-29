@@ -38,11 +38,10 @@ public class EmailHelper {
             // 生成包含大写、小写字母和数字的6位验证码
             String verificationCode = generateCode(6);
             message.setText("【智慧校园管理系统】您的验证码是：" + verificationCode+"，仅用于身份验证，如非本人操作，请忽略此短信。");
-
             // 发送邮件
             Transport.send(message);
             emailCodeMap.put(user, verificationCode);
-            // System.out.println("验证码已发送：" + verificationCode);
+             System.out.println("验证码已发送：" + verificationCode);
 
             return verificationCode;
         } catch (MessagingException e) {
