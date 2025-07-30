@@ -2,91 +2,103 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>我的闲置</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人中心</title>
     <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"></script>
     <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
     <link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
     <script src="https://unpkg.com/element-ui/lib/index.js"></script>
+    <style>
+        body {
+            font-family: "PingFang SC", "宋体", sans-serif;
+            margin: 0; padding: 0; height: 100%;
+        }
+        .container {
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+        .profile {
+            display: flex;
+            flex-direction: column;
+            margin: auto;
+        }
+        .avatar {
+            margin: 10px auto;
+            width: 100px;
+            height: 100px;
+            border-radius: 40%;
+            object-fit: cover;
+        }
+        .name {
+            font-size: 20px;
+            margin: 20px auto;
+        }
+        .info {
+            margin: 5px 0;
+            color: #666;
+        }
+        .tabs {
+            margin: 30px 0;
+        }
+    </style>
 </head>
-<style>
-    .container {
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 20px;
-        text-align: center;
-    }
-    .profile {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        margin-bottom: 30px;
-    }
-    .avatar {
-        width: 100px;
-        height: 100px;
-        border-radius: 50%;
-        object-fit: cover;
-        margin-bottom: 15px;
-    }
-    .name {
-        font-size: 22px;
-        margin-bottom: 10px;
-    }
-    .info {
-        margin-bottom: 8px;
-        color: #666;
-    }
-    .label {
-        display: inline-block;
-        width: 60px;
-        color: #888;
-        text-align: left;
-        margin-right: 10px;
-    }
-    .tabs {
-        margin-top: 20px;
-        display: flex;
-        justify-content: center;
-    }
-</style>
 <body>
-<el-container>
-    <div id="app" class="container">
-        <div class="profile">
-            <img :src="user.avatar || 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png'" class="avatar">
-            <h2 class="name">{{ user.name }}</h2>
-            <div class="info">
-                <span class="label">班级</span>
-                <span>{{ user.class_name }}</span>
-            </div>
-            <div class="info">
-                <span class="label">邮箱</span>
-                <span>{{ user.email || '未设置' }}</span>
-            </div>
-            <div class="info">
-                <span class="label">学号</span>
-                <span>{{ user.user_code }}</span>
-            </div>
+<div id="app" class="container">
+    <div class="profile">
+        <img :src="user.avatar || '../../images/profile.png'" class="avatar">
+        <h2 class="name">{{ user.name }}</h2>
+        <div class="info">
+            <span>学号：{{ user.user_code }}</span>
+        </div>
+        <div class="info">
+            <span>班级：{{ user.class_name }}</span>
+        </div>
+        <div class="info">
+            <span>邮箱：{{ user.email || '未设置' }}</span>
         </div>
     </div>
-    <el-main>
-        <div class="tabs">
-            <el-tabs v-model="activeTab">
-                <el-tab-pane label="我发布的" name="published"></el-tab-pane>
-                <el-tab-pane label="我收藏的" name="favorites"></el-tab-pane>
-            </el-tabs>
-        </div>
-    </el-main>
-</el-container>
-</body>
+    <div class="tabs">
+        <el-tabs v-model="activeTab">
+            <el-tab-pane label="我发布的" name="published">
+                <p>这里显示我发布的商品</p>
+            </el-tab-pane>
+            <el-tab-pane label="我收藏的" name="favorites">
+                <p>这里显示我收藏的商品</p>
+            </el-tab-pane>
+            <el-tab-pane label="我关注的" name="following">
+                <p>这里显示我关注的用户</p>
+            </el-tab-pane>
+        </el-tabs>
+    </div>
+</div>
+
 <script>
     new Vue({
-        el: '#My',
+        el: '#app',
         data() {
-            return {}
+            return {
+                activeTab: 'published',  // 默认选中「我发布的」
+                user: {name: '', class_name: '', email: '', user_code: '', avatar: ''}
+            };
         },
-        methods: {},
-        created() {},
-    })
+        methods: {
+            getUser() {
+                axios.get('../../user/goodslist/getUser')
+                    .then(res => {
+                        console.info("用户数据："+res.data)
+                        this.user = res.data;
+                    })
+                    .catch(error => {
+                        console.error('获取用户信息失败:', error);
+                        this.$message.error('获取用户信息失败');
+                    });
+            }
+        },
+        created() {
+            this.getUser();
+        },
+    });
 </script>
+</body>
 </html>

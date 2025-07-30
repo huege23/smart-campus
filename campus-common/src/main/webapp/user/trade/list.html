@@ -159,8 +159,30 @@
         justify-content: space-between;
         align-items: center;
         margin-top: 12px;
-        font-size: 12px;
+        font-size: 15px;
         color: #999;
+    }
+
+    .publisher-info {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .publisher-avatar {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        object-fit: cover;
+        vertical-align: middle; /* 确保垂直对齐 */
+    }
+    .publisher-name {
+        line-height: 1;
+    }
+    .view-count {
+        display: flex;
+        align-items: center;
+        gap: 4px;
     }
     .card-wrapper {
         padding-bottom: 30px; /* 设置行间距 */
@@ -332,6 +354,14 @@
         align-items: center;
         margin-bottom: 20px;
     }
+    .el-icon-star-off {
+        color: #c0c4cc;
+        cursor: pointer;
+    }
+    .el-icon-star-on {
+        color: #f7ba2a;
+        cursor: pointer;
+    }
 </style>
 </style>
 <body>
@@ -421,7 +451,6 @@
                 <el-button-group>
                     <el-button type="primary" icon="el-icon-s-flag">签到</el-button>
                     <el-button type="primary" icon="el-icon-share">转发</el-button>
-                    <el-button type="primary" icon="el-icon-edit" @click="addNewCard">添加</el-button>
                 </el-button-group>
             </div>
             <div class="contentContainer" >
@@ -448,8 +477,15 @@
                                             <span class="price">{{ item.price || '暂无价格' }}</span>
                                         </div>
                                         <div class="publisher">
-                                            <span>{{ item.head }} {{ item.name || '未知发布者' }}</span>
-                                            <span class="el-icon-mouse" >{{item.view}}</span>
+                                           <span class="publisher-info">
+                                                <img class="publisher-avatar" :src="item.head">
+                                                <span class="publisher-name">{{ item.name || '未知发布者' }}</span>
+                                           </span>
+                                            <span class="view-count">
+                                                <i :class="item.is_favorite === 1 ? 'el-icon-star-on' : 'el-icon-star-off'"
+                                                @click="toggleFavorite(item)"></i>
+                                                {{ item.view }}
+                                            </span>
                                         </div>
                                     </div>
                                 </el-card>
@@ -522,7 +558,7 @@
                                 <h3>商品评论</h3>
                                 <div class="comment-list">
                                     <div v-for="(comment, index) in comments" :key="index" class="comment-item">
-                                        <el-avatar :size="40" :src="comment.avatar"></el-avatar>
+                                        <el-avatar :size="40" :src="comment.avatar||'../../images/profile.png'"></el-avatar>
                                         <div class="comment-content">
                                             <div class="comment-author">{{ comment.author }}</div>
                                             <div class="comment-text">{{ comment.text }}</div>
@@ -592,13 +628,13 @@
                         avatar: 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png',
                         author: '用户1',
                         text: '商品质量很好，非常满意！',
-                        time: '2023-05-01 10:30'
+                        time: '2023-05-01 10:30',
                     },
                     {
                         avatar: 'https://cube.elemecdn.com/9/c2/f0ee8a3c7c9638a54940382568c9dpng.png',
                         author: '用户2',
                         text: '发货速度很快，包装也很仔细',
-                        time: '2023-05-02 14:15'
+                        time: '2023-05-02 14:15',
                     }
                 ],
                 newComment: '',
@@ -643,8 +679,8 @@
             };
         },
         methods: {
-            query(){
-                let params={
+            query() {
+                let params = {
                     status: this.goods.status,
                     id: this.goods.selectedId,
                     title: this.goods.title,
@@ -655,10 +691,10 @@
                     [params.startTime, params.endTime] = this.timeRange;
                     // console.log('时间参数:', params.startTime, params.endTime);
                 }
-                 axios.get("../../user/goodslist/query",
+                axios.get("../../user/goodslist/query",
                     {params}).then(res => {
                     this.cardList = res.data.data;
-                    }).catch(error => {
+                }).catch(error => {
                     this.$message.error("加载商品失败，请稍后重试");
                 });
             },
@@ -666,7 +702,7 @@
                 this.sortType = type;
                 this.query();
             },
-            resetSearch(){
+            resetSearch() {
                 this.goods.status = null;
                 this.goods.title = null;
                 this.timeRange = null;
@@ -683,7 +719,7 @@
                     this.query();
                 }
             },
-            showImagePreview(images,item) {
+            showImagePreview(images, item) {
                 if (!images || images.length === 0) {
                     this.$message.warning('没有可预览的图片');
                     return;
@@ -706,7 +742,7 @@
                 }
 
                 this.comments.unshift({
-                    avatar: 'https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png',
+                    avatar: '../../images/proflie.png',
                     author: '当前用户',
                     text: this.newComment,
                     time: new Date().toLocaleString()
@@ -727,14 +763,76 @@
                     this.$message.error("加载商品类别失败");
                 });
             },
-            addNewCard() {
-                this.cardList.push({
-                    image: 'https://shadow.elemecdn.com/app/element/hamburger.9cf7b091-55e9-11e9-a976-7f4d0b07eef6.png',
-                    title: '新卡片' + (this.cardList.length + 1),
-                    time: this.currentDate
+            toggleFavorite(item) {
+                // 1. 计算新状态（1=收藏，0=取消收藏）
+                let newStatus = item.is_favorite === 1 ? 0 : 1;
+                // 2. 乐观更新UI（先更新视图，提升体验）
+                item.is_favorite = newStatus;
+                // 更新总收藏数（对应goods.view_count）
+                if (newStatus === 1) {
+                    item.view_count = (item.view_count || 0) + 1;
+                } else {
+                    item.view_count = Math.max(0, (item.view_count || 0) - 1);
+                }
+                // 3. 发送请求到后端
+                axios.get('../../user/goodslist/favorite', {
+                    params: {
+                        goods_id: item.id,       // 商品ID
+                        status: newStatus,       // 新状态（1/0）
+                        user_id: item.user_id    // 卖家ID（receiver_id）
+                    }
+                }).then(res => {
+                    if (res.data.code === 1) {
+                        this.$message.success(newStatus === 1 ? '收藏成功' : '取消收藏成功');
+                    } else {
+                        this.$message.error(res.data.msg || '操作失败');
+                        // 回滚UI
+                        this.rollbackUI(item, newStatus);
+                    }
+                }).catch(error => {
+                    console.error('请求失败:', error);
+                    this.$message.error('网络错误，请重试');
+                    // 回滚UI
+                    this.rollbackUI(item, newStatus);
                 });
             },
+            // 回滚UI状态（请求失败时）
+            rollbackUI(item, newStatus) {
+                item.is_favorite = newStatus === 1 ? 0 : 1;
+                if (newStatus === 1) {
+                    item.view_count = Math.max(0, (item.view_count || 0) - 1);
+                } else {
+                    item.view_count = (item.view_count || 0) + 1;
+                }
+            },          // 用户端 → Web服务器 → Redis缓存层 → 定时任务 → 数据库
         },
+
+        //     toggleFavorite(item) {
+        //         let newStatus = item.is_favorite === 1 ? 0 : 1; // 切换状态
+        //
+        //         axios.get('../../user/goodslist/favorite', {
+        //             params: {
+        //                 goods_id: item.id,
+        //                 status: newStatus,
+        //                 user_id: item.user_id
+        //             }
+        //         }).then(res => {
+        //             console.log('API收藏操作:', item); // 调试用
+        //             // 更新本地状态
+        //             item.is_favorite = newStatus;
+        //             // 更新总收藏数
+        //             if (newStatus === 1) {
+        //                 item.view = (item.view|| 0) + 1;
+        //             } else {
+        //                 item.view = Math.max(0, (item.view || 0) - 1);
+        //             }
+        //             this.$message.success(newStatus === 1 ? '已收藏' : '已取消收藏');
+        //         }).catch(error => {
+        //             console.error('操作失败:', error);
+        //             this.$message.error('操作失败，请重试');
+        //         });
+        //     }
+        // },
         created() {
             this.loadtree();
             this.query();

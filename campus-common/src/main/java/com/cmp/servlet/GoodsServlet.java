@@ -19,16 +19,19 @@ public class GoodsServlet extends BaseServlet{
     public Object query(HttpServletRequest req, HttpServletResponse resp) throws ParseException {
         DBHelper db = new DBHelper();
         // 执行SQL查询，获取结果集
+        int viewer_id = SessionUtils.getCurrentUserId(req.getSession());
         StringBuilder sql = new StringBuilder()
                 .append("SELECT g.id, g.title, g.description, CONCAT('¥', FORMAT(g.price, 2)) AS price, ")
                 .append("g.images, g.status, ")
                 .append("g.view_count, DATE_FORMAT(g.updated_at, '%Y-%m-%d %H:%i:%s') AS time, ")
-                .append("c.cname, u.name, COALESCE(u.avatar, '\uD83D\uDC64') AS head ")
+                .append("c.cname, u.id AS user_id, u.name, COALESCE(u.avatar, '../../images/profile.png') AS head, ")
+                .append("(SELECT cf.is_favorite FROM comment_favorite cf WHERE cf.goods_id = g.id AND cf.commenter_id = ?) AS is_favorite ")
                 .append("FROM goods g ")
                 .append("JOIN user u ON g.seller_id = u.id ")
                 .append("JOIN trade_category c ON g.category_id = c.id ")
-                .append("where 1=1 ");
+                .append("where g.status!=2 ");
         List<Object> params = new ArrayList<>();
+        params.add(viewer_id);
         String id = req.getParameter("id");
         String status = req.getParameter("status");
         String title = req.getParameter("title");
@@ -63,6 +66,8 @@ public class GoodsServlet extends BaseServlet{
                 }
                 fullPaths.add(trimmedPath);
             }
+            item.put("id", dbRow.get("id"));
+            item.put("user_id", dbRow.get("user_id"));
             item.put("images", fullPaths);
             item.put("title", dbRow.get("title"));
             item.put("content", dbRow.get("description"));
@@ -72,6 +77,7 @@ public class GoodsServlet extends BaseServlet{
             item.put("name", dbRow.get("name")); // 用户名
             item.put("view", dbRow.get("view_count"));
             item.put("status", dbRow.get("status"));
+            item.put("is_favorite",dbRow.get("is_favorite"));
             resultList.add(item);
         }
         return Map.of("data",resultList);
@@ -95,7 +101,6 @@ public class GoodsServlet extends BaseServlet{
     public Result release(HttpServletRequest req, HttpServletResponse resp) {
         try {
             int seller_id = SessionUtils.getCurrentUserId(req.getSession());
-            System.out.println("seller_id" + seller_id);
             String title = req.getParameter("title");
             String description = req.getParameter("description");
             String price = req.getParameter("price");
@@ -107,4 +112,37 @@ public class GoodsServlet extends BaseServlet{
             e.printStackTrace();
             return new Result(0, "发布失败: " + e.getMessage(), null);
         }
-    }}
+    }
+
+//    public Result favorite(HttpServletRequest req, HttpServletResponse resp){
+//        DBHelper db = new DBHelper();
+//        int viewer_id = SessionUtils.getCurrentUserId(req.getSession());
+//        String goods_id = req.getParameter("goods_id");
+//        String status = req.getParameter("status");
+//        String user_id = req.getParameter("user_id");
+//        if (!"0".equals(status) && !"1".equals(status)) {
+//            return new Result(0, "参数错误", null);
+//        }
+//        String checkSql = "SELECT * FROM comment_favorite WHERE goods_id=? and commenter_id=?";
+//        int count = db.count1(checkSql, goods_id, viewer_id);
+//
+//        if (count > 0) {
+//            // 更新现有记录
+//            String sql = "UPDATE comment_favorite SET is_favorite=? WHERE goods_id=? and commenter_id=?";
+//            db.update(sql, status, goods_id, String.valueOf(viewer_id));
+//        } else if ("1".equals(status)) {
+//            // 插入新收藏记录
+//            String sql = "INSERT INTO comment_favorite (goods_id, receiver_id, commenter_id, is_favorite) VALUES (?, ?, ?, ?)";
+//            db.update(sql, goods_id, user_id, String.valueOf(viewer_id), status);
+//        }
+//        return new Result(1, "修改成功", null);
+//    }
+
+
+    public Map<String,Object> getUser(HttpServletRequest req, HttpServletResponse resp) {
+        DBHelper db = new DBHelper();
+        int code = SessionUtils.getCurrentUserId(req.getSession());
+        String sql = "select name,class_name,email,avatar,user_code from user where id= ?";
+        return db.querySingle(sql,code);
+    }
+}

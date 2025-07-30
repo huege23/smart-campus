@@ -34,8 +34,8 @@ public class GoodsBiz {
                         int seller_id,
                         String images) {
 
-        String sql = "INSERT INTO goods(title, description, price, category_id, seller_id, images) " +
-                "VALUES(?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO goods(title, description, price, category_id, seller_id, images,status) " +
+                "VALUES(?, ?, ?, ?, ?, ?,2)";
 
         DBHelper db = new DBHelper();
         db.update(sql, title, description, price, category_id, seller_id, images);
