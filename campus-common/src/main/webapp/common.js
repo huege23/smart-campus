@@ -99,7 +99,7 @@ body {
     padding-left: 20px;
     padding-top: 10px;
     /*background-color: var(--light-color);*/
-    /*overflow: auto;*/
+    overflow: hidden;
 }
 
 /* 页脚 */

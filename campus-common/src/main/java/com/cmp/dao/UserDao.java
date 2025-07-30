@@ -3,6 +3,8 @@ package com.cmp.dao;
 import com.cmp.util.DBHelper;
 
 import java.sql.SQLException;
+import java.util.List;
+import java.util.Map;
 
 public class UserDao {
     private DBHelper dbHelper = new DBHelper();
@@ -31,6 +33,35 @@ public class UserDao {
     public int updatePassword(int userId, String newPassword) throws SQLException {
         String sql = "UPDATE user SET password = ? WHERE id = ?";
         return dbHelper.update(sql, newPassword, userId);
+    }
+
+
+    public int countTotalUsers() {
+        String sql = "SELECT COUNT(*) FROM user";
+        return count(sql);
+    }
+
+    public int countRegisteredUsers() {
+        String sql = "SELECT COUNT(*) FROM user WHERE registered = TRUE";
+        return count(sql);
+    }
+
+    public int countUnactivatedUsers() {
+        String sql = "SELECT COUNT(*) FROM user WHERE registered = FALSE";
+        return count(sql);
+    }
+
+    public int countTodayRegisteredUsers() {
+        String sql = "SELECT COUNT(*) FROM user WHERE DATE(register_time) = CURDATE()";
+        return count(sql);
+    }
+
+    private int count(String sql) {
+        List<Map<String, Object>> result = dbHelper.query(sql);
+        if (result.isEmpty()) {
+            return 0;
+        }
+        return Integer.parseInt(result.get(0).get("COUNT(*)").toString());
     }
 
 }
