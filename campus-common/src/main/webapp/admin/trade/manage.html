@@ -337,8 +337,9 @@
                 let base = "../..";
                 if (!images) return [];
                 return images.split(',')
-                    .map(path => base + path.trim())
-                    .filter(path => path.trim() !== '');
+                    .map(path => path.trim())
+                    .filter(path => path !== '')
+                    .map(path => path.startsWith('../..') ? path : base + path);
             },
             query(){
                 let params=this.goods;
@@ -403,10 +404,10 @@
                     this.priceRange[0] = this.priceRange[1];
                 }
             },
-            // 价格排序
+            //价格排序
             sortPrice(a, b) {
-                let priceA = parseFloat(a.price.replace('￥',''));
-                let priceB = parseFloat(b.price.replace('￥',''));
+                let priceA = parseFloat(a.price.replace('¥','').replace(/,/g, ''));
+                let priceB = parseFloat(b.price.replace('¥','').replace(/,/g, ''));
                 return priceA - priceB;
             },
             // 时间排序
