@@ -334,5 +334,40 @@ public class RepairDao {
     }
 
 
+    // 获取本周所有维修人员的完成报修单数
+    public List<Map<String, Object>> getCompletedRepairsThisWeek() {
+        String sql = "SELECT rr.assigned_staff_id AS staffId, COUNT(*) AS completedRepairs " +
+                "FROM repair_request rr " +
+                "WHERE rr.status_id = 3 " +  // 已完成状态
+                "AND YEARWEEK(rr.updated_at, 1) = YEARWEEK(CURDATE(), 1) " +  // 获取当前周
+                "GROUP BY rr.assigned_staff_id";
+        DBHelper db = new DBHelper();
+        return db.query(sql);
+    }
+
+    // 获取历史某周所有维修人员的完成报修单数
+    public List<Map<String, Object>> getCompletedRepairsByWeek(int year, int week) {
+        String sql = "SELECT rr.assigned_staff_id AS staffId, COUNT(*) AS completedRepairs " +
+                "FROM repair_request rr " +
+                "WHERE rr.status_id = 3 " +  // 已完成状态
+                "AND YEARWEEK(rr.updated_at, 1) = ? " +  // 获取当前周
+                "GROUP BY rr.assigned_staff_id";
+        DBHelper db = new DBHelper();
+        return db.query(sql, year * 100 + week);
+    }
+
+    // 获取总所有维修人员的完成报修单数
+    public List<Map<String, Object>> getCompletedRepairs() {
+        String sql = "SELECT rr.assigned_staff_id AS staffId, COUNT(*) AS completedRepairs " +
+                "FROM repair_request rr " +
+                "WHERE rr.status_id = 3 " +  // 已完成状态
+                "GROUP BY rr.assigned_staff_id";
+        DBHelper db = new DBHelper();
+        return db.query(sql);
+    }
+
+
+
+
 
 }

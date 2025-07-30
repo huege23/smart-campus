@@ -1,10 +1,82 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>维修人员实时排名</title>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.min.js"></script>
+    <style>
+        table {
+            width: 60%;
+            margin: 20px auto;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 10px;
+            text-align: center;
+            border: 1px solid #ccc;
+        }
+    </style>
 </head>
 <body>
+<div id="app">
+    <h2 style="text-align: center;">维修人员实时完成排名</h2>
+    <table id="ranking-table">
+        <thead>
+        <tr>
+            <th>排名</th>
+            <th>维修人员</th>
+            <th>完成单数</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr v-for="(item, index) in tableData" :key="index">
+            <td>{{ index + 1 }}</td>
+            <td>{{ item.name }}</td>
+            <td>{{ item.completedRepairs }}</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
 
+<script>
+    // Vue 实例绑定
+    new Vue({
+        el: '#app',
+        data: {
+            tableData: [],  // 用于存储维修人员的排名数据
+            loading: false   // 加载状态
+        },
+        methods: {
+            // 获取维修人员排名
+            fetchTopRepairStaff: function () {
+                this.loading = true;  // 设置加载状态
+                axios.get('../admin/ranking/getTopRepairStaff', {
+                    params: {
+                        limit: 10  // 获取前10名
+                    }
+                })
+                    .then(res => {
+                        this.loading = false;  // 加载完成后设置加载状态为false
+                        if (res.data.code === 1) {
+                            this.tableData = res.data.data;  // 将返回的排名数据存储到 tableData
+                        } else {
+                            // 错误处理
+                            console.error('Error fetching ranking:', res.data.message || 'Unknown error');
+                        }
+                    })
+                    .catch(() => {
+                        this.loading = false;  // 请求失败时设置加载状态为false
+                        console.error('Error fetching ranking');
+                    });
+            }
+        },
+        // 页面加载时自动获取排名数据
+        created() {
+            this.fetchTopRepairStaff();  // 页面加载时自动获取排名数据
+        }
+    });
+</script>
 </body>
 </html>
