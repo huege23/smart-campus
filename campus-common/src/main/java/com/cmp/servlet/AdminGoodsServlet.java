@@ -90,8 +90,8 @@ public class AdminGoodsServlet extends BaseServlet {
     public Result withdraw(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         ObjectMapper mapper = new ObjectMapper();
         Map<String, Object> jsonMap = mapper.readValue(req.getInputStream(), Map.class);
-        //还要加。。。
         Integer id = (Integer)jsonMap.get("id");
+        new MessageBiz().revokeMessage(id);
         new GoodsBiz().withdraw(id);
         return new Result(1, "审核撤回成功", null);
     }

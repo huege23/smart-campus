@@ -16,7 +16,10 @@ public class TradeListServlet extends BaseServlet {
     public Object query(HttpServletRequest req, HttpServletResponse resp) {
         DBHelper db = new DBHelper();
         StringBuilder sql = new StringBuilder(
-                "select id,pname,cname,item_count,status, DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') as created_at from trade_category where 1=1"
+                "SELECT tc.id, tc.pname, tc.cname, " +
+                        "(SELECT COUNT(*) FROM goods g WHERE g.category_id = tc.id AND g.status = 1) AS item_count, " +
+                        "tc.status, DATE_FORMAT(tc.created_at, '%Y-%m-%d %H:%i:%s') AS created_at " +
+                        "FROM trade_category tc WHERE 1=1"
         );
         String pnames = req.getParameter("pnames");
         String cnames = req.getParameter("cnames");

@@ -2,9 +2,91 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <title>我的闲置</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"></script>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
+    <script src="https://unpkg.com/element-ui/lib/index.js"></script>
 </head>
+<style>
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+        text-align: center;
+    }
+    .profile {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+    .avatar {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-bottom: 15px;
+    }
+    .name {
+        font-size: 22px;
+        margin-bottom: 10px;
+    }
+    .info {
+        margin-bottom: 8px;
+        color: #666;
+    }
+    .label {
+        display: inline-block;
+        width: 60px;
+        color: #888;
+        text-align: left;
+        margin-right: 10px;
+    }
+    .tabs {
+        margin-top: 20px;
+        display: flex;
+        justify-content: center;
+    }
+</style>
 <body>
-
+<el-container>
+    <div id="app" class="container">
+        <div class="profile">
+            <img :src="user.avatar || 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png'" class="avatar">
+            <h2 class="name">{{ user.name }}</h2>
+            <div class="info">
+                <span class="label">班级</span>
+                <span>{{ user.class_name }}</span>
+            </div>
+            <div class="info">
+                <span class="label">邮箱</span>
+                <span>{{ user.email || '未设置' }}</span>
+            </div>
+            <div class="info">
+                <span class="label">学号</span>
+                <span>{{ user.user_code }}</span>
+            </div>
+        </div>
+    </div>
+    <el-main>
+        <div class="tabs">
+            <el-tabs v-model="activeTab">
+                <el-tab-pane label="我发布的" name="published"></el-tab-pane>
+                <el-tab-pane label="我收藏的" name="favorites"></el-tab-pane>
+            </el-tabs>
+        </div>
+    </el-main>
+</el-container>
 </body>
+<script>
+    new Vue({
+        el: '#My',
+        data() {
+            return {}
+        },
+        methods: {},
+        created() {},
+    })
+</script>
 </html>
