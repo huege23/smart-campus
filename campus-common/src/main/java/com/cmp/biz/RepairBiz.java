@@ -3,6 +3,7 @@ package com.cmp.biz;
 
 import com.cmp.dao.RepairDao;
 import com.cmp.entity.RepairType;
+import com.cmp.util.RedisService;
 import com.cmp.vo.RepairRequestVO;
 
 import java.util.HashMap;
@@ -11,6 +12,7 @@ import java.util.Map;
 
 public class RepairBiz {
     private final RepairDao dao = new RepairDao();
+    private final RedisService redisService = new RedisService();
 
     // 查询所有报修类型
     public List<RepairType> listTypes() {
@@ -136,7 +138,18 @@ public class RepairBiz {
 
     // 更新报修单状态，并记录进度
     public void updateStatus(int repairId, int statusId) {
+        // 获取维修人员ID (通过 repairId)
+        Integer staffId = dao.getStaffIdByRepairId(repairId);
+        // 生成状态更新的消息
         String message = generateStatusMessage(repairId, statusId);
+
+        // 如果报修单状态为“已完成”，增加维修人员的维修数
+        if (statusId == 3){
+            // 已完成
+            redisService.updateRepairStaffRanking(staffId, 1);
+        }
+
+
         dao.updateRepairStatus(repairId, statusId, message);
     }
 
@@ -155,9 +168,18 @@ public class RepairBiz {
 
     // 设置为待处理
     public void setToPending(int repairId) {
+        // 获取维修人员ID (通过 repairId)
+        Integer staffId = dao.getStaffIdByRepairId(repairId);
+        // 获取当前报修单状态
+        Map<String, Object> repairRequest = dao.queryRequestById(repairId);
+        int currentStatus = (int) repairRequest.get("statusId");
+        // 如果状态是已完成 (statusId = 3)，才执行撤销操作
+        if (currentStatus == 3) {
+            // 减少维修人员的完成数
+            redisService.updateRepairStaffRanking(staffId, -1);
+        }
         // 删除非待处理状态的所有进度记录
         dao.deleteProgressForPending(repairId);
-
         // 更新报修单状态为待处理，并清空维修人员指派信息
         dao.updateRepairStatusToPending(repairId);
     }
@@ -191,6 +213,28 @@ public class RepairBiz {
                 message = "状态更新成功";
         }
         return message;
+    }
+
+    // 清空 Redis 中的排名数据
+    public void clearRankingDataInRedis() {
+        redisService.clearRankingDataInRedis();
+    }
+
+    // 重新计算并将本周的排名数据写入 Redis
+    public void migrateDataToRedis() {
+        // 获取本周所有维修人员的完成报修单数量
+        List<Map<String, Object>> completedRepairs = dao.getCompletedRepairsThisWeek();
+
+        // 遍历每个维修人员，更新 Redis 中的排名
+        for (Map<String, Object> repair : completedRepairs) {
+            int staffId = (int) repair.get("staffId");
+//            double completedRepairsCount = (double) repair.get("completedRepairs");
+            long completedRepairsCountLong = (long) repair.get("completedRepairs");  // 获取 long 类型的值
+            double completedRepairsCount = (double) completedRepairsCountLong;  // 转换为 double 类型
+
+            // 将维修人员的完成报修单数存入 Redis
+            redisService.updateRepairStaffRanking(staffId, (int) completedRepairsCount);  // 更新 Redis 排名
+        }
     }
 
 }
