@@ -449,7 +449,10 @@
                     </el-button>
                 </el-button-group>
                 <el-button-group>
-                    <el-button type="primary" icon="el-icon-s-flag">签到</el-button>
+                    <el-button :type="isSigned ? 'success' : 'primary'"
+                    :icon="isSigned ? 'el-icon-check' : 'el-icon-s-flag'"
+                    @click="daySign">{{ isSigned ? '已签到' : '签到' }}
+                    </el-button>
                     <el-button type="primary" icon="el-icon-share">转发</el-button>
                 </el-button-group>
             </div>
@@ -484,7 +487,7 @@
                                             <span class="view-count">
                                                 <i :class="item.is_favorite === 1 ? 'el-icon-star-on' : 'el-icon-star-off'"
                                                 @click="toggleFavorite(item)"></i>
-                                                {{ item.view }}
+                                                {{ item.view_count }}
                                             </span>
                                         </div>
                                     </div>
@@ -557,12 +560,12 @@
                             <div class="comment-section">
                                 <h3>商品评论</h3>
                                 <div class="comment-list">
-                                    <div v-for="(comment, index) in comments" :key="index" class="comment-item">
+                                    <div v-for="(comment, index) in currentItem.comments" :key="index" class="comment-item">
                                         <el-avatar :size="40" :src="comment.avatar||'../../images/profile.png'"></el-avatar>
                                         <div class="comment-content">
-                                            <div class="comment-author">{{ comment.author }}</div>
-                                            <div class="comment-text">{{ comment.text }}</div>
-                                            <div class="comment-time">{{ comment.time }}</div>
+                                            <div class="comment-author">{{ comment.name }}</div>
+                                            <div class="comment-text">{{ comment.judge_content }}</div>
+                                            <div class="comment-time">{{ comment.judge_time }}</div>
                                         </div>
                                     </div>
                                 </div>
@@ -608,6 +611,7 @@
         },
         data() {
             return {
+                isSigned: false,
                 filterText: '',
                 drawer: false,
                 // 预览相关状态
@@ -623,20 +627,6 @@
                 currentItem: {}, // 当前预览的商品项
                 goods: {selectedId: null, title: '', status:null, sortType: 'new',},
                 sellerRating: 4.5, // 卖家评分
-                comments: [
-                    {
-                        avatar: 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png',
-                        author: '用户1',
-                        text: '商品质量很好，非常满意！',
-                        time: '2023-05-01 10:30',
-                    },
-                    {
-                        avatar: 'https://cube.elemecdn.com/9/c2/f0ee8a3c7c9638a54940382568c9dpng.png',
-                        author: '用户2',
-                        text: '发货速度很快，包装也很仔细',
-                        time: '2023-05-02 14:15',
-                    }
-                ],
                 newComment: '',
                 slides: [
                     { id: 1, imageUrl: '../../images/slide1.jpg' },
@@ -679,6 +669,37 @@
             };
         },
         methods: {
+            daySign() {
+                // 如果已签到，点击不重复操作
+                if (this.isSigned) {
+                    this.$message.info('今天已过签到了～');
+                    return;
+                }
+                axios.get('../../user/goods/sign')
+                    .then(res => {
+                        if (res.data.code === 1) {
+                            // 签到成功,更新状态，切换按钮样式
+                            this.isSigned = true;
+                            this.$message.success(res.data.msg);
+                        }
+                    }).catch(error => {
+                        console.error('签到请求失败', error);
+                        this.$message.error('签到失败，请重试');
+                    });
+            },
+            checkSign() {//刷新就不会返回签到的状态了
+                axios.get('../../user/goods/checkSign')
+                    .then(res => {
+                        if (res.data.code === 1) {
+                            this.isSigned = res.data.data;
+                        } else {
+                            this.$message.warning(res.data.msg);
+                        }
+                    })
+                    .catch(err => {
+                        console.error('查询签到状态失败', err);
+                    });
+            },
             query() {
                 let params = {
                     status: this.goods.status,
@@ -740,16 +761,29 @@
                     this.$message.warning('请输入评论内容');
                     return;
                 }
-
-                this.comments.unshift({
-                    avatar: '../../images/proflie.png',
-                    author: '当前用户',
-                    text: this.newComment,
-                    time: new Date().toLocaleString()
-                });
-
-                this.newComment = '';
-                this.$message.success('评论发表成功');
+                let params = {
+                    goodsId: this.currentItem.id,  // 当前商品ID
+                    content: this.newComment.trim()
+                };
+                axios.get('../../user/goodslist/add', { params })
+                    .then(res => {
+                        if (res.data.code === 1) {
+                            //刷新评论列表
+                            this.currentItem.comments.unshift({
+                                avatar: this.currentItem.avatar || '../../images/profile.png',
+                                name: this.currentItem.name,
+                                judge_content: this.newComment.trim(),
+                                judge_time: new Date().toLocaleString()
+                            });
+                            this.$message.success(res.data.msg);
+                            this.newComment = '';
+                        } else {
+                            this.$message.error(res.data.msg||'评论发表失败');
+                        }
+                    }).catch(error => {
+                        console.error('评论提交失败', error);
+                        this.$message.error('网络错误，请重试');
+                    });
             },
             filterNode(value, data) {
                 if (!value) return true;
@@ -782,6 +816,7 @@
                         user_id: item.user_id    // 卖家ID（receiver_id）
                     }
                 }).then(res => {
+                    console.log('API收藏操作:', item);
                     if (res.data.code === 1) {
                         this.$message.success(newStatus === 1 ? '收藏成功' : '取消收藏成功');
                     } else {
@@ -836,6 +871,7 @@
         created() {
             this.loadtree();
             this.query();
+            this.checkSign();
         },
     });
 </script>
