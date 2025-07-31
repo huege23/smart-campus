@@ -1,80 +1,775 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" style="overflow: hidden">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>维修人员实时排名</title>
-    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <title>管理员首页</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/element-ui/2.15.3/theme-chalk/index.css">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.2/dist/echarts.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/element-ui/2.15.3/index.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
     <style>
-        table {
-            width: 60%;
-            margin: 20px auto;
-            border-collapse: collapse;
+        body {
+            background-image: url("../images/bg4.jpg");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            margin: 0;
+            padding: 20px;
+            height: 100vh;
+            font-family: 华文楷体;
+            color: #444;
+            padding-left: 40px;
         }
-        th, td {
-            padding: 10px;
+
+        .card-container {
+            display: flex;
+            flex-wrap: nowrap;
+            justify-content: space-around;
+        }
+
+        .card {
+            background-color: rgba(255, 255, 255, 0.5);
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin-top: 10px;
+            margin-bottom: 10px;
+            transition: transform 0.3s ease-in-out;
+            width: 90%;
+            min-width: 250px;
+            height: 300px;
+            flex-shrink: 0;
+        }
+
+        .el-row {
+            margin-left: 0 !important;
+            margin-right: 0 !important;
+        }
+
+        .el-col {
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h3 {
+            font-weight: normal;
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            color: #666;
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #eaeaea;
+            padding-bottom: 10px;
+        }
+
+        .card p {
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+
+        .card .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #007bff;
+        }
+
+        .card-trad .card-complain {
+            width: 50%;
+            height: 250px;
+        }
+
+        .static-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .static-card h3 {
+            color: #409EFF;
+        }
+
+        .static-card h3 i {
+            margin-right: 10px;
+            font-size: 1.3em;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-gap: 15px;
+            height: calc(100% - 40px);
+        }
+
+        .stat-item {
+            background: rgba(245, 248, 250, 0.8);
+            border-radius: 8px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            background: rgba(245, 248, 250, 0.9);
+        }
+
+        .stat-item::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(64, 158, 255, 0.5), transparent);
+        }
+
+        .stat-item:last-child::after,
+        .stat-item:nth-last-child(2)::after {
+            display: none;
+        }
+
+        .stat-item p {
+            margin: 0;
+            font-size: 1em;
+            color: #666;
+            display: flex;
+            align-items: center;
+        }
+
+        .stat-item p i {
+            margin-right: 8px;
+            color: #409EFF;
+            font-size: 0.9em;
+        }
+
+        .stat-number {
+            margin-top: 5px;
+            font-size: 1.8em !important;
+            color: #409EFF !important;
+            font-weight: bold;
+            text-shadow: 0 2px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .corner-decoration {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            opacity: 0.1;
+        }
+
+        .corner-decoration.top-left {
+            top: 0;
+            left: 0;
+            border-top: 2px solid #409EFF;
+            border-left: 2px solid #409EFF;
+            border-radius: 8px 0 0 0;
+        }
+
+        .corner-decoration.top-right {
+            top: 0;
+            right: 0;
+            border-top: 2px solid #409EFF;
+            border-right: 2px solid #409EFF;
+            border-radius: 0 8px 0 0;
+        }
+
+        .corner-decoration.bottom-left {
+            bottom: 0;
+            left: 0;
+            border-bottom: 2px solid #409EFF;
+            border-left: 2px solid #409EFF;
+            border-radius: 0 0 0 8px;
+        }
+
+        .corner-decoration.bottom-right {
+            bottom: 0;
+            right: 0;
+            border-bottom: 2px solid #409EFF;
+            border-right: 2px solid #409EFF;
+            border-radius: 0 0 8px 0;
+        }
+
+        /* 修改后的报修统计卡片样式 */
+        .card-repair {
+            position: relative;
+            height: 300px;
+            padding: 20px;
+        }
+
+        .repair-container {
+            display: flex;
+            height: 250px;
+        }
+
+        .repair-stats {
+            flex: 0.5;
+            padding-right: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .repair-stat-card {
+            padding: 15px 20px;
+            border-radius: 8px;
+            background: rgba(245, 248, 250, 0.8);
+            margin-bottom: 15px;
             text-align: center;
-            border: 1px solid #ccc;
+            height: 80px;
+            width: 270px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .repair-stat-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+        }
+
+        .repair-stat-icon {
+            font-size: 20px;
+            color: #409EFF;
+            margin-right: 10px;
+        }
+
+        .repair-stat-title {
+            font-size: 18px;
+            color: #666;
+        }
+
+        .repair-stat-value {
+            font-size: 30px;
+            font-weight: bold;
+            color: #409EFF;
+            margin-top: 0px;
+        }
+
+        .repair-chart {
+            flex: 1.5;
+            height: 100%;
+            position: relative;
+        }
+
+        #repairChart {
+            width: 100%;
+            height: 220px;
+        }
+
+        .chart-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 10px 0;
+            border-top: 0.5px solid #eee;
+            display: flex;
+            justify-content: center;
+            font-size: 14px;
+            color: #333;
+            margin-left: 50px;
+        }
+
+        .chart-footer-item {
+            padding: 0 10px;
+            position: relative;
+        }
+
+        .chart-footer-item:not(:last-child):after {
+            content: "|";
+            position: absolute;
+            right: -2px;
+            color: #ddd;
+        }
+
+        .count-up {
+            animation: countUp 1.5s ease-out forwards;
+        }
+
+        .card-repair h3 {
+            color: #409EFF;
+        }
+
+        /* 新增的排行榜样式 */
+        /*.ranking-container {*/
+        /*    display: flex;*/
+        /*    flex-wrap: wrap;*/
+        /*    height: calc(100% - 40px);*/
+        /*    overflow-y: auto;*/
+        /*    padding: 5px;*/
+        /*}*/
+        .ranking-container {
+            display: flex;
+            height: calc(100% - 40px);
+            padding: 5px;
+        }
+
+        .ranking-column {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 0 5px;
+        }
+
+        .ranking-item {
+            width: 90% !important;
+            margin-bottom: 10px;
+            padding: 12px;
+            background: rgba(245, 248, 250, 0.8);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .ranking-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .rank-number {
+            font-size: 20px;
+            font-weight: bold;
+            color: #409EFF;
+            width: 30px;
+            text-align: center;
+            margin-right: 10px;
+            position: relative;
+        }
+
+        .rank-number::after {
+            content: "";
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            height: 60%;
+            width: 1px;
+            background: rgba(64, 158, 255, 0.3);
+        }
+
+        .rank-1 .rank-number {
+            color: #FFD700;
+            font-size: 24px;
+        }
+
+        .rank-2 .rank-number {
+            color: #C0C0C0;
+            font-size: 22px;
+        }
+
+        .rank-3 .rank-number {
+            color: #CD7F32;
+            font-size: 20px;
+        }
+
+        .rank-4 .rank-number {
+            color: #ffc4d0;
+        }
+
+        .rank-5 .rank-number {
+            color: #cca8e9
+        }
+
+        .rank-6 .rank-number {
+            color: #6eb6ff
+        }
+
+
+
+        .rank-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .rank-name {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 3px;
+        }
+
+        .rank-count {
+            font-size: 14px;
+            color: #666;
+            display: flex;
+            align-items: center;
+        }
+
+        .rank-count i {
+            margin-right: 5px;
+            color: #409EFF;
+        }
+
+        @keyframes countUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
     </style>
 </head>
 <body>
 <div id="app">
-    <h2 style="text-align: center;">维修人员实时完成排名</h2>
-    <table id="ranking-table">
-        <thead>
-        <tr>
-            <th>排名</th>
-            <th>维修人员</th>
-            <th>完成单数</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr v-for="(item, index) in tableData" :key="index">
-            <td>{{ index + 1 }}</td>
-            <td>{{ item.name }}</td>
-            <td>{{ item.completedRepairs }}</td>
-        </tr>
-        </tbody>
-    </table>
+    <el-row :gutter="26">
+        <!-- 用户统计卡片 -->
+        <el-col :span="10">
+            <el-card class="card static-card">
+                <div class="corner-decoration top-left"></div>
+                <div class="corner-decoration top-right"></div>
+                <div class="corner-decoration bottom-left"></div>
+                <div class="corner-decoration bottom-right"></div>
+                <h3><i class="el-icon-user-solid"></i>用户统计</h3>
+                <div class="stat-grid">
+                    <!-- 用户总数 -->
+                    <div class="stat-item">
+                        <p><i class="el-icon-user"></i>总用户数</p>
+                        <div class="stat-number">{{ userStats.totalUsers }}</div>
+                    </div>
+
+                    <!-- 注册用户数 -->
+                    <div class="stat-item">
+                        <p><i class="el-icon-s-check"></i>注册用户数</p>
+                        <div class="stat-number">{{ userStats.registeredUsers }}</div>
+                    </div>
+
+                    <!-- 未激活用户数 -->
+                    <div class="stat-item">
+                        <p><i class="el-icon-time"></i>未激活用户数</p>
+                        <div class="stat-number">{{ userStats.unactivatedUsers }}</div>
+                    </div>
+
+                    <!-- 今日注册用户数 -->
+                    <div class="stat-item">
+                        <p><i class="el-icon-sunny"></i>今日注册</p>
+                        <div class="stat-number">{{ userStats.todayRegisteredUsers }}</div>
+                    </div>
+                </div>
+            </el-card>
+        </el-col>
+
+        <!-- 报修统计卡片 -->
+        <el-col :span="14">
+            <el-card class="card card-repair">
+                <h3><i class="el-icon-place"></i>报修统计</h3>
+                <div class="repair-container">
+                    <div class="repair-stats">
+                        <div class="repair-stat-card">
+                            <div class="repair-stat-header">
+                                <div class="repair-stat-icon"><i class="el-icon-date"></i></div>
+                                <div class="repair-stat-title">今日报修</div>
+                            </div>
+                            <div class="repair-stat-value count-up">{{ repairStats.todayRepairs }}</div>
+                        </div>
+                        <div class="repair-stat-card">
+                            <div class="repair-stat-header">
+                                <div class="repair-stat-icon"><i class="el-icon-s-flag"></i></div>
+                                <div class="repair-stat-title">总报修数</div>
+                            </div>
+                            <div class="repair-stat-value">{{ repairStats.totalRepairs }}</div>
+                        </div>
+                    </div>
+                    <div class="repair-chart">
+                        <div id="repairChart"></div>
+                        <div class="chart-footer">
+                            <div class="chart-footer-item">待处理: {{ repairStats.pendingCount }}</div>
+                            <div class="chart-footer-item">已派工: {{ repairStats.assignedCount }}</div>
+                            <div class="chart-footer-item">处理中: {{ repairStats.processingCount }}</div>
+                            <div class="chart-footer-item">已完成: {{ repairStats.completedCount }}</div>
+                        </div>
+                    </div>
+                </div>
+            </el-card>
+        </el-col>
+    </el-row>
+
+    <el-row :gutter="26">
+        <!-- 维修人员排行榜卡片 -->
+        <el-col :span="10">
+            <el-card class="card static-card">
+                <div class="corner-decoration top-left"></div>
+                <div class="corner-decoration top-right"></div>
+                <div class="corner-decoration bottom-left"></div>
+                <div class="corner-decoration bottom-right"></div>
+                <h3><i class="el-icon-medal"></i>维修人员周榜</h3>
+                <div class="ranking-container">
+                    <div class="ranking-column">
+                        <div v-for="(item, index) in repairRanking.slice(0, 3)"
+                             :key="index"
+                             class="ranking-item"
+                             :class="'rank-' + (index + 1)">
+                            <div class="rank-number">{{ index + 1 }}</div>
+                            <div class="rank-info">
+                                <div class="rank-name">{{ item.name }}</div>
+                                <div class="rank-count">
+                                    <i class="el-icon-s-order"></i>
+                                    完成: {{ item.completedRepairs }}单
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ranking-column">
+                        <div v-for="(item, index) in repairRanking.slice(3, 6)"
+                             :key="index + 3"
+                             class="ranking-item"
+                             :class="'rank-' + (index + 4)">
+                            <div class="rank-number">{{ index + 4 }}</div>
+                            <div class="rank-info">
+                                <div class="rank-name">{{ item.name }}</div>
+                                <div class="rank-count">
+                                    <i class="el-icon-s-order"></i>
+                                    完成: {{ item.completedRepairs }}单
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div v-if="repairRanking.length === 0" style="width:100%;text-align:center;padding:20px;color:#999;">
+                        暂无数据
+                    </div>
+                </div>
+            </el-card>
+        </el-col>
+
+        <!-- 二手交易统计卡片（占位） -->
+        <el-col :span="14">
+            <el-card class="card">
+                <h3><i class="el-icon-shopping-cart-2"></i>二手交易</h3>
+                <p><i class="el-icon-upload"></i>即将上线</p>
+                <div class="stat-number">0</div>
+            </el-card>
+        </el-col>
+    </el-row>
 </div>
 
 <script>
-    // Vue 实例绑定
     new Vue({
         el: '#app',
-        data: {
-            tableData: [],  // 用于存储维修人员的排名数据
-            loading: false   // 加载状态
+        data() {
+            return {
+                userStats: {
+                    totalUsers: 0,
+                    registeredUsers: 0,
+                    unactivatedUsers: 0,
+                    todayRegisteredUsers: 0
+                },
+                repairStats: {
+                    todayRepairs: 0,
+                    totalRepairs: 0,
+                    pendingCount: 0,
+                    assignedCount: 0,
+                    processingCount: 0,
+                    completedCount: 0
+                },
+                repairRanking: [], // 维修人员排名数据
+                repairChart: null
+            };
+        },
+        mounted() {
+            this.fetchUserStats();
+            this.fetchRepairRanking(); // 获取维修人员排名
+            setTimeout(() => {
+                this.initRepairChart();
+                this.fetchRepairStats();
+            }, 100);
         },
         methods: {
+            fetchUserStats() {
+                axios.get('../admin/statistics/getUserStatistics')
+                    .then(response => {
+                        if (response.data.code === 1) {
+                            this.userStats = response.data.data;
+                        } else {
+                            this.$message.error('获取用户统计数据失败');
+                        }
+                    })
+                    .catch(error => {
+                        this.$message.error('请求错误');
+                    });
+            },
+            fetchRepairStats() {
+                axios.get('../admin/statistics/getRepairStatistics')
+                    .then(response => {
+                        if (response.data.code === 1) {
+                            const data = response.data.data;
+                            this.repairStats.todayRepairs = data.todayRepairs;
+                            this.repairStats.totalRepairs = data.totalRepairs;
+                            this.repairStats.pendingCount = data.repairStatusCounts["待处理"] || 0;
+                            this.repairStats.assignedCount = data.repairStatusCounts["已派工"] || 0;
+                            this.repairStats.processingCount = data.repairStatusCounts["处理中"] || 0;
+                            this.repairStats.completedCount = data.repairStatusCounts["已完成"] || 0;
+                            this.updateRepairChart();
+                            this.animateTodayRepairs();
+                        } else {
+                            this.$message.error('获取报修统计数据失败');
+                        }
+                    })
+                    .catch(error => {
+                        this.$message.error('请求错误');
+                    });
+            },
             // 获取维修人员排名
-            fetchTopRepairStaff: function () {
-                this.loading = true;  // 设置加载状态
+            fetchRepairRanking() {
                 axios.get('../admin/ranking/getTopRepairStaff', {
                     params: {
-                        limit: 10  // 获取前10名
+                        limit: 6  // 获取前10名
                     }
                 })
                     .then(res => {
-                        this.loading = false;  // 加载完成后设置加载状态为false
                         if (res.data.code === 1) {
-                            this.tableData = res.data.data;  // 将返回的排名数据存储到 tableData
+                            this.repairRanking = res.data.data;
                         } else {
-                            // 错误处理
-                            console.error('Error fetching ranking:', res.data.message || 'Unknown error');
+                            console.error('获取维修人员排名失败:', res.data.message || '未知错误');
                         }
                     })
                     .catch(() => {
-                        this.loading = false;  // 请求失败时设置加载状态为false
-                        console.error('Error fetching ranking');
+                        console.error('获取维修人员排名失败');
                     });
+            },
+            animateTodayRepairs() {
+                let start = 0;
+                const end = this.repairStats.todayRepairs;
+                const duration = 1500;
+                const startTime = Date.now();
+
+                const animate = () => {
+                    const now = Date.now();
+                    const progress = Math.min(1, (now - startTime) / duration);
+                    const value = Math.floor(progress * end);
+                    this.$set(this.repairStats, 'todayRepairs', value);
+
+                    if (progress < 1) {
+                        requestAnimationFrame(animate);
+                    }
+                };
+
+                animate();
+            },
+            initRepairChart() {
+                const chartDom = document.getElementById('repairChart');
+                if (!chartDom) {
+                    console.error('图表容器未找到');
+                    return;
+                }
+
+                chartDom.style.height = '220px';
+
+                this.repairChart = echarts.init(chartDom);
+                this.updateRepairChart();
+
+                window.addEventListener('resize', () => {
+                    this.repairChart && this.repairChart.resize();
+                });
+            },
+            updateRepairChart() {
+                if (!this.repairChart) return;
+
+                const option = {
+                    tooltip: {
+                        trigger: 'item',
+                        formatter: '{b}: {c} ({d}%)'
+                    },
+                    legend: {
+                        orient: 'vertical',
+                        right: 10,
+                        top: 'middle',
+                        data: ['待处理', '已派工', '处理中', '已完成'],
+                        textStyle: {
+                            fontSize: 12
+                        }
+                    },
+                    series: [{
+                        name: '报修状态',
+                        type: 'pie',
+                        radius: ['40%', '70%'],
+                        center: ['54%', '52%'],
+                        avoidLabelOverlap: false,
+                        itemStyle: {
+                            borderWidth: 2
+                        },
+                        label: {
+                            show: false
+                        },
+                        labelLine: {
+                            show: false
+                        },
+                        emphasis: {
+                            scale: true,
+                            scaleSize: 10,
+                            itemStyle: {
+                                color: undefined
+                            }
+                        },
+                        data: [
+                            { value: this.repairStats.pendingCount, name: '待处理' },
+                            { value: this.repairStats.assignedCount, name: '已派工' },
+                            { value: this.repairStats.processingCount, name: '处理中' },
+                            { value: this.repairStats.completedCount, name: '已完成' }
+                        ]
+                    }],
+                    graphic: [{
+                        type: 'text',
+                        left: '50%',
+                        top: '50%',
+                        style: {
+                            text: '',
+                            textAlign: 'center',
+                            fill: '#666',
+                            fontSize: '15px',
+                            fontFamily: "宋体",
+                            fontWeight: 'normal'
+                        },
+                        z: 10,
+                        id: 'center-text'
+                    }],
+                    color: ['#7EB4FF', '#A5D8FF', '#C4E3FF', '#E1F0FF']
+                };
+
+                this.repairChart.setOption(option);
+
+                this.repairChart.on('mouseover', (params) => {
+                    const formatter = `${params.name}`;
+                    this.repairChart.setOption({
+                        graphic: [{
+                            id: 'center-text',
+                            style: {
+                                text: formatter
+                            }
+                        }]
+                    });
+                });
+
+                this.repairChart.on('mouseout', () => {
+                    this.repairChart.setOption({
+                        graphic: [{
+                            id: 'center-text',
+                            style: {
+                                text: ''
+                            }
+                        }]
+                    });
+                });
             }
         },
-        // 页面加载时自动获取排名数据
-        created() {
-            this.fetchTopRepairStaff();  // 页面加载时自动获取排名数据
+        beforeDestroy() {
+            if (this.repairChart) {
+                this.repairChart.dispose();
+            }
+            window.removeEventListener('resize', this.repairChart?.resize);
         }
     });
 </script>

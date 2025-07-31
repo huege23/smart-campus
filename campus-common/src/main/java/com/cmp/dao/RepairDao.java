@@ -8,6 +8,7 @@ import com.cmp.vo.RepairRequestVO;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -365,6 +366,50 @@ public class RepairDao {
         DBHelper db = new DBHelper();
         return db.query(sql);
     }
+
+    // 获取今日报修数量
+    public int getTodayRepairs() {
+        String sql = "SELECT COUNT(*) FROM repair_request WHERE DATE(created_at) = CURDATE()";
+        DBHelper db = new DBHelper();
+        return db.count(sql);
+    }
+
+    // 获取总报修数量
+    public int getTotalRepairs() {
+        String sql = "SELECT COUNT(*) FROM repair_request";
+        DBHelper db = new DBHelper();
+        return db.count(sql);
+    }
+
+    public Map<String, Integer> getRepairStatusCounts() {
+        String sql = "SELECT s.name AS statusName, COUNT(*) AS count FROM repair_request r " +
+                "JOIN repair_status s ON r.status_id = s.id GROUP BY r.status_id";
+        DBHelper db = new DBHelper();
+
+        // 执行查询
+        List<Map<String, Object>> result = db.query(sql);
+
+        // 创建一个 Map 来存储结果
+        Map<String, Integer> statusCounts = new HashMap<>();
+
+        // 初始化所有状态的值为 0
+        statusCounts.put("待处理", 0);
+        statusCounts.put("已派工", 0);
+        statusCounts.put("处理中", 0);
+        statusCounts.put("已完成", 0);
+
+        // 遍历查询结果并填充 statusCounts
+        for (Map<String, Object> row : result) {
+            String statusName = (String) row.get("statusName");  // 获取状态名称
+            Long count = (Long) row.get("count");  // 获取报修数量，注意这里是 Long 类型
+            statusCounts.put(statusName, count.intValue());  // 使用 Long 的 intValue() 方法转换成 Integer
+        }
+
+        // 返回 Map
+        return statusCounts;
+    }
+
+
 
 
 

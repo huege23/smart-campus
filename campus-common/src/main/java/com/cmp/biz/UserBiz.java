@@ -5,6 +5,9 @@ import com.cmp.util.EmailHelper;
 import com.cmp.util.SessionUtils;
 import com.cmp.vo.Result;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class UserBiz {
     private UserDao userDao = new UserDao();
 
@@ -46,5 +49,28 @@ public class UserBiz {
         } else {
             return new Result(0, "头像修改失败，请稍后重试", null);
         }
+    }
+
+    // 直接返回 Map 类型的数据
+    public Map<String, Object> getUserStatistics() {
+        Map<String, Object> result = new HashMap<>();
+
+        try {
+            int totalUsers = userDao.countTotalUsers();
+            int registeredUsers = userDao.countRegisteredUsers();
+            int unactivatedUsers = userDao.countUnactivatedUsers();
+            int todayRegisteredUsers = userDao.countTodayRegisteredUsers();
+
+            // 将统计结果放入 Map
+            result.put("totalUsers", totalUsers);
+            result.put("registeredUsers", registeredUsers);
+            result.put("unactivatedUsers", unactivatedUsers);
+            result.put("todayRegisteredUsers", todayRegisteredUsers);
+        } catch (Exception e) {
+            e.printStackTrace();
+            result.put("error", "获取用户统计失败");
+        }
+
+        return result; // 直接返回 Map
     }
 }
