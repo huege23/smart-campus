@@ -1,17 +1,40 @@
 package com.cmp.biz;
 
+
 import com.cmp.entity.Student;
 import com.cmp.excel.StudentExcel;
 import com.cmp.util.DBHelper;
+import com.cmp.util.ElasticSearchService;
 import com.cmp.util.Utils;
 import com.cmp.vo.Result;
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 public class StudentBiz {
+//    private ElasticSearchService esService = new ElasticSearchService();        // 引入 ElasticSearch 服务
+
+    // 修改查询方法，使用 ElasticSearch 来查询学生信息
+//    public Object queryElasticSearch(HttpServletRequest req) {
+//        String studentId = req.getParameter("studentId");
+//        String name = req.getParameter("name");
+//        String className = req.getParameter("className");
+//
+//        int page = Integer.parseInt(req.getParameter("page"));
+//        int size = Integer.parseInt(req.getParameter("rows"));
+//
+//        try {
+//            return esService.searchStudents(studentId, name, className, page, size); // 调用 ElasticSearch 查询
+//        } catch (Exception e) {
+//            e.printStackTrace();
+//            return new Result(0, "查询失败", null);
+//        }
+//    }
+
+
     public Object query(HttpServletRequest req) {
         DBHelper db = new DBHelper();
         String studentId = req.getParameter("studentId");
@@ -46,10 +69,12 @@ public class StudentBiz {
     }
 
 
+
+
     public Result save(String id,
                        String user_code,
                        String name,
-                       String class_name) {
+                       String class_name) throws IOException {
         System.out.println("id=" + id + ", user_code=" + user_code + ", name=" + name + ", class_name=" + class_name);
 
 
@@ -62,6 +87,8 @@ public class StudentBiz {
         Utils.check(name.length() < 2, "姓名不能少于2个字符");
 
         DBHelper db = new DBHelper();
+        // 将新增、编辑、删除操作同时更新到ElasticSearch中
+//        ElasticSearchService es = new ElasticSearchService();
 
         if (id != null && !id.isBlank()) {
             // 编辑模式
@@ -81,6 +108,11 @@ public class StudentBiz {
             // 直接更新，无需校验学号唯一性（因为不能修改学号）
             String sql = "update user set name=?, class_name=? where id=?";
             db.update(sql, name, class_name, id);
+
+            // 同步更新ElasticSearch
+//            Student updatedStudent = new Student(user_code, name, class_name);
+//            es.updateStudentInES(updatedStudent);
+
             return new Result(1, "学生信息修改成功", null);
         } else {
             // 新增时才校验学号唯一性
@@ -90,6 +122,11 @@ public class StudentBiz {
 
             String sql = "insert into user (user_code, name, class_name, email, password, registered, role) values (?, ?, ?, '', 'placeholder', false, 0)";
             db.update(sql, user_code, name, class_name);
+
+            // 同步新增到 ElasticSearch
+//            Student newStudent = new Student(user_code, name, class_name);
+//            es.addStudentToES(newStudent);
+
             return new Result(1, "学生添加成功", null);
         }
 
@@ -97,10 +134,12 @@ public class StudentBiz {
 
 
 
-    public Result delete(String id) {
+    public Result delete(String id) throws IOException {
         Utils.checkEmpty(id, "ID不能为空");
 
         DBHelper db = new DBHelper();
+//        ElasticSearchService es = new ElasticSearchService();
+
 
         // 查询用户是否存在
         Map<String, Object> existing = db.querySingle("select registered from user where id = ?", id);
@@ -114,18 +153,12 @@ public class StudentBiz {
         }
 
 
-        // TODO 依赖检查
-//        int msgCount = db.count("select count(*) from message where receiver_id = ?", id);
-//        int repairCount = db.count("select count(*) from repair_request where user_id = ?", id);
-//        int complaintCount = db.count("select count(*) from complaint where user_id = ?", id);
-//        int tradeCount = db.count("select count(*) from trade_item where user_id = ?", id);
-//
-//        if (msgCount > 0 || repairCount > 0 || complaintCount > 0 || tradeCount > 0) {
-//            return new Result(0, "该用户有关联数据，无法删除", null);
-//        }
-
         // 未注册，允许删除
         db.update("delete from user where id = ?", id);
+
+        // 同步删除 ElasticSearch 中的记录
+//        es.deleteStudentFromES(id);
+
         return new Result(1, "删除成功", null);
     }
 

@@ -326,7 +326,6 @@ element.style {
 }
 
 .message-item.unread {
-    border-left-color: #409EFF;
     background: #f8fafc;
 }
 
@@ -441,6 +440,24 @@ element.style {
     flex-direction: column;
     min-height: 0; /* 关键：允许内部滚动 */
     max-height: 700px;
+}
+
+/* 未读消息红点样式 */
+.unread-dot {
+    margin-left: 5px;
+    vertical-align: middle;
+}
+
+/* 已读状态文字样式 */
+.read-status {
+    font-size: 12px;
+    color: #999;
+    margin-right: 10px;
+}
+
+.message-item.unread .message-header h4 {
+    font-weight: bold;
+    color: #333;
 }
 
 /* 响应式调整 */
@@ -576,14 +593,70 @@ Vue.component('user-frame', {
                 this.$parent.logout();
             }).catch(() => {});
         },
-        markAsRead(messageId) {
-            this.$emit('mark-as-read', messageId);
+        // 标记单条消息为已读
+        async markAsRead(messageId) {
+            console.log('Message ID:', messageId);
+            try {
+                const response = await axios.post('user/messages/markMessageAsRead', null, {
+                    params: { messageId: messageId }  // 发送参数作为查询字符串
+                });
+
+                if (response.data.code == 1) {  // 判断成功
+                    // 处理返回的数据，更新UI
+                    const message = this.messages.find(m => m.id == messageId);
+                    if (message) {
+                        message.read_flag = true;
+                    }
+                    this.unreadCount = Math.max(0, this.unreadCount - 1);
+                    this.$message.success('消息已标记为已读');
+                } else {
+                    // 后端返回失败，提示错误信息
+                    this.$message.error(response.data.message || '标记失败');
+                }
+            } catch (error) {
+                console.error('标记消息为已读失败:', error);
+                this.$message.error('操作失败，请重试');
+            }
         },
-        markAllAsRead() {
-            this.$emit('mark-all-read');
+        // 标记所有消息为已读
+        async markAllAsRead() {
+            try {
+                const unreadIds = this.messages
+                    .filter(m => !m.read_flag)
+                    .map(m => m.id);
+
+                if (unreadIds.length === 0) {
+                    this.$message.warning('没有未读消息');
+                    return;
+                }
+
+                const response = await axios.post('user/messages/markAllMessagesAsRead', null, {
+                    params: { messageIds: messageIds }
+                });
+
+                if (response.data.code == 1) {
+                    // 更新所有消息状态
+                    this.messages.forEach(m => {
+                        if (!m.read_flag) {
+                            m.read_flag = true;
+                        }
+                    });
+                    // 更新未读计数
+                    this.unreadCount = 0;
+                    this.$message.success('所有消息已标记为已读');
+                }
+            } catch (error) {
+                console.error('标记所有消息为已读失败:', error);
+                this.$message.error('操作失败，请重试');
+            }
         },
         showDetail(message) {
-            this.$emit('show-detail', message);
+            // 如果查看详情时消息未读，自动标记为已读
+            if (!message.read_flag) {
+                this.markAsRead(message.id);
+            }
+            // 这里可以添加显示详细内容的逻辑
+            this.$message.info(`查看消息详情: ${message.title}`);
         },
         handleTabChange(tab) {
             // 根据选中的标签更新 currentPage 并设置 type
@@ -732,18 +805,22 @@ Vue.component('message-list', {
                      :class="['message-item', message.read_flag ? 'read' : 'unread']">
                     <div class="message-content">
                         <div class="message-header">
+                            <el-badge is-dot v-if="!message.read_flag" class="unread-dot" style="margin-right: 12px !important;"></el-badge>
                             <el-tag size="mini" :type="message.type === 0 ? 'primary' : 'success'">
                                 {{ message.type === 0 ? '公告' : '通知' }}
                             </el-tag>
-                            <h4>{{ message.title }}</h4>
+                            <h4>
+                                {{ message.title }}
+                            </h4>
                             <span class="message-time">{{ formatTime(message.updated_at) }}</span>
                         </div>
                         <p class="message-text">{{ message.content }}</p>
                         <div class="message-actions">
-                            <el-button size="mini" plain v-if="!message.read_flag" 
+                             <el-button size="mini" plain v-if="!message.read_flag" 
                                       @click="$emit('read', message.id)">
                                 标为已读
                             </el-button>
+                            <span v-else class="read-status">已读</span>
                             <el-button size="mini" type="text" 
                                       @click="$emit('detail', message)">
                                 详情
