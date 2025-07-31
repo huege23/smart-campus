@@ -25,7 +25,7 @@ public class GoodsServlet extends BaseServlet{
                 .append("g.images, g.status, ")
                 .append("g.view_count, DATE_FORMAT(g.updated_at, '%Y-%m-%d %H:%i:%s') AS time, ")
                 .append("c.cname, u.id AS user_id, u.name, COALESCE(u.avatar, '../../images/profile.png') AS head, ")
-                .append("(SELECT cf.is_favorite FROM comment_favorite cf WHERE cf.goods_id = g.id AND cf.commenter_id = ?) AS is_favorite ")
+                .append("(SELECT cf.is_favorite FROM comment_favorite cf WHERE cf.goods_id = g.id AND cf.commenter_id = ? LIMIT 1) AS is_favorite ")
                 .append("FROM goods g ")
                 .append("JOIN user u ON g.seller_id = u.id ")
                 .append("JOIN trade_category c ON g.category_id = c.id ")
@@ -66,7 +66,10 @@ public class GoodsServlet extends BaseServlet{
                 }
                 fullPaths.add(trimmedPath);
             }
+            Integer goodsId = (Integer) dbRow.get("id");  // 获取商品ID
+            List<Map<String, Object>> comments = getComments(goodsId);
             item.put("id", dbRow.get("id"));
+            item.put("comments", comments);
             item.put("user_id", dbRow.get("user_id"));
             item.put("images", fullPaths);
             item.put("title", dbRow.get("title"));
@@ -75,7 +78,7 @@ public class GoodsServlet extends BaseServlet{
             item.put("price", dbRow.get("price"));
             item.put("head", dbRow.get("head")); // 用户头像
             item.put("name", dbRow.get("name")); // 用户名
-            item.put("view", dbRow.get("view_count"));
+            item.put("view_count", dbRow.get("view_count"));
             item.put("status", dbRow.get("status"));
             item.put("is_favorite",dbRow.get("is_favorite"));
             resultList.add(item);
@@ -144,5 +147,30 @@ public class GoodsServlet extends BaseServlet{
         int code = SessionUtils.getCurrentUserId(req.getSession());
         String sql = "select name,class_name,email,avatar,user_code from user where id= ?";
         return db.querySingle(sql,code);
+    }
+
+    private List<Map<String, Object>> getComments(Integer goodsId) {
+        DBHelper db = new DBHelper();
+
+        String sql = "SELECT u.name,u.avatar, DATE_FORMAT(j.judge_time, '%Y-%m-%d %H:%i:%s') AS judge_time, j.judge_content " +
+                "FROM judge j JOIN user u ON j.judge_id = u.id " +
+                "WHERE j.goods_id = ? ORDER BY j.judge_time DESC";
+        return db.query(sql, goodsId);
+    }
+
+    public Result add(HttpServletRequest req, HttpServletResponse resp){
+        DBHelper db = new DBHelper();
+        String goodsId = req.getParameter("goodsId");
+        String content = req.getParameter("content");
+        int judgId = SessionUtils.getCurrentUserId(req.getSession());
+        if(Utils.isEmpty(content)){return new Result(0, "评论内容不可为空", null);}
+        String sql = "INSERT INTO judge (goods_id, judge_id, judge_content) " +
+                "VALUES (?, ?, ?)";
+        int rows = db.update(sql, goodsId, String.valueOf(judgId), content.trim());
+        if (rows > 0) {
+           return new Result(1, "评论发表成功", null);
+        } else {
+            return new Result(0, "评论发表失败，请重试", null);
+        }
     }
 }

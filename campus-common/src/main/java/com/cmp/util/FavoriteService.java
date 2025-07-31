@@ -1,6 +1,5 @@
-package com.cmp.servlet;
+package com.cmp.util;
 
-import com.cmp.util.DBHelper;
 import com.cmp.vo.Result;
 import redis.clients.jedis.Jedis;
 import java.util.*;

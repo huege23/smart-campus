@@ -93,18 +93,21 @@
     <artifactId>jedis</artifactId>
     <version>5.1.2</version> <!-- 使用最新的 Jedis 版本 -->
   </dependency>
-
-
+  <dependency>
+    <groupId>ch.qos.logback</groupId>
+    <artifactId>logback-classic</artifactId>
+    <version>1.4.8</version>
+  </dependency>
 </dependencies>
-<build>
+  <build>
   <finalName>campus-common</finalName>
   <plugins>
     <plugin>
       <groupId>org.apache.maven.plugins</groupId>
       <artifactId>maven-compiler-plugin</artifactId>
       <configuration>
-        <source>16</source>
-        <target>16</target>
+        <source>11</source>
+        <target>11</target>
       </configuration>
     </plugin>
   </plugins>
