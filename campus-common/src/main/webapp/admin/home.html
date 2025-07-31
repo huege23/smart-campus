@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>管理员首页</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/element-ui/2.15.3/theme-chalk/index.css">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.2/dist/echarts.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/element-ui/2.15.3/index.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
@@ -29,7 +30,7 @@
         }
 
         .card {
-            background-color: rgba(255, 255, 255, 0.7);
+            background-color: rgba(255, 255, 255, 0.5);
             border-radius: 8px;
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
             padding: 20px;
@@ -106,7 +107,7 @@
         }
 
         .stat-item {
-            background: rgba(245, 248, 250, 0.6);
+            background: rgba(245, 248, 250, 0.8);
             border-radius: 8px;
             padding: 15px;
             display: flex;
@@ -200,6 +201,114 @@
             border-right: 2px solid #409EFF;
             border-radius: 0 0 8px 0;
         }
+
+        /* 修改后的报修统计卡片样式 */
+        .card-repair {
+            position: relative;
+            height: 300px;
+            padding: 20px;
+        }
+
+        .repair-container {
+            display: flex;
+            height: 250px;
+        }
+
+        .repair-stats {
+            flex: 0.5;
+            padding-right: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .repair-stat-card {
+            padding: 15px 20px;
+            border-radius: 8px;
+            background: rgba(245, 248, 250, 0.8);
+            margin-bottom: 15px;
+            text-align: center;
+            height: 80px;
+            width: 270px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .repair-stat-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+        }
+
+        .repair-stat-icon {
+            font-size: 20px;
+            color: #409EFF;
+            margin-right: 10px;
+        }
+
+        .repair-stat-title {
+            font-size: 18px;
+            color: #666;
+        }
+
+        .repair-stat-value {
+            font-size: 30px;
+            font-weight: bold;
+            color: #409EFF;
+            margin-top: 0px;
+        }
+
+        .repair-chart {
+            flex: 1.5;
+            height: 100%;
+            position: relative;
+        }
+
+        #repairChart {
+            width: 100%;
+            height: 220px;
+        }
+
+        .chart-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 10px 0;
+            border-top: 0.5px solid #eee;
+            display: flex;
+            justify-content: center;
+            font-size: 14px;
+            color: #333;
+            margin-left: 50px;
+        }
+
+        .chart-footer-item {
+            padding: 0 10px;
+            position: relative;
+        }
+
+        .chart-footer-item:not(:last-child):after {
+            content: "|";
+            position: absolute;
+            right: -2px;
+            color: #ddd;
+        }
+
+        .count-up {
+            animation: countUp 1.5s ease-out forwards;
+        }
+
+        .card-repair h3 {
+            color: #409EFF;
+        }
+
+        @keyframes countUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
     </style>
 </head>
 <body>
@@ -244,9 +353,34 @@
         <!-- 报修统计卡片 -->
         <el-col :span="14">
             <el-card class="card card-repair">
-                <h3><i class="el-icon-warning-outline"></i>报修统计</h3>
-                <p><i class="el-icon-date"></i>今日报修</p>
-                <div class="stat-number">{{ repairStats.todayRepairs }}</div>
+                <h3><i class="el-icon-place"></i>报修统计</h3>
+                <div class="repair-container">
+                    <div class="repair-stats">
+                        <div class="repair-stat-card">
+                            <div class="repair-stat-header">
+                                <div class="repair-stat-icon"><i class="el-icon-date"></i></div>
+                                <div class="repair-stat-title">今日报修</div>
+                            </div>
+                            <div class="repair-stat-value count-up">{{ repairStats.todayRepairs }}</div>
+                        </div>
+                        <div class="repair-stat-card">
+                            <div class="repair-stat-header">
+                                <div class="repair-stat-icon"><i class="el-icon-s-flag"></i></div>
+                                <div class="repair-stat-title">总报修数</div>
+                            </div>
+                            <div class="repair-stat-value">{{ repairStats.totalRepairs }}</div>
+                        </div>
+                    </div>
+                    <div class="repair-chart">
+                        <div id="repairChart"></div>
+                        <div class="chart-footer">
+                            <div class="chart-footer-item">待处理: {{ repairStats.pendingCount }}</div>
+                            <div class="chart-footer-item">已派工: {{ repairStats.assignedCount }}</div>
+                            <div class="chart-footer-item">处理中: {{ repairStats.processingCount }}</div>
+                            <div class="chart-footer-item">已完成: {{ repairStats.completedCount }}</div>
+                        </div>
+                    </div>
+                </div>
             </el-card>
         </el-col>
     </el-row>
@@ -284,17 +418,26 @@
                     todayRegisteredUsers: 0
                 },
                 repairStats: {
-                    todayRepairs: 0
-                }
+                    todayRepairs: 0,
+                    totalRepairs: 0,
+                    pendingCount: 0,
+                    assignedCount: 0,
+                    processingCount: 0,
+                    completedCount: 0
+                },
+                repairChart: null
             };
         },
         mounted() {
             this.fetchUserStats();
-            // this.fetchRepairStats();
+            setTimeout(() => {
+                this.initRepairChart();
+                this.fetchRepairStats();
+            }, 100);
         },
         methods: {
             fetchUserStats() {
-                axios.get('../admin/statistics/getStatistics')
+                axios.get('../admin/statistics/getUserStatistics')
                     .then(response => {
                         if (response.data.code === 1) {
                             this.userStats = response.data.data;
@@ -306,19 +449,157 @@
                         this.$message.error('请求错误');
                     });
             },
-            // fetchRepairStats() {
-            //     axios.get('/admin/repairs/statistics')
-            //         .then(response => {
-            //             if (response.data.code === 1) {
-            //                 this.repairStats = response.data.data;
-            //             } else {
-            //                 this.$message.error('获取报修统计数据失败');
-            //             }
-            //         })
-            //         .catch(error => {
-            //             this.$message.error('请求错误');
-            //         });
-            // }
+            fetchRepairStats() {
+                axios.get('../admin/statistics/getRepairStatistics')
+                    .then(response => {
+                        if (response.data.code === 1) {
+                            const data = response.data.data;
+                            this.repairStats.todayRepairs = data.todayRepairs;
+                            this.repairStats.totalRepairs = data.totalRepairs;
+                            this.repairStats.pendingCount = data.repairStatusCounts["待处理"] || 0;
+                            this.repairStats.assignedCount = data.repairStatusCounts["已派工"] || 0;
+                            this.repairStats.processingCount = data.repairStatusCounts["处理中"] || 0;
+                            this.repairStats.completedCount = data.repairStatusCounts["已完成"] || 0;
+                            this.updateRepairChart();
+                            this.animateTodayRepairs();
+                        } else {
+                            this.$message.error('获取报修统计数据失败');
+                        }
+                    })
+                    .catch(error => {
+                        this.$message.error('请求错误');
+                    });
+            },
+            animateTodayRepairs() {
+                let start = 0;
+                const end = this.repairStats.todayRepairs;
+                const duration = 1500;
+                const startTime = Date.now();
+
+                const animate = () => {
+                    const now = Date.now();
+                    const progress = Math.min(1, (now - startTime) / duration);
+                    const value = Math.floor(progress * end);
+                    this.$set(this.repairStats, 'todayRepairs', value);
+
+                    if (progress < 1) {
+                        requestAnimationFrame(animate);
+                    }
+                };
+
+                animate();
+            },
+            initRepairChart() {
+                const chartDom = document.getElementById('repairChart');
+                if (!chartDom) {
+                    console.error('图表容器未找到');
+                    return;
+                }
+
+                chartDom.style.height = '220px';
+
+                this.repairChart = echarts.init(chartDom);
+                this.updateRepairChart();
+
+                window.addEventListener('resize', () => {
+                    this.repairChart && this.repairChart.resize();
+                });
+            },
+            updateRepairChart() {
+                if (!this.repairChart) return;
+
+                const option = {
+                    tooltip: {
+                        trigger: 'item',
+                        formatter: '{b}: {c} ({d}%)'
+                    },
+                    legend: {
+                        orient: 'vertical',
+                        right: 10,
+                        top: 'middle',
+                        data: ['待处理', '已派工', '处理中', '已完成'],
+                        textStyle: {
+                            fontSize: 12
+                        }
+                    },
+                    series: [{
+                        name: '报修状态',
+                        type: 'pie',
+                        radius: ['40%', '70%'],
+                        center: ['54%', '52%'],
+                        avoidLabelOverlap: false,
+                        itemStyle: {
+                            borderWidth: 2
+                        },
+                        label: {
+                            show: false
+                        },
+                        labelLine: {
+                            show: false
+                        },
+                        emphasis: {
+                            scale: true,
+                            scaleSize: 10,
+                            itemStyle: {
+                                color: undefined
+                            }
+                        },
+                        data: [
+                            { value: this.repairStats.pendingCount, name: '待处理' },
+                            { value: this.repairStats.assignedCount, name: '已派工' },
+                            { value: this.repairStats.processingCount, name: '处理中' },
+                            { value: this.repairStats.completedCount, name: '已完成' }
+                        ]
+                    }],
+                    graphic: [{
+                        type: 'text',
+                        left: '50%',
+                        top: '50%',
+                        style: {
+                            text: '',
+                            textAlign: 'center',
+                            fill: '#666',
+                            fontSize: '15px',
+                            fontFamily: "宋体",
+                            fontWeight: 'normal'
+                        },
+                        z: 10,
+                        id: 'center-text'
+                    }],
+                    color: ['#7EB4FF', '#A5D8FF', '#C4E3FF', '#E1F0FF']
+                };
+
+                this.repairChart.setOption(option);
+
+                this.repairChart.on('mouseover', (params) => {
+                    const formatter = `${params.name}`;
+                    this.repairChart.setOption({
+                        graphic: [{
+                            id: 'center-text',
+                            style: {
+                                text: formatter
+                            }
+                        }]
+                    });
+                });
+
+                this.repairChart.on('mouseout', () => {
+                    this.repairChart.setOption({
+                        graphic: [{
+                            id: 'center-text',
+                            style: {
+                                text: ''
+                            }
+                        }]
+                    });
+                });
+            }
+        },
+        beforeDestroy() {
+            if (this.repairChart) {
+                this.repairChart.dispose();
+            }
+            window.removeEventListener('resize', this.repairChart?.resize);
         }
     });
 </script>

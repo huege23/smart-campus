@@ -237,4 +237,13 @@ public class RepairBiz {
         }
     }
 
+
+    public Map<String, Object> getRepairStatistics() {
+        Map<String, Object> stats = new HashMap<>();
+        stats.put("todayRepairs", dao.getTodayRepairs());
+        stats.put("totalRepairs", dao.getTotalRepairs());
+        stats.put("repairStatusCounts", dao.getRepairStatusCounts());
+        return stats;
+    }
+
 }
