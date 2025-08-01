@@ -410,9 +410,19 @@ public class RepairDao {
     }
 
 
+    public int getUserRepairCounts(int userId) {
+        String sql = "SELECT COUNT(*) FROM repair_request WHERE DATE(created_at) = CURDATE() AND user_id = ?";
+        DBHelper db = new DBHelper();
 
-
-
-
-
+        try {
+            Object result = db.count(sql, userId);
+            if (result != null) {
+                return Integer.parseInt(result.toString());
+            }
+            return 0;
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException("Error fetching registered days from the database", e);
+        }
+    }
 }

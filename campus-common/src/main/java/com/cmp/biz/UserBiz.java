@@ -73,4 +73,16 @@ public class UserBiz {
 
         return result; // 直接返回 Map
     }
+
+    // 获取用户注册天数
+    public int getRegisteredDays(int userId) {
+        try {
+            // Call the DAO layer to fetch registered days
+            return userDao.getRegisteredDays(userId);
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException("Error fetching registered days", e);
+        }
+
+    }
 }

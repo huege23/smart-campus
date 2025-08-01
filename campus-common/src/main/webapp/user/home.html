@@ -4,17 +4,423 @@
     <meta charset="UTF-8">
     <title>用户首页</title>
     <style>
-        body {
-            background-image: url("../images/bg4.jpg");
-            background-size: cover; /* 覆盖整个容器，可能裁剪 */
-            background-position: center; /* 图片居中显示 */
-            background-repeat: no-repeat; /* 不重复 */
-            margin: 0;
-            height: 100vh; /* 确保 body 高度占满屏幕 */
+        @font-face {
+            font-family: "SimSun";
+            src: local("SimSun");
         }
+
+        body {
+            font-family: "SimSun", serif;
+            background-image: url("../images/bg4.jpg");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .dashboard {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            width: 80%;
+            max-width: 1200px;
+            padding: 30px;
+        }
+
+        .top-row {
+            display: flex;
+            gap: 50px;
+            justify-content: space-between;
+            width: 100%;
+        }
+
+        .bottom-row {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.1);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            flex: 1;
+            min-width: 0;
+        }
+
+        /* 顶部两个卡片样式 */
+        .top-card {
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 底部大卡片样式 */
+        .bottom-card {
+            min-height: 200px;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(31, 38, 135, 0.15);
+        }
+
+        .card-header {
+            font-size: 24px;
+            font-weight: bold;
+            color: #409EFF;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(58, 95, 138, 0.2);
+            padding-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .card-header i {
+            margin-right: 15px;
+            font-size: 28px;
+        }
+
+        .card-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* 时间卡片特殊样式 - 保留渐变 */
+        .time-card {
+            background: linear-gradient(135deg, rgba(176, 216, 255, 0.7), rgba(255, 255, 255, 0.8));
+        }
+
+        .time-display {
+            font-size: 60px;
+            font-weight: normal;
+            text-align: center;
+            color: cornflowerblue;
+            margin: 15px 0;
+            letter-spacing: 2px;
+        }
+
+        .date-display {
+            font-size: 25px;
+            text-align: center;
+            color: cornflowerblue;
+            margin-bottom: 15px;
+        }
+
+        /* 注册天数卡片 */
+        .days-count {
+            font-size: 65px;
+            font-weight: normal;
+            color: cornflowerblue;
+            text-align: center;
+            margin: 20px 0;
+            animation: pulse 2s infinite;
+        }
+
+        .days-text {
+            text-align: center;
+            font-size: 25px;
+            color: cornflowerblue;
+            font-family: 华文楷体;
+        }
+
+        /* 今日活动卡片 */
+        .activity-container {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+        }
+
+        .activity-column {
+            flex: 1;
+            min-width: 200px;
+            padding: 0 15px;
+        }
+
+        .activity-item {
+            display: flex;
+            justify-content: flex-start;
+            margin: 15px 0;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed rgba(58, 95, 138, 0.2);
+            font-size: 25px;
+            font-family: 楷体;
+            color: #555;
+        }
+
+        .activity-count {
+            /*font-weight: bold;*/
+            color: #666;
+            font-size: 24px;
+            /*transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);*/
+            display: inline-block;
+            font-family: 楷体;
+            padding-left: 30px;
+        }
+
+        /* 数字变化时的动画效果 */
+        .number-change {
+            transform: scale(1.2);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 850px) {
+            .dashboard {
+                width: 95%;
+                padding: 20px;
+            }
+
+            .top-row {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 20px;
+            }
+
+            .bottom-row {
+                width: 100%;
+            }
+
+            .top-card {
+                width: 100%;
+            }
+
+            .bottom-card {
+                width: 100%;
+            }
+        }
+
+        .quote-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.1);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            font-style: italic;
+            font-family: 楷体;
+            text-align: center;
+            color: cornflowerblue;
+            width: 95%;
+            font-size: 24px;
+        }
+
     </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <!-- 引入Vue和Axios -->
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
 </head>
 <body>
+<div id="app" class="dashboard">
+    <!-- 第一排：当前时间和陪伴时光 -->
+    <div class="top-row">
+        <!-- 时间卡片 -->
+        <div class="card top-card time-card">
+            <div class="card-header">
+                <i class="far fa-clock"></i>
+                <span>当前时间</span>
+            </div>
+            <div class="card-content">
+                <div class="time-display">{{ currentTime }}</div>
+                <div class="date-display">{{ currentDate }}</div>
+            </div>
+        </div>
 
+        <!-- 注册天数卡片 -->
+        <div class="card top-card">
+            <div class="card-header">
+                <i class="fas fa-heart"></i>
+                <span>陪伴时光</span>
+            </div>
+            <div class="card-content">
+                <div class="days-count">{{ registeredDays }}</div>
+                <div class="days-text">您已陪伴智慧校园 {{ registeredDays }} 天</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 第二排：今日动态 -->
+    <div class="bottom-row">
+        <div class="card bottom-card">
+            <div class="card-header">
+                <i class="fas fa-chart-line"></i>
+                <span>今日动态</span>
+            </div>
+            <div class="card-content">
+                <div class="activity-container">
+                    <div class="activity-column">
+                        <div class="activity-item">
+                            <span>发布闲置:</span>
+                            <span class="activity-count">
+                {{ usedGoodsCount > 0 ? `您今日发布了${usedGoodsCount}件商品，都是您沉甸甸的宝藏回忆~` : '您今日的商品宝箱空空如也，快去发布吧~' }}
+            </span>
+                        </div>
+                        <div class="activity-item">
+                            <span>提交报修:</span>
+                            <span class="activity-count">
+                {{ repairOrdersCount > 0 ? `您今日提交了${repairOrdersCount}个报修，校园因您更美好！` : ' 今天您没有提交报修，看来一切都很顺利呀 ^-^' }}
+            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 每日一句 -->
+    <div class="quote-card">
+        <span>{{ dailyQuote }}</span>
+    </div>
+</div>
+
+<script>
+    new Vue({
+        el: '#app',
+        data: {
+            currentTime: '00:00:00',
+            currentDate: '2023年1月1日 星期一',
+            registeredDays: 0,
+            usedGoodsCount: 0,
+            repairOrdersCount: 0,
+            dailyQuote: '"生活是一次长期的旅行，每一步都充满了无限的可能。"',
+            daysChanging: false,
+            goodsChanging: false,
+            repairsChanging: false
+        },
+        created() {
+            // 启动时间更新
+            this.updateTime();
+
+            // 获取用户信息和数据
+            this.fetchUserInfoAndData();
+
+            // 随机每日一句
+            this.randomQuote();
+        },
+        methods: {
+            updateTime() {
+                const now = new Date();
+
+                // 格式化时间 HH:MM:SS
+                this.currentTime = now.toLocaleTimeString('zh-CN', {
+                    hour12: false,
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+
+                // 格式化日期 YYYY年MM月DD日 星期X
+                this.currentDate = now.toLocaleDateString('zh-CN', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                    weekday: 'long'
+                });
+
+                // 每秒更新一次
+                setTimeout(this.updateTime, 1000);
+            },
+            fetchUserInfoAndData() {
+                axios.get('../user/info')
+                    .then(response => {
+                        if (response.data.code == 1) {
+                            // 获取用户注册天数
+                            this.fetchRegisteredDays();
+                            // 获取今日动态数据
+                            this.fetchTodayActivities();
+                        }
+                    })
+                    .catch(error => {
+                        console.error('获取用户信息出错:', error);
+                    });
+            },
+            fetchRegisteredDays() {
+                axios.get('../user/statistics/registeredDays')
+                    .then(response => {
+                        if (response.data.code == 1) {
+                            this.animateNumberChange('registeredDays', response.data.data, 'daysChanging');
+                        } else {
+                            console.error('获取注册天数失败:', response.data.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('获取注册天数出错:', error);
+                    });
+            },
+            fetchTodayActivities() {
+                // 获取今日发布闲置数量
+                axios.get('../user/statistics/usedGoodsCount')
+                    .then(response => {
+                        if (response.data.code == 1) {
+                            this.animateNumberChange('usedGoodsCount', response.data.data, 'goodsChanging');
+                        } else {
+                            console.error('获取今日发布闲置数量失败:', response.data.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('获取今日发布闲置数量出错:', error);
+                    });
+
+                // 获取今日报修数量
+                axios.get('../user/statistics/repairOrdersCount')
+                    .then(response => {
+                        if (response.data.code == 1) {
+                            this.animateNumberChange('repairOrdersCount', response.data.data, 'repairsChanging');
+                        } else {
+                            console.error('获取今日报修数量失败:', response.data.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('获取今日报修数量出错:', error);
+                    });
+            },
+            randomQuote() {
+                const quotes = [
+                    "我这个人走得很慢，但是我从不后退。 —— 亚伯拉罕·林肯。",
+                    "辛勤的蜜蜂永没有时间悲哀。——布莱克",
+                    "“把行动交给现在，把结果交给时间。”",
+                    "“有志者事竟成。”",
+                    "“有志者自有千计万计，无志者只感千难万难。”",
+                    "我们领教了世界是何等凶顽，同时又得知世界也可以变得温存和美好。—— 村上春树",
+                    "人生忽如寄，莫辜负茶、汤、好天气。——汪曾祺",
+                    "占得人间一味愚。——苏轼",
+                    "醉后不知天在水，满船清梦压星河。",
+                    "少年与爱永不老去，即便披荆斩棘，丢失怒马鲜衣。",
+                    "春风虽欲重回首，落花不再上枝头。"
+                ];
+                const randomIndex = Math.floor(Math.random() * quotes.length);
+                this.dailyQuote = quotes[randomIndex];
+            },
+            // 数字变化动画效果
+            animateNumberChange(property, newValue, changingFlag) {
+                this[changingFlag] = true;
+                this[property] = newValue;
+
+                // 动画结束后移除效果类
+                setTimeout(() => {
+                    this[changingFlag] = false;
+                }, 500);
+            }
+        }
+    });
+</script>
 </body>
 </html>
