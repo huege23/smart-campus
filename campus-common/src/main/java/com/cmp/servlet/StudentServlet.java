@@ -6,6 +6,8 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import java.io.IOException;
+
 
 @WebServlet("/admin/users/*")
 public class StudentServlet extends BaseServlet {
@@ -14,10 +16,12 @@ public class StudentServlet extends BaseServlet {
 
     public Object query(HttpServletRequest req, HttpServletResponse resp) {
         return biz.query(req);
+        // 使用 ElasticSearch 查询
+//        return biz.queryElasticSearch(req);
     }
 
     // 保存学生（新增或编辑）
-    public Object save(HttpServletRequest req, HttpServletResponse resp) {
+    public Object save(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         String id = req.getParameter("id");
         String user_code = req.getParameter("studentId");
         String name = req.getParameter("name");
@@ -28,7 +32,7 @@ public class StudentServlet extends BaseServlet {
     }
 
 
-    public Result delete(HttpServletRequest req, HttpServletResponse resp) {
+    public Result delete(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         String id = req.getParameter("id");
         return biz.delete(id);
     }

@@ -4,6 +4,7 @@ package com.cmp.servlet;
 import com.cmp.biz.MessageBiz;
 import com.cmp.util.SessionUtils;
 import com.cmp.util.Utils;
+import com.cmp.vo.Result;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -12,8 +13,11 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @WebServlet("/user/messages/*")
 public class UserMessageServlet extends BaseServlet {
@@ -46,15 +50,75 @@ public class UserMessageServlet extends BaseServlet {
     /**
      * 标记消息为已读
      */
-    public void markMessageAsRead(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        int messageId = Integer.parseInt(req.getParameter("messageId"));
+    public Result markMessageAsRead(HttpServletRequest req, HttpServletResponse resp) {
+        // 获取请求参数
+        String messageIdStr = req.getParameter("messageId");
+
+        // 参数为空时进行处理
+        if (Utils.isEmpty(messageIdStr)) {
+            return new Result(0, "标记失败：messageId不能为空", null);  // 返回失败状态码0
+        }
+
+        // 将消息ID转换为整数
+        int messageId;
+        try {
+            messageId = Integer.parseInt(messageIdStr);
+        } catch (NumberFormatException e) {
+            return new Result(0, "标记失败：无效的messageId", null);  // 无效的ID
+        }
+
         int userId = SessionUtils.getCurrentUserId(req.getSession());
 
+        // 执行标记操作
         boolean success = biz.markMessageAsRead(messageId, userId);
 
-        resp.setContentType("application/json;charset=utf-8");
-        mapper.writeValue(resp.getWriter(), Map.of("success", success));
+        // 根据标记操作的结果返回不同的响应
+        if (success) {
+            return new Result(1, "标记成功", null);  // 标记成功
+        } else {
+            return new Result(0, "标记失败：无法标记此消息", null);  // 标记失败，给出失败原因
+        }
     }
+
+
+    /**
+     * 标记多条消息为已读
+     */
+    public Result markAllMessagesAsRead(HttpServletRequest req, HttpServletResponse resp) {
+        // 获取请求体中的JSON数据
+        try {
+            // 从请求体读取JSON数据
+            Map<String, Object> requestBody = new ObjectMapper().readValue(req.getInputStream(), Map.class);
+
+            // 获取消息ID列表
+            List<Integer> messageIds = (List<Integer>) requestBody.get("messageIds");
+
+            // 检查参数
+            if (messageIds == null || messageIds.isEmpty()) {
+                return new Result(0, "标记失败：messageIds不能为空", null);
+            }
+
+            int userId = SessionUtils.getCurrentUserId(req.getSession());
+            boolean allSuccess = true;
+
+            // 批量标记为已读
+            for (int messageId : messageIds) {
+                if (!biz.markMessageAsRead(messageId, userId)) {
+                    allSuccess = false;
+                }
+            }
+
+            if (allSuccess) {
+                return new Result(1, "所有消息已标记为已读", null);
+            } else {
+                return new Result(0, "部分消息标记失败", null);
+            }
+        } catch (IOException e) {
+            return new Result(0, "标记失败：无效的请求格式", null);
+        }
+    }
+
+
 
     /**
      * 获取未读消息数量

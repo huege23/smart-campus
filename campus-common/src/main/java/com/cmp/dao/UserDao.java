@@ -64,4 +64,20 @@ public class UserDao {
         return Integer.parseInt(result.get(0).get("COUNT(*)").toString());
     }
 
+    // 获取注册用户的总天数
+    public int getRegisteredDays(int userId) {
+        String sql = "SELECT DATEDIFF(CURDATE(), register_time) AS days FROM user WHERE id = ?";
+        try {
+            // Using DBHelper to get the value from the query
+            Object result = dbHelper.getValue(sql, userId);
+            if (result != null) {
+                return Integer.parseInt(result.toString()); // Convert result to an integer
+            }
+            return 0; // Return 0 if no result
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException("Error fetching registered days from the database", e);
+        }
+    }
+
 }

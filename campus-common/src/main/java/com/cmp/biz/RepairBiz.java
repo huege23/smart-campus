@@ -246,4 +246,15 @@ public class RepairBiz {
         return stats;
     }
 
+    // 获取今日用户报修数
+    public int getRepairOrdersCount(int userId) {
+        try {
+            return dao.getUserRepairCounts(userId);
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException("Error fetching registered days", e);
+        }
+
+    }
+
 }

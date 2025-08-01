@@ -171,6 +171,23 @@ public class MessageDaoImpl implements MessageDao {
         return db.update(sql, messageId, userId) > 0;  // 返回更新成功的行数
     }
 
+    // 批量标记消息为已读
+    public boolean batchUpdateReadFlag(List<Integer> messageIds, int userId) {
+        if (messageIds == null || messageIds.isEmpty()) return false;
+
+        StringBuilder sql = new StringBuilder("UPDATE message SET read_flag = true WHERE receiver_id = ? AND id IN (");
+        sql.append("?,".repeat(messageIds.size()));
+        sql.setLength(sql.length() - 1); // 去掉最后的 ,
+        sql.append(")");
+
+        // 构建参数数组: userId + 所有messageId
+        List<Object> params = new ArrayList<>();
+        params.add(userId);
+        params.addAll(messageIds);
+
+        return db.update(sql.toString(), params.toArray()) > 0;
+    }
+
 
 
 }
