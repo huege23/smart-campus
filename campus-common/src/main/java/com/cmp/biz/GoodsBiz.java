@@ -40,4 +40,30 @@ public class GoodsBiz {
         DBHelper db = new DBHelper();
         db.update(sql, title, description, price, category_id, seller_id, images);
     }
+
+    public boolean isFollowing(int follower, int followed){
+        String sql = "SELECT * FROM user_follow WHERE follower_user_id = ? AND followed_user_id = ?";
+        DBHelper db = new DBHelper();
+        int row = db.count1(sql, follower, followed);
+        if(row > 0){
+            return true;
+        }else{
+            return false;
+        }
+    }
+
+    public void addFollow(int follower, int followed){
+        DBHelper db = new DBHelper();
+        String checkSql = "SELECT * FROM user_follow WHERE follower_user_id = ? AND followed_user_id = ?";
+        if(db.count1(checkSql, follower, followed) <= 0){
+            String sql = "INSERT INTO user_follow (follower_user_id, followed_user_id) VALUES(?, ?)";
+            db.update(sql, follower, followed);
+        }
+    }
+
+    public void removeFollow(int follower, int followed){
+        String sql = "DELETE FROM user_follow WHERE follower_user_id = ? AND followed_user_id = ?";
+        DBHelper db = new DBHelper();
+        db.update(sql, follower, followed);
+    }
 }

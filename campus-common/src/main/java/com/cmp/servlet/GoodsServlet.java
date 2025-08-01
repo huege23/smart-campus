@@ -173,4 +173,41 @@ public class GoodsServlet extends BaseServlet{
             return new Result(0, "评论发表失败，请重试", null);
         }
     }
+
+    public Result isFollow(HttpServletRequest req, HttpServletResponse resp) {
+        DBHelper db = new DBHelper();
+        int followerId = SessionUtils.getCurrentUserId(req.getSession());
+        String followeeId = req.getParameter("user_id");
+        boolean flag = new GoodsBiz().isFollowing(followerId, Integer.parseInt(followeeId));
+        return new Result(1,flag);
+    }
+
+    public Result addFollow(HttpServletRequest req, HttpServletResponse resp){
+        DBHelper db = new DBHelper();
+        int followerId = SessionUtils.getCurrentUserId(req.getSession());
+        String followeeId = req.getParameter("user_id");
+        if(followerId <= 0){return new Result(0, "请先登录", null);}
+        if(followerId == Integer.parseInt(followeeId)){
+            return new Result(0, "不能关注自己", null);
+        }
+        new GoodsBiz().addFollow(followerId, Integer.parseInt(followeeId));
+        return new Result(1, "关注成功！", null);
+    }
+    public Result removeFollow(HttpServletRequest req, HttpServletResponse resp){
+        DBHelper db = new DBHelper();
+        int followerId = SessionUtils.getCurrentUserId(req.getSession());
+        String followeeId = req.getParameter("user_id");
+        if(followerId <= 0){return new Result(0, "请先登录", null);}
+        new GoodsBiz().removeFollow(followerId, Integer.parseInt(followeeId));
+        return new Result(1, "取消关注成功!", null);
+    }
+
+    public List<Map<String, Object>> queryFollows(HttpServletRequest req, HttpServletResponse resp){
+        DBHelper db = new DBHelper();
+        int userId = SessionUtils.getCurrentUserId(req.getSession());
+        String sql = "SELECT u.id, u.name, u.avatar FROM user_follow uf " +
+                "JOIN user u ON uf.followed_user_id = u.id WHERE uf.follower_user_id = ?";
+        return db.query(sql, userId);
+
+    }
 }

@@ -87,15 +87,14 @@ public class SignService {
             return signedDays;
         }
 
-        for (int i = 0; i < bitmapBytes.length * 8; i++) {
-            int byteIndex = i / 8;
-            int bitIndex = i % 8;
-            if (byteIndex >= bitmapBytes.length) {
-                break;
-            }
-            boolean isSigned = (bitmapBytes[byteIndex] & (1 << bitIndex)) != 0;
-            if (isSigned) {
-                signedDays.add(i + 1);
+        for (int byteIndex = 0; byteIndex < bitmapBytes.length; byteIndex++) {
+            byte b = bitmapBytes[byteIndex];
+            for (int bitIndex = 7; bitIndex >= 0; bitIndex--) {
+                // 计算实际日期：byteIndex*8 + (7-bitIndex) + 1
+                int day = byteIndex * 8 + (7 - bitIndex) + 1;
+                if ((b & (1 << bitIndex)) != 0) {
+                    signedDays.add(day);
+                }
             }
         }
         return signedDays;
