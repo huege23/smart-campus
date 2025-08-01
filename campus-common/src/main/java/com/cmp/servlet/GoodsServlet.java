@@ -210,4 +210,9 @@ public class GoodsServlet extends BaseServlet{
         return db.query(sql, userId);
 
     }
+    public int getUsedGoodsCount(int userId) {
+        String sql = "SELECT COUNT(*) FROM goods WHERE seller_id = ? AND DATE(created_at) = CURDATE()";
+        DBHelper db = new DBHelper();
+        return db.count(sql, userId);
+    }
 }

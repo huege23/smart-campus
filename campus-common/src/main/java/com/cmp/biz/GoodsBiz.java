@@ -41,6 +41,7 @@ public class GoodsBiz {
         db.update(sql, title, description, price, category_id, seller_id, images);
     }
 
+
     public boolean isFollowing(int follower, int followed){
         String sql = "SELECT * FROM user_follow WHERE follower_user_id = ? AND followed_user_id = ?";
         DBHelper db = new DBHelper();
@@ -66,4 +67,12 @@ public class GoodsBiz {
         DBHelper db = new DBHelper();
         db.update(sql, follower, followed);
     }
+
+    // 获取今日发布闲置物品的数量
+    public int getUsedGoodsCount(int userId) {
+        String sql = "SELECT COUNT(*) FROM goods WHERE seller_id = ? AND DATE(created_at) = CURDATE()";
+        DBHelper db = new DBHelper();
+        return db.count(sql, userId);
+    }
 }
+
