@@ -2,7 +2,10 @@ package com.cmp.biz;
 
 import com.cmp.util.DBHelper;
 import com.cmp.util.EmailHelper;
+import com.cmp.util.PasswordUtil;
 import com.cmp.vo.Result;
+
+import java.util.List;
 import java.util.Map;
 
 public class ResetPwdBiz {
@@ -50,13 +53,29 @@ public class ResetPwdBiz {
             return new Result(-1, "新密码和确认密码不一致", null);
         }
         // 更新密码
-        String sql = "SELECT * FROM user WHERE user_code = ? AND password = ?";
-        if (db.count(sql, studentId, newPassword) > 0) {
-            return new Result(-1, "新密码不能和旧密码相同", null);
+//        String sql = "SELECT * FROM user WHERE user_code = ? AND password = ?";
+//        if (db.count(sql, studentId, newPassword) > 0) {
+//            return new Result(-1, "新密码不能和旧密码相同", null);
+//        }
+
+        // 验证旧密码是否正确
+        String checkOldPasswordSql = "SELECT password FROM user WHERE user_code = ?";
+        List<Map<String, Object>> userList = db.query(checkOldPasswordSql, studentId);
+        if (userList.isEmpty()) {
+            return new Result(-1, "学号不存在", null);
+        }
+        String storedPassword = (String) userList.get(0).get("password");
+
+        // 密码和旧密码不能相同
+        if (PasswordUtil.checkPassword(newPassword, storedPassword)) {
+            return new Result(-1, "新密码不能与旧密码相同", null);
         }
 
+
+        String hashedPassword = PasswordUtil.encryptPassword(newPassword);
+
         String updateSql = "UPDATE user SET password = ? WHERE user_code = ?";
-        int affected = db.update(updateSql, newPassword, studentId);
+        int affected = db.update(updateSql, hashedPassword, studentId);
         return affected > 0
                 ? new Result(1, "密码修改成功，请重新登录！", null)
                 : new Result(-1, "密码重置失败", null);

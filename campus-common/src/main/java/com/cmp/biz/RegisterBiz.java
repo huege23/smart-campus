@@ -1,6 +1,7 @@
 package com.cmp.biz;
 import com.cmp.util.DBHelper;
 import com.cmp.util.EmailHelper;
+import com.cmp.util.PasswordUtil;
 import com.cmp.vo.Result;
 
 public class RegisterBiz {
@@ -74,9 +75,9 @@ public class RegisterBiz {
             if (registeredCount > 0) {
                 return new Result(-1, "该账号已被注册", null);
             }
-
+            String hashedPassword = PasswordUtil.encryptPassword(password);
             // 4. 保存学生信息
-            boolean success = saveStudent(studentId, password, email);
+            boolean success = saveStudent(studentId, hashedPassword, email);
             return success ?
                     new Result(1, "注册成功", null) :
                     new Result(0, "注册失败，请重试", null);
