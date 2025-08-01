@@ -621,6 +621,7 @@ Vue.component('user-frame', {
         // 标记所有消息为已读
         async markAllAsRead() {
             try {
+                // 获取未读消息的ID列表
                 const unreadIds = this.messages
                     .filter(m => !m.read_flag)
                     .map(m => m.id);
@@ -630,8 +631,9 @@ Vue.component('user-frame', {
                     return;
                 }
 
-                const response = await axios.post('user/messages/markAllMessagesAsRead', null, {
-                    params: { messageIds: messageIds }
+                // 使用 data 传递请求体而不是 params
+                const response = await axios.post('user/messages/markAllMessagesAsRead', {
+                    messageIds: unreadIds  // 传递一个包含未读消息ID的数组
                 });
 
                 if (response.data.code == 1) {
@@ -644,6 +646,9 @@ Vue.component('user-frame', {
                     // 更新未读计数
                     this.unreadCount = 0;
                     this.$message.success('所有消息已标记为已读');
+                } else {
+                    // 后端返回失败，提示错误信息
+                    this.$message.error(response.data.message || '标记失败');
                 }
             } catch (error) {
                 console.error('标记所有消息为已读失败:', error);

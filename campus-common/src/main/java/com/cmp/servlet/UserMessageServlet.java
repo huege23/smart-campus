@@ -85,41 +85,39 @@ public class UserMessageServlet extends BaseServlet {
      * 标记多条消息为已读
      */
     public Result markAllMessagesAsRead(HttpServletRequest req, HttpServletResponse resp) {
-        // 获取请求参数
-        String idsParam = req.getParameter("messageIds");
-
-        // 参数为空时进行处理
-        if (Utils.isEmpty(idsParam)) {
-            return new Result(0, "标记失败：messageIds不能为空", null);  // 返回失败状态码0
-        }
-
-        // 将字符串形式的ID列表转换为整数列表
-        List<Integer> messageIds;
+        // 获取请求体中的JSON数据
         try {
-            messageIds = Arrays.stream(idsParam.split(","))
-                    .map(Integer::parseInt)
-                    .collect(Collectors.toList());
-        } catch (NumberFormatException e) {
-            return new Result(0, "标记失败：messageIds格式无效", null);  // 无效的ID格式
-        }
+            // 从请求体读取JSON数据
+            Map<String, Object> requestBody = new ObjectMapper().readValue(req.getInputStream(), Map.class);
 
-        int userId = SessionUtils.getCurrentUserId(req.getSession());
-        boolean allSuccess = true;
+            // 获取消息ID列表
+            List<Integer> messageIds = (List<Integer>) requestBody.get("messageIds");
 
-        // 批量标记为已读
-        for (int messageId : messageIds) {
-            if (!biz.markMessageAsRead(messageId, userId)) {
-                allSuccess = false;
+            // 检查参数
+            if (messageIds == null || messageIds.isEmpty()) {
+                return new Result(0, "标记失败：messageIds不能为空", null);
             }
-        }
 
-        // 根据批量标记操作的结果返回不同的响应
-        if (allSuccess) {
-            return new Result(1, "所有消息已标记为已读", null);  // 批量标记成功
-        } else {
-            return new Result(0, "部分消息标记失败", null);  // 批量标记失败
+            int userId = SessionUtils.getCurrentUserId(req.getSession());
+            boolean allSuccess = true;
+
+            // 批量标记为已读
+            for (int messageId : messageIds) {
+                if (!biz.markMessageAsRead(messageId, userId)) {
+                    allSuccess = false;
+                }
+            }
+
+            if (allSuccess) {
+                return new Result(1, "所有消息已标记为已读", null);
+            } else {
+                return new Result(0, "部分消息标记失败", null);
+            }
+        } catch (IOException e) {
+            return new Result(0, "标记失败：无效的请求格式", null);
         }
     }
+
 
 
     /**
