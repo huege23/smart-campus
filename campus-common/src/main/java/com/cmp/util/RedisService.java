@@ -126,7 +126,10 @@ public class RedisService {
     // 存储用户统计数据到 Redis
     public void cacheUserStatistics(Map<String, Object> stats) {
         String key = "user_statistics";  // Redis 中的缓存键
-        jedis.hset(key, (Map) stats);  // 使用 hash 类型存储
+//        jedis.hset(key, (Map) stats);  // 使用 hash 类型存储
+        for (Map.Entry<String, Object> entry : stats.entrySet()) {
+            jedis.hset(key, entry.getKey(), String.valueOf(entry.getValue()));
+        }
         jedis.expire(key, 120);  // 设置缓存过期时间为 2 分钟
     }
 
@@ -143,7 +146,11 @@ public class RedisService {
     // 存储报修统计数据到 Redis
     public void cacheRepairStatistics(Map<String, Object> stats) {
         String key = "repair_statistics";  // Redis 中的缓存键
-        jedis.hset(key, (Map) stats);  // 使用 hash 类型存储
+//        jedis.hset(key, (Map) stats);  // 使用 hash 类型存储
+        for (Map.Entry<String, Object> entry : stats.entrySet()) {
+            jedis.hset(key, entry.getKey(), String.valueOf(entry.getValue()));  // 将每个字段和值逐个写入
+        }
+
         jedis.expire(key, 120);  // 设置缓存过期时间为 2 分钟
     }
 
