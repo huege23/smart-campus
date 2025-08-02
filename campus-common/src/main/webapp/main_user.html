@@ -56,26 +56,6 @@
             activeMessageTab: 'all',
             currentPage: 1,
             pageSize: 5,
-            // 测试 硬编码
-            // messages: [
-            //     {
-            //         id: 1,
-            //         title: '系统公告',
-            //         content: '校园系统将于本周六进行维护升级',
-            //         type: 0, // 0=公告
-            //         read_flag: false,
-            //         updated_at: '2025-07-21T10:00:00'
-            //     },
-            //     {
-            //         id: 2,
-            //         title: '您的报修已处理',
-            //         content: '您提交的宿舍水管报修已完成维修',
-            //         type: 1, // 1=通知
-            //         read_flag: false,
-            //         updated_at: '2025-07-21T10:05:00'
-            //     }
-            // ],
-            // messages: [],
             menus: [
                 {
                     title: '个人中心',
@@ -93,12 +73,6 @@
                             name: '1-2',
                             content: 'borrow.html',
                             icon: 'el-icon-tickets'
-                        },
-                        {
-                            title: '账户安全',
-                            name: '1-3',
-                            content: 'security.html',
-                            icon: 'el-icon-lock'
                         }
                     ]
                 },
@@ -143,25 +117,6 @@
                             name: '3-2',
                             content: 'user/repair/repair_list.html',
                             icon: 'el-icon-document-copy'
-                        }
-                    ]
-                },
-                {
-                    title: '投诉反馈',
-                    name: '4',
-                    icon: 'el-icon-message',
-                    children: [
-                        {
-                            title: '提交投诉',
-                            name: '4-1',
-                            content: 'complain_submit.html',
-                            icon: 'el-icon-chat-dot-square'
-                        },
-                        {
-                            title: '我的反馈',
-                            name: '4-2',
-                            content: 'complain_list.html',
-                            icon: 'el-icon-s-order'
                         }
                     ]
                 }
