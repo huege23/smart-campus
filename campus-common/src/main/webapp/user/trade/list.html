@@ -7,368 +7,91 @@
     <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
     <link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
     <script src="https://unpkg.com/element-ui/lib/index.js"></script>
+    <link rel="stylesheet" href="../../css/product-list.css">
+    <script src="../../product-list.js"></script>
+    <style>
+        body {
+            font-family: "PingFang SC", "宋体", sans-serif;
+            margin: 0; padding: 0; height: 100%;
+        }
+        .el-header {
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .search-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+        .search-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .search-item label {
+            margin-right: 2px;
+            width: 80px;
+            text-align: right;
+        }
+        .operation-buttons {
+            margin-left: auto;
+            display: flex;
+            gap: 3px;
+        }
+        .custom-drawer {
+            width: 400px !important;
+        }
+        .el-drawer__header{
+            margin-bottom: 10px;
+        }
+        .el-drawer__body {
+            padding: 30px;
+        }
+        .list-item .el-input {
+            margin-bottom: 15px;
+        }
+        .filter-tree {
+            height: calc(100vh - 180px);
+            overflow-y: auto;
+        }
+        .pictures {
+            width: 100%;
+            margin: 20px auto;
+        }
+        .slidestyle {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .el-carousel__indicator {
+            padding: 12px 4px;
+        }
+        .buttons{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .el-footer {
+            text-align: center;
+            padding: 20px;
+        }
+        .item {
+            margin: 4px;
+        }
+        .left .el-tooltip__popper,
+        .right .el-tooltip__popper {
+            padding: 8px 10px;
+        }
+    </style>
 </head>
-<style>
-    body {
-        font-family: "PingFang SC", "宋体", sans-serif;
-        margin: 0; padding: 0; height: 100%;
-    }
-    .el-header {
-        padding: 20px;
-        margin-bottom: 20px;
-    }
-    .search-container {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 15px;
-        margin-bottom: 10px;
-    }
-    .search-item {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-    }
-
-    .search-item label {
-        margin-right: 2px;
-        width: 80px;
-        text-align: right;
-    }
-    .operation-buttons {
-        margin-left: auto;
-        display: flex;
-        gap: 3px;
-    }
-     .custom-drawer {
-         width: 400px !important;
-     }
-    .el-drawer__header{
-        margin-bottom: 10px;
-    }
-    .el-drawer__body {
-        padding: 30px;
-    }
-    .list-item .el-input {
-        margin-bottom: 15px;
-    }
-    .filter-tree {
-        height: calc(100vh - 180px);
-        overflow-y: auto;
-    }
-    .pictures {
-        width: 100%;
-        margin: 20px auto;
-    }
-    .slidestyle {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-    .el-carousel__indicator {
-        padding: 12px 4px;
-    }
-
-    /* 空状态样式 */
-    .empty-state {
-        padding: 50px 0;
-        text-align: center;
-    }
-
-    /* 商品卡片容器 */
-    .product-card {
-        height: 440px;
-        overflow: hidden;
-    }
-
-    .card-image-container {
-        position: relative;
-        height: 270px;
-        overflow: hidden;
-    }
-    .image-count{
-        position: absolute;
-        bottom: 10px;
-        right: 10px;
-        background-color: rgba(0, 0, 0, 0.6);
-        color: white;
-        padding: 4px 8px;
-        border-radius: 12px;
-        font-size: 12px;
-        display: flex;
-        align-items: center;
-        z-index: 1;
-    }
-    .image-count i {
-        margin-right: 4px;
-        font-size: 14px;
-    }
-    .image {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        transition: transform 0.3s ease;
-    }
-
-    .product-card:hover .image {
-        transform: scale(1.05);
-    }
-
-    .card-info {
-        padding: 14px;
-    }
-
-    .title {
-        margin-bottom: 8px;
-        font-size: 16px;
-        font-weight: bold;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis; /* 显示省略号 */
-    }
-
-    .content {
-        margin-bottom: 12px;
-        font-size: 12px;
-        color: #666;
-        display: -webkit-box;
-        -webkit-line-clamp: 1;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-        text-overflow: ellipsis; /* 显示省略号 */
-    }
-
-    /* 时间和价格 */
-    .meta {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin: 8px 0;
-        font-size: 12px;
-        color: #888;
-    }
-
-    /* 价格高亮 */
-    .price {
-        color: orange;
-        font-weight: bold;
-    }
-
-    /* 发布者信息 */
-    .publisher {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-top: 12px;
-        font-size: 15px;
-        color: #999;
-    }
-
-    .publisher-info {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-    }
-
-    .publisher-avatar {
-        width: 20px;
-        height: 20px;
-        border-radius: 50%;
-        object-fit: cover;
-        vertical-align: middle; /* 确保垂直对齐 */
-    }
-    .publisher-name {
-        line-height: 1;
-    }
-    .view-count {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-    }
-    .card-wrapper {
-        padding-bottom: 30px; /* 设置行间距 */
-    }
-
-    .preview-image-wrapper {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        height: 100%;
-        background-color: #f5f5f5;
-        position: relative;
-    }
-
-    .preview-image {
-        max-width: 100%;
-        max-height: 100%;
-        object-fit: contain;
-    }
-
-    /* 图片序号 */
-    .image-index {
-        position: absolute;
-        bottom: 16px;
-        right: 16px;
-        background-color: rgba(0, 0, 0, 0.6);
-        color: white;
-        font-size: 14px;
-        padding: 4px 10px;
-        border-radius: 16px;
-    }
-
-    /* 轮播箭头样式 */
-    .el-carousel__arrow {
-        background-color: rgba(0, 0, 0, 0.5);
-        width: 40px;
-        height: 40px;
-        font-size: 20px;
-    }
-    .el-carousel__arrow:hover {
-        background-color: rgba(0, 0, 0, 0.7);
-    }
-    /* 对话框整体样式 */
-    .detail-dialog .el-dialog__body {
-        padding: 0;
-    }
-
-    .detail-container {
-        height: 70vh;
-        display: flex;
-    }
-
-    /* 左侧图片区域 */
-    .detail-left {
-        flex: 1;
-        border-right: 1px solid #ebeef5;
-        padding: 10px;
-    }
-
-    /* 右侧信息区域 */
-    .detail-right {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        padding: 20px;
-        overflow-y: auto;
-    }
-
-    /* 商品基本信息 */
-    .product-info {
-        margin-bottom: 20px;
-    }
-
-    .product-title {
-        margin: 0 0 10px 0;
-        font-size: 22px;
-    }
-
-    .price-section {
-        margin: 15px 0;
-    }
-
-    .price {
-        color: orange;
-        font-size: 24px;
-        font-weight: bold;
-    }
-
-    .product-meta {
-        margin: 10px 0;
-        color: #999;
-        font-size: 14px;
-    }
-
-    .product-content {
-        margin: 15px 0;
-        line-height: 1.6;
-        color: #666;
-    }
-
-    /* 发布者信息 */
-    .seller-info {
-        margin: 20px 0;
-        padding: 15px 0;
-        border-top: 1px solid #eee;
-        border-bottom: 1px solid #eee;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-    }
-
-    .seller-header {
-        display: flex;
-        align-items: center;
-    }
-
-    .seller-details {
-        margin-left: 15px;
-    }
-
-    .seller-details h3 {
-        margin-bottom: 5px;
-    }
-    /* 评论区 */
-    .comment-section {
-        flex-grow: 1;
-    }
-
-    .comment-section h3 {
-        margin: 0 0 15px 0;
-    }
-
-    .comment-list {
-        max-height: 200px;
-        overflow-y: auto;
-        margin-bottom: 15px;
-    }
-
-    .comment-item {
-        display: flex;
-        margin-bottom: 15px;
-    }
-
-    .comment-content {
-        margin-left: 10px;
-    }
-
-    .comment-author {
-        font-weight: bold;
-        font-size: 14px;
-    }
-
-    .comment-text {
-        margin: 5px 0;
-        font-size: 13px;
-    }
-
-    .comment-time {
-        color: #999;
-        font-size: 12px;
-    }
-
-    .comment-form {
-        margin-top: 20px;
-    }
-    .buttons{
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 20px;
-    }
-    .el-icon-star-off {
-        color: #c0c4cc;
-        cursor: pointer;
-    }
-    .el-icon-star-on {
-        color: #f7ba2a;
-        cursor: pointer;
-    }
-</style>
-</style>
 <body>
 <div id="List">
     <el-container>
         <el-header>
             <div class="search-container">
+                <!-- 搜索栏 -->
                 <div class="search-item">
                     <label>名称：</label>
                     <el-input
@@ -396,7 +119,7 @@
                     <el-select v-model="goods.status" clearable placeholder="请选择出售状态"  @change="query">
                         <el-option
                                 v-for="(item,index) in options"
-                                :key="item.index"
+                                :key="index"
                                 :label="item.label"
                                 :value="item.value">
                         </el-option>
@@ -409,27 +132,30 @@
                         选择分类
                     </el-button>
                 </div>
-                    <el-drawer title="闲置分类" :visible.sync="drawer" :with-header="true" size="25%" custom-class="custom-drawer">
-                      <div class="list-item">
-                          <el-input
-                                  placeholder="输入分类关键字进行查询"
-                                  style="width: 340px"
-                                  v-model="filterText">
-                          </el-input>
-                          <el-tree
-                                  class="filter-tree"
-                                  :data="typedata"
-                                  :props="defaultProps"
-                                  default-expand-all
-                                  :filter-node-method="filterNode"
-                                  @node-click="handleCategoryClick"
-                                  ref="tree">
-                          </el-tree>
-                      </div>
-                    </el-drawer>
+                <!-- 分类抽屉 -->
+                <el-drawer title="闲置分类" :visible.sync="drawer" :with-header="true" size="25%" custom-class="custom-drawer">
+                    <div class="list-item">
+                        <el-input
+                                placeholder="输入分类关键字进行查询"
+                                style="width: 340px"
+                                v-model="filterText">
+                        </el-input>
+                        <el-tree
+                                class="filter-tree"
+                                :data="typedata"
+                                :props="defaultProps"
+                                default-expand-all
+                                :filter-node-method="filterNode"
+                                @node-click="handleCategoryClick"
+                                ref="tree">
+                        </el-tree>
+                    </div>
+                </el-drawer>
             </div>
         </el-header>
+
         <el-main>
+            <!-- 轮播图 -->
             <div class="pictures">
                 <el-carousel indicator-position="outside" height="350px">
                     <el-carousel-item v-for="item in slides" :key="item.id">
@@ -437,174 +163,37 @@
                     </el-carousel-item>
                 </el-carousel>
             </div>
+            <!-- 排序和签到按钮 -->
             <div class="buttons">
                 <el-button-group>
                     <el-button :type="sortType === 'new' ? 'primary' : ''"
                                icon="el-icon-s-marketing" @click="handleSort('new')">最新
                     </el-button>
-
-                    <el-button
-                            :type="sortType === 'hot' ? 'primary' : ''"
-                            @click="handleSort('hot')">最热<i class="el-icon-s-comment"></i>
+                    <el-button :type="sortType === 'hot' ? 'primary' : ''"
+                               @click="handleSort('hot')">最热<i class="el-icon-s-comment"></i>
                     </el-button>
                 </el-button-group>
                 <el-button-group>
                     <el-button :type="isSigned ? 'success' : 'primary'"
-                    :icon="isSigned ? 'el-icon-check' : 'el-icon-s-flag'"
-                    @click="daySign">{{ isSigned ? '已签到' : '签到' }}
+                               :icon="isSigned ? 'el-icon-check' : 'el-icon-s-flag'"
+                               @click="daySign">{{ isSigned ? '已签到' : '签到' }}
                     </el-button>
-                    <el-button type="primary" icon="el-icon-share">转发</el-button>
+                    <el-button type="primary" icon="el-icon-share" @click="copyLink">转发</el-button>
                 </el-button-group>
             </div>
-            <div class="contentContainer" >
-                    <div v-if="cardList.length === 0" class="empty-state">
-                        <el-empty description="暂无商品数据"></el-empty>
-                    </div>
-                    <el-row :gutter="30" v-else>
-                        <el-col :span="6" v-for="(item, index) in cardList" :key="index">
-                            <div class="card-wrapper">
-                                <el-card class="product-card" :body-style="{ padding: '0px' }">
-                                    <!-- 图片区域 - 点击触发预览 -->
-                                    <div class="card-image-container" @click="showImagePreview(item.images,item)">
-                                        <img :src="item.images[0]" class="image" alt="商品图片">
-                                        <!-- 多张图片时显示数量标记 -->
-                                        <div v-if="item.images && item.images.length > 1" class="image-count">
-                                            <i class="el-icon-picture"></i> {{ item.images.length }}
-                                        </div>
-                                    </div>
-                                    <div class="card-info">
-                                        <h3 class="title">{{ item.title || '未命名商品' }}</h3>
-                                        <p class="content">{{ item.content || '暂无商品介绍内容'}}</p>
-                                        <div class="meta">
-                                            <time class="time">{{ item.time || '暂无时间' }}</time>
-                                            <span class="price">{{ item.price || '暂无价格' }}</span>
-                                        </div>
-                                        <div class="publisher">
-                                           <span class="publisher-info">
-                                                <img class="publisher-avatar" :src="item.head">
-                                                <span class="publisher-name">{{ item.name || '未知发布者' }}</span>
-                                           </span>
-                                            <span class="view-count">
-                                                <i :class="item.is_favorite === 1 ? 'el-icon-star-on' : 'el-icon-star-off'"
-                                                @click="toggleFavorite(item)"></i>
-                                                {{ item.view_count }}
-                                            </span>
-                                        </div>
-                                    </div>
-                                </el-card>
-                            </div>
-                        </el-col>
-                    </el-row>
-                <!-- 图片预览对话框 -->
-                <el-dialog
-                        :visible.sync="previewVisible"
-                        title="商品详情"
-                        :close-on-click-modal="false"
-                        width="70%"
-                        custom-class="detail-dialog">
-
-                    <div class="detail-container">
-                        <!-- 左侧图片区域 -->
-                        <div class="detail-left">
-                            <el-carousel
-                                    height="600px"
-                                    indicator-position="outside"
-                                    arrow="always"
-                                    ref="previewCarousel">
-                                <el-carousel-item v-for="(img, idx) in previewImages" :key="idx">
-                                    <div class="preview-image-wrapper">
-                                        <img :src="img" class="preview-image" alt="商品图片">
-                                        <div class="image-index">
-                                            {{ idx + 1 }}/{{ previewImages.length }}
-                                        </div>
-                                    </div>
-                                </el-carousel-item>
-                            </el-carousel>
-                        </div>
-
-                        <!-- 右侧信息区域 -->
-                        <div class="detail-right">
-                            <!-- 商品基本信息 -->
-                            <div class="product-info">
-                                <h2 class="product-title">{{ currentItem.title || '未命名商品' }}</h2>
-                                <div class="price-section">
-                                    <span class="price">{{ currentItem.price || '暂无价格' }}</span>
-                                </div>
-                                <div class="product-meta">
-                                    <span class="time">{{ currentItem.time || '暂无时间' }}</span>
-                                </div>
-                                <div class="product-content">
-                                    {{ currentItem.content || '暂无商品描述' }}
-                                </div>
-                            </div>
-
-                            <!-- 发布者信息 -->
-                            <div class="seller-info">
-                                <div class="seller-header">
-                                    <el-avatar :src="currentItem.head" :size="50"></el-avatar>
-                                    <div class="seller-details">
-                                        <h3>{{ currentItem.name || '未知发布者' }}</h3>
-                                        <el-rate
-                                                v-model="sellerRating"
-                                                disabled
-                                                show-score
-                                                text-color="#ff9900"
-                                                score-template="{value}">
-                                        </el-rate>
-                                    </div>
-                                </div>
-                                <el-button
-                                        :type="isFollowing ? 'default' : 'danger'" round
-                                        @click="toggleFollow" :loading="loading">
-                                    {{ isFollowing ? '已关注' : '+关注' }}
-                                </el-button>
-                            </div>
-
-                            <!-- 评论区 -->
-                            <div class="comment-section">
-                                <h3>商品评论</h3>
-                                <div class="comment-list">
-                                    <div v-for="(comment, index) in currentItem.comments" :key="index" class="comment-item">
-                                        <el-avatar :size="40" :src="comment.avatar||'../../images/profile.png'"></el-avatar>
-                                        <div class="comment-content">
-                                            <div class="comment-author">{{ comment.name }}</div>
-                                            <div class="comment-text">{{ comment.judge_content }}</div>
-                                            <div class="comment-time">{{ comment.judge_time }}</div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- 发表评论 -->
-                                <div class="comment-form">
-                                    <el-input
-                                            type="textarea"
-                                            :rows="3"
-                                            placeholder="请输入您的评论"
-                                            v-model="newComment">
-                                    </el-input>
-                                    <el-button
-                                            type="primary"
-                                            @click="submitComment"
-                                            style="margin-top: 10px;">
-                                        发表评论
-                                    </el-button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <span slot="footer" class="dialog-footer">
-                        <el-button @click="previewVisible = false">关闭</el-button>
-                    </span>
-                </el-dialog>
+            <!-- 复用商品列表组件 -->
+            <div class="contentContainer">
+                <product-list :products="cardList" title="商品列表"></product-list>
             </div>
         </el-main>
+
         <el-footer>
-            <template>
-                <el-backtop target=".page-component__scroll .el-scrollbar__wrap"></el-backtop>
-            </template>
+            <el-backtop target=".page-component__scroll .el-scrollbar__wrap"></el-backtop>
+            <p>© 闲置列表</p>
         </el-footer>
     </el-container>
 </div>
+
 <script>
     new Vue({
         el: '#List',
@@ -615,35 +204,23 @@
         },
         data() {
             return {
-                isFollowing: false,
-                loading: false,
                 isSigned: false,
                 filterText: '',
                 drawer: false,
-                // 预览相关状态
-                previewVisible: false,
-                previewImages: [],
-                typedata: [], // 抽屉内容
-                cardList: [],
+                cardList: [], // 商品列表数据（传递给组件）
                 options: [
                     { label: '全部', value: null },
                     { label: '出售中', value: 1 },
                     { label: '已卖出', value: 0 }
                 ],
-                currentItem: {}, // 当前预览的商品项
-                goods: {selectedId: null, title: '', status:null, sortType: 'new',},
-                sellerRating: 4.5, // 卖家评分
-                newComment: '',
+                goods: { selectedId: null, title: '', status: null },
                 slides: [
                     { id: 1, imageUrl: '../../images/slide1.jpg' },
-                    { id: 2, imageUrl:'../../images/slide2.jpg'},
-                    { id: 3, imageUrl: '../../images/slide3.jpg'},
-                    { id: 4, imageUrl:'../../images/slide4.jpg' }
+                    { id: 2, imageUrl: '../../images/slide2.jpg' },
+                    { id: 3, imageUrl: '../../images/slide3.jpg' },
+                    { id: 4, imageUrl: '../../images/slide4.jpg' }
                 ],
-                defaultProps: {
-                    children: 'children',
-                    label: 'label'
-                },
+                defaultProps: { children: 'children', label: 'label' },
                 pickerOptions: {
                     shortcuts: [{
                         text: '最近一周',
@@ -671,90 +248,59 @@
                         }
                     }]
                 },
-                timeRange: ''
+                timeRange: '',
+                sortType: 'new' // 排序类型：new-最新，hot-最热
             };
         },
         methods: {
-            checkFollow() {
-                this.loading = true;
-                axios.get('../../user/goodslist/isFollow', {
-                    params: {user_id: this.currentItem.user_id}
-                }).then(res => {
-                    if (res.data.code === 1) {
-                        this.isFollowing = res.data.data;
-                    } else {
-                        this.$message.error('关注状态查询失败')
-                    }
-                }).catch(error => {
-                    console.error('关注请求失败', error);
-                    this.$message.error('关注失败，请重试');
-                }).finally(() => {
-                    this.loading = false;
-                });
+            copyLink() {
+                let currentUrl = window.location.href;
+                navigator.clipboard.writeText(currentUrl)
+                    .then(() => {
+                        this.$message.success('链接已复制，可分享给他人');
+                    }).catch(err => {
+                        console.error('复制失败:', err);
+                        this.$message.error('复制失败，请手动复制链接');
+                    });
             },
-            toggleFollow() {
-                if (this.loading || !this.currentItem) return;
-                this.loading = true;
-                let url = this.isFollowing ? '../../user/goodslist/removeFollow'
-                    : '../../user/goodslist/addFollow';
-                axios.get(url, {
-                    params: { user_id: this.currentItem.user_id }
-                }).then(res => {
-                    if (res.data.code === 1) {
-                        this.isFollowing = !this.isFollowing;
-                        this.$message.success(res.data.msg);
-                    } else {
-                        this.$message.info(res.data.msg);
-                    }
-                }).catch(error => {
-                    console.error('操作失败:', error);
-                    this.$message.error('操作失败，请重试');
-                }).finally(() => {
-                    this.loading = false;
-                });
-            },
+            // 签到功能
             daySign() {
-                // 如果已签到，点击不重复操作
                 if (this.isSigned) {
-                    this.$message.info('今天已过签到了～');
+                    this.$message.info('今天已签到～');
                     return;
                 }
                 axios.get('../../user/goods/sign')
                     .then(res => {
                         if (res.data.code === 1) {
-                            // 签到成功,更新状态，切换按钮样式
                             this.isSigned = true;
                             this.$message.success(res.data.msg);
                         }
                     }).catch(error => {
-                        console.error('签到请求失败', error);
-                        this.$message.error('签到失败，请重试');
-                    });
+                    console.error('签到失败', error);
+                    this.$message.error('签到失败，请重试');
+                });
             },
-            checkSign() {//刷新就不会返回签到的状态了
+            // 检查签到状态
+            checkSign() {
                 axios.get('../../user/goods/checkSign')
                     .then(res => {
                         if (res.data.code === 1) {
                             this.isSigned = res.data.data;
-                        } else {
-                            this.$message.warning(res.data.msg);
                         }
-                    })
-                    .catch(err => {
-                        console.error('查询签到状态失败', err);
-                    });
+                    }).catch(err => {
+                    console.error('查询签到状态失败', err);
+                });
             },
+            // 搜索商品
             query() {
                 let params = {
                     status: this.goods.status,
                     id: this.goods.selectedId,
                     title: this.goods.title,
-                    sort: this.sortType,
-                    type: this.sortType,
+                    type: this.sortType
                 };
                 if (this.timeRange && this.timeRange.length === 2) {
                     [params.startTime, params.endTime] = this.timeRange;
-                    // console.log('时间参数:', params.startTime, params.endTime);
                 }
                 axios.get("../../user/goodslist/query",
                     {params}).then(res => {
@@ -763,10 +309,12 @@
                     this.$message.error("加载商品失败，请稍后重试");
                 });
             },
+            // 排序切换
             handleSort(type) {
                 this.sortType = type;
                 this.query();
             },
+            // 重置搜索条件
             resetSearch() {
                 this.goods.status = null;
                 this.goods.title = null;
@@ -774,149 +322,32 @@
                 this.goods.selectedId = null;
                 this.query();
             },
-
+            // 分类选择
             handleCategoryClick(node) {
-                if (node.id) {
-                    this.goods.selectedId = node.id;
-                    this.query();
-                } else {
-                    this.goods.selectedId = null;
-                    this.query();
-                }
+                this.goods.selectedId = node.id || null;
+                this.query();
+                this.drawer = false; // 关闭抽屉
             },
-            showImagePreview(images, item) {
-                if (!images || images.length === 0) {
-                    this.$message.warning('没有可预览的图片');
-                    return;
-                }
-                this.currentItem = {...item};
-                this.previewImages = Array.isArray(images) ? images : [images];
-                this.previewVisible = true;
-                this.checkFollow();
-                // 轮播组件初始化
-                this.$nextTick(() => {
-                    if (this.$refs.previewCarousel) {
-                        this.$refs.previewCarousel.setActiveItem(0);
-                    }
-                });
-            },
-            submitComment() {
-                if (!this.newComment.trim()) {
-                    this.$message.warning('请输入评论内容');
-                    return;
-                }
-                let params = {
-                    goodsId: this.currentItem.id,  // 当前商品ID
-                    content: this.newComment.trim()
-                };
-                axios.get('../../user/goodslist/add', { params })
-                    .then(res => {
-                        if (res.data.code === 1) {
-                            //刷新评论列表
-                            this.currentItem.comments.unshift({
-                                avatar: this.currentItem.avatar || '../../images/profile.png',
-                                name: this.currentItem.name,
-                                judge_content: this.newComment.trim(),
-                                judge_time: new Date().toLocaleString()
-                            });
-                            this.$message.success(res.data.msg);
-                            this.newComment = '';
-                        } else {
-                            this.$message.error(res.data.msg||'评论发表失败');
-                        }
-                    }).catch(error => {
-                        console.error('评论提交失败', error);
-                        this.$message.error('网络错误，请重试');
-                    });
-            },
+            // 分类筛选
             filterNode(value, data) {
                 if (!value) return true;
                 return data.label.indexOf(value) !== -1;
             },
+            // 加载分类树
             loadtree() {
                 axios.get("../../admin/tradelist/tree")
                     .then(res => {
-                        this.typedata = res.data.data;
+                        this.typedata = res.data.data || [];
                     }).catch(error => {
-                    this.$message.error("加载商品类别失败");
+                    this.$message.error("加载分类失败");
                 });
-            },
-            toggleFavorite(item) {
-                // 1. 计算新状态（1=收藏，0=取消收藏）
-                let newStatus = item.is_favorite === 1 ? 0 : 1;
-                // 2. 乐观更新UI（先更新视图，提升体验）
-                item.is_favorite = newStatus;
-                // 更新总收藏数（对应goods.view_count）
-                if (newStatus === 1) {
-                    item.view_count = (item.view_count || 0) + 1;
-                } else {
-                    item.view_count = Math.max(0, (item.view_count || 0) - 1);
-                }
-                // 3. 发送请求到后端
-                axios.get('../../user/goodslist/favorite', {
-                    params: {
-                        goods_id: item.id,       // 商品ID
-                        status: newStatus,       // 新状态（1/0）
-                        user_id: item.user_id    // 卖家ID（receiver_id）
-                    }
-                }).then(res => {
-                    console.log('API收藏操作:', item);
-                    if (res.data.code === 1) {
-                        this.$message.success(newStatus === 1 ? '收藏成功' : '取消收藏成功');
-                    } else {
-                        this.$message.error(res.data.msg || '操作失败');
-                        // 回滚UI
-                        this.rollbackUI(item, newStatus);
-                    }
-                }).catch(error => {
-                    console.error('请求失败:', error);
-                    this.$message.error('网络错误，请重试');
-                    // 回滚UI
-                    this.rollbackUI(item, newStatus);
-                });
-            },
-            // 回滚UI状态（请求失败时）
-            rollbackUI(item, newStatus) {
-                item.is_favorite = newStatus === 1 ? 0 : 1;
-                if (newStatus === 1) {
-                    item.view_count = Math.max(0, (item.view_count || 0) - 1);
-                } else {
-                    item.view_count = (item.view_count || 0) + 1;
-                }
-            },          // 用户端 → Web服务器 → Redis缓存层 → 定时任务 → 数据库
+            }
         },
-
-        //     toggleFavorite(item) {
-        //         let newStatus = item.is_favorite === 1 ? 0 : 1; // 切换状态
-        //
-        //         axios.get('../../user/goodslist/favorite', {
-        //             params: {
-        //                 goods_id: item.id,
-        //                 status: newStatus,
-        //                 user_id: item.user_id
-        //             }
-        //         }).then(res => {
-        //             console.log('API收藏操作:', item); // 调试用
-        //             // 更新本地状态
-        //             item.is_favorite = newStatus;
-        //             // 更新总收藏数
-        //             if (newStatus === 1) {
-        //                 item.view = (item.view|| 0) + 1;
-        //             } else {
-        //                 item.view = Math.max(0, (item.view || 0) - 1);
-        //             }
-        //             this.$message.success(newStatus === 1 ? '已收藏' : '已取消收藏');
-        //         }).catch(error => {
-        //             console.error('操作失败:', error);
-        //             this.$message.error('操作失败，请重试');
-        //         });
-        //     }
-        // },
         created() {
-            this.loadtree();
-            this.query();
-            this.checkSign();
-        },
+            this.loadtree(); // 加载分类
+            this.query(); // 加载商品列表
+            this.checkSign(); // 检查签到状态
+        }
     });
 </script>
 </body>

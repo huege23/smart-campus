@@ -8,6 +8,8 @@
     <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
     <link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
     <script src="https://unpkg.com/element-ui/lib/index.js"></script>
+    <link rel="stylesheet" href="../../css/product-list.css">
+    <script src="../../product-list.js"></script>
     <script src="../../echarts.min.js"></script>
     <style>
         body {
@@ -106,23 +108,22 @@
     </div>
     <div class="tabs">
         <el-tabs v-model="activeTab">
-            <el-tab-pane label="我发布的" name="published">
-                <p>这里显示我发布的商品</p>
+            <el-tab-pane label="发布" name="published">
+                <product-list :products="publishedItems" title="发布的商品"></product-list>
             </el-tab-pane>
-            <el-tab-pane label="我收藏的" name="favorites">
-                <p>这里显示我收藏的商品</p>
+            <el-tab-pane label="收藏" name="favorites">
+                <product-list :products="favoriteItems" title="收藏的商品"></product-list>
             </el-tab-pane>
-            <el-tab-pane :label="targetUserId ? 'Ta关注的' : '我关注的'" name="following">
+            <el-tab-pane label="关注" name="following">
                 <div v-for="(user, index) in followingList" :key="user.id">
                     <div class="following-item">
-                        <div class="following-item1" >
+                        <div class="following-item1">
                             <img :src="user.avatar || '../../images/profile.png'" alt="头像" class="avatar1"
-                            @click="goToUserPage(user.id)" style="cursor: pointer">
+                                 @click="goToUserPage(user.id)" style="cursor: pointer">
                             <span class="name1">{{ user.name }}</span>
                         </div>
-                        <el-button class="btn">已关注</el-button>
+                        <el-button>已关注</el-button>
                     </div>
-                    <!-- 分隔线（最后一项不显示） -->
                     <el-divider v-if="index !== followingList.length - 1"></el-divider>
                 </div>
                 <p v-if="followingList.length === 0" class="empty">暂无关注的用户</p>
@@ -152,11 +153,11 @@
         el: '#my',
         data() {
             return {
-                followingList:[],
-                favoritesItem:[],
-                publishedItem:[],
+                followingList: [],
+                favoriteItems: [],
+                publishedItems: [],
                 activeTab: 'published',
-                user: {name: '', class_name: '', email: '', user_code: '', avatar: ''},
+                user: { id:'', name: '', class_name: '', email: '', user_code: '', avatar: '' },
                 signedDays: [],
                 totalDays: 0,
                 maxContinuousDays: 0,
@@ -164,7 +165,7 @@
                 calendarDate: new Date(),
                 signStatsList: [],
                 chart: null,
-                targetUserId: null, // 目标用户ID（他人主页时为具体ID，自己主页时为null）
+                targetUserId: null // 目标用户ID
             };
         },
         watch: {
@@ -175,80 +176,60 @@
             },
             activeTab(newVal) {
                 if (newVal === 'sign') {
-                    this.$nextTick(() => {
-                        this.ForChart();
-                    });
+                    this.$nextTick(() => this.initChart());
                 }
             }
         },
         methods: {
-            goToUserPage(followed){
-                window.location.href=`../../user/trade/my.html?id=${followed}`;
+            // 跳转到用户页面
+            goToUserPage(userId) {
+                if (userId === this.user.id) return;
+                window.location.href = `../../user/trade/my.html?id=${userId}`;
             },
-            fetchUserInfo(userId) {
-                //传递目标用户ID
-                axios.get('../../user/goodslist/getUser', {
-                    params: { id: userId }
-                }).then(res => {
-                        this.user = res.data;
+
+            // 统一加载用户相关数据（合并三个方法）
+            loadUserData() {
+                // 统一参数：如果有targetUserId则传递，否则不传递
+                let params = this.targetUserId ? { userId: this.targetUserId } : {};
+                Promise.all([
+                    //加载发布的商品
+                    axios.get('../../user/goodslist/queryPublished', { params }),
+                    //加载收藏的商品
+                    axios.get('../../user/goodslist/favoriteItems', { params }),
+                    //加载关注列表
+                    axios.get('../../user/goodslist/queryFollows', {params})
+                ]).then(([publishedRes, favoriteRes, followingRes]) => {
+                    this.publishedItems = publishedRes.data.data || [];
+                    this.favoriteItems = favoriteRes.data.data || [];
+                    this.followingList = followingRes.data || [];
                 }).catch(err => {
-                    console.error('获取用户信息失败', err);
-                    this.$message.error('加载用户信息失败');
+                    console.error('加载用户数据失败', err);
+                    this.$message.error('加载数据失败，请重试');
                 });
             },
-            loadFollowingList() {
-                if (this.targetUserId) {
-                    this.OthersFollowing(this.targetUserId); // 他人主页：加载目标用户的关注列表
-                } else {
-                    this.getFollowingList();// 自己主页：加载自己的关注列表
-                }
-            },
-            //获取他人的关注列表
-            OthersFollowing(targetUserId) {
-                axios.get('../../user/goodslist/queryFollows', {
-                    params: { id: targetUserId }
-                }).then(res => {
-                    this.followingList = res.data || []; // 替换为他人的关注列表
-                }).catch(error => {
-                    console.error('获取他人关注列表失败：', error);
-                    this.$message.error('加载关注列表失败');
-                });
-            },
-            getUser() {
-                axios.get('../../user/goodslist/getUser')
-                    .then(res => {
-                        this.user = res.data;
-                    })
-                    .catch(error => {
-                        console.error('获取用户信息失败:', error);
-                        this.$message.error('获取用户信息失败');
+            // 获取用户信息
+            fetchUserInfo(userId) {
+                axios.get('../../user/goodslist/getUser', { params: { id: userId } })
+                    .then(res => this.user = res.data)
+                    .catch(err => {
+                        console.error('获取用户信息失败', err);
+                        this.$message.error('加载用户信息失败');
                     });
             },
-            getFollowingList() {
-                axios.get('../../user/goodslist/queryFollows')
-                    .then(res => {
-                        this.followingList = res.data || [];
-                    })
-                    .catch(error => {
-                        console.error('获取关注列表失败：', error);
-                        this.$message.error('加载关注列表失败，请重试');
-                    })
-            },
+            // 格式化年月
             formatYearMonth(date) {
                 let year = date.getFullYear();
                 let month = String(date.getMonth() + 1).padStart(2, '0');
                 return `${year}${month}`;
             },
+
+            // 签到相关方法
             fetchSignedDays() {
                 axios.get('../../user/goods/getSignedDays', {
                     params: { yearMonth: this.currentYearMonth }
                 }).then(res => {
-                    if (res.data.code === 1) {
-                        this.signedDays = res.data.data || [];
-                    }
-                }).catch(err => {
-                    console.error('获取签到数据失败', err);
-                });
+                    if (res.data.code === 1) this.signedDays = res.data.data || [];
+                }).catch(err => console.error('获取签到数据失败', err));
             },
             fetchSignStats() {
                 axios.get('../../user/goods/getSignStats', {
@@ -258,9 +239,7 @@
                         this.totalDays = res.data.data.total_days || 0;
                         this.maxContinuousDays = res.data.data.max_continuous_days || 0;
                     }
-                }).catch(err => {
-                    console.error('获取统计数据失败', err);
-                });
+                }).catch(err => console.error('获取统计数据失败', err));
             },
             isSigned(date) {
                 let cyear = date.getFullYear();
@@ -270,84 +249,46 @@
                 let tmonth = parseInt(this.currentYearMonth.substring(4, 6));
                 return cyear === tyear && cmonth === tmonth && this.signedDays.includes(cday);
             },
-            ForChart() {
+            loadChartData() {
                 let months = [];
                 let today = new Date();
                 for (let i = 5; i >= 0; i--) {
                     let date = new Date(today.getFullYear(), today.getMonth() - i, 1);
                     months.push(this.formatYearMonth(date));
                 }
-                Promise.all(
-                    months.map(month =>
-                        axios.get('../../user/goods/getSignStats', { params: { yearMonth: month } })
-                    )
-                ).then(responses => {
+                Promise.all(months.map(month =>
+                    axios.get('../../user/goods/getSignStats', { params: { yearMonth: month } })
+                )).then(responses => {
                     this.signStatsList = responses.map((res, index) => {
                         let data = res.data.data || { total_days: 0, max_continuous_days: 0 };
                         return {
-                            month: months[index],
                             monthText: months[index].substring(4) + '月',
                             totalDays: data.total_days || 0,
                             maxContinuousDays: data.max_continuous_days || 0
                         };
                     });
                     this.initChart();
-                }).catch(err => {
-                    console.error('获取多月份数据失败', err);
-                });
+                }).catch(err => console.error('获取多月份数据失败', err));
             },
-            initChart() {
-                const container = document.getElementById('signChart');
-                if (!container) {
-                    console.error('图表容器未找到');
-                    return;
-                }
-                // 确保有数据
-                if (!this.signStatsList || this.signStatsList.length === 0) {
-                    console.error('没有可用的图表数据');
-                    return;
-                }
-                // 先销毁旧图表（如果有）
-                if (this.chart) {
-                    this.chart.dispose();
-                }
-                // 初始化新图表
-                this.chart = echarts.init(container);
-                if (!this.signStatsList.length) return;
 
-                const option = {
-                    title: {
-                        text: '近6个月签到统计',
-                        left: 'center'
-                    },
-                    tooltip: {
-                        trigger: 'axis',
-                        axisPointer: {
-                            type: 'line'
-                        }
-                    },
-                    legend: {
-                        data: ['总签到天数', '最大连续签到天数'],
-                        top: 30
-                    },
-                    grid: {
-                        left: '3%',
-                        right: '4%',
-                        bottom: '3%',
-                        containLabel: true
-                    },
+            initChart() {
+                let container = document.getElementById('signChart');
+                if (!container || !this.signStatsList.length) return;
+
+                if (this.chart) this.chart.dispose();
+                this.chart = echarts.init(container);
+
+                this.chart.setOption({
+                    title: { text: '近6个月签到统计', left: 'center' },
+                    tooltip: { trigger: 'axis', axisPointer: { type: 'line' } },
+                    legend: { data: ['总签到天数', '最大连续签到天数'], top: 30 },
+                    grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
                     xAxis: {
                         type: 'category',
                         data: this.signStatsList.map(item => item.monthText),
                         axisLabel: { interval: 0 }
                     },
-                    yAxis: {
-                        type: 'value',
-                        name: '天数',
-                        min: 0,
-                        max: 31,
-                        interval: 5
-                    },
+                    yAxis: { type: 'value', name: '天数', min: 0, max: 31, interval: 5 },
                     series: [
                         {
                             name: '总签到天数',
@@ -366,33 +307,21 @@
                             itemStyle: { radius: 6 }
                         }
                     ]
-                };
-                this.chart.setOption(option);
-                window.addEventListener('resize', this.handleResize);
-            },
-            handleResize() {
-                if (this.chart) {
-                    this.chart.resize();
-                }
+                });
+                window.addEventListener('resize', () => this.chart && this.chart.resize());
             }
         },
         created() {
-            this.getUser();
+            // 获取URL参数中的目标用户ID
+            this.targetUserId = new URLSearchParams(window.location.search).get('id');
+            this.fetchUserInfo(this.targetUserId || null);
+            // 统一加载发布/收藏/关注列表数据
+            this.loadUserData();
+            // 加载签到相关数据
             this.fetchSignedDays();
             this.fetchSignStats();
-            this.ForChart();
-            this.getFollowingList();
-            let params = new URLSearchParams(window.location.search);
-            this.targetUserId = params.get('id'); // 获取?id=xxx中的xxx
-            if (this.targetUserId) {
-                this.fetchUserInfo(this.targetUserId); // 加载他人基本信息
-            } else {
-                this.getUser(); // 加载自己基本信息
-            }
-            // 加载关注列表（根据是否有目标ID决定加载谁的列表）
-            this.loadFollowingList();
-
-        },
+            this.loadChartData();
+        }
     });
 </script>
 </body>
