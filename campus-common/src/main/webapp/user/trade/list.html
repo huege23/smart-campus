@@ -553,7 +553,11 @@
                                         </el-rate>
                                     </div>
                                 </div>
-                                <el-button type="danger" round>+关注</el-button>
+                                <el-button
+                                        :type="isFollowing ? 'default' : 'danger'" round
+                                        @click="toggleFollow" :loading="loading">
+                                    {{ isFollowing ? '已关注' : '+关注' }}
+                                </el-button>
                             </div>
 
                             <!-- 评论区 -->
@@ -611,6 +615,8 @@
         },
         data() {
             return {
+                isFollowing: false,
+                loading: false,
                 isSigned: false,
                 filterText: '',
                 drawer: false,
@@ -669,6 +675,44 @@
             };
         },
         methods: {
+            checkFollow() {
+                this.loading = true;
+                axios.get('../../user/goodslist/isFollow', {
+                    params: {user_id: this.currentItem.user_id}
+                }).then(res => {
+                    if (res.data.code === 1) {
+                        this.isFollowing = res.data.data;
+                    } else {
+                        this.$message.error('关注状态查询失败')
+                    }
+                }).catch(error => {
+                    console.error('关注请求失败', error);
+                    this.$message.error('关注失败，请重试');
+                }).finally(() => {
+                    this.loading = false;
+                });
+            },
+            toggleFollow() {
+                if (this.loading || !this.currentItem) return;
+                this.loading = true;
+                let url = this.isFollowing ? '../../user/goodslist/removeFollow'
+                    : '../../user/goodslist/addFollow';
+                axios.get(url, {
+                    params: { user_id: this.currentItem.user_id }
+                }).then(res => {
+                    if (res.data.code === 1) {
+                        this.isFollowing = !this.isFollowing;
+                        this.$message.success(res.data.msg);
+                    } else {
+                        this.$message.info(res.data.msg);
+                    }
+                }).catch(error => {
+                    console.error('操作失败:', error);
+                    this.$message.error('操作失败，请重试');
+                }).finally(() => {
+                    this.loading = false;
+                });
+            },
             daySign() {
                 // 如果已签到，点击不重复操作
                 if (this.isSigned) {
@@ -748,7 +792,7 @@
                 this.currentItem = {...item};
                 this.previewImages = Array.isArray(images) ? images : [images];
                 this.previewVisible = true;
-
+                this.checkFollow();
                 // 轮播组件初始化
                 this.$nextTick(() => {
                     if (this.$refs.previewCarousel) {

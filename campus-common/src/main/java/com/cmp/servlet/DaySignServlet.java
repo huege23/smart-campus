@@ -8,13 +8,14 @@ import com.cmp.vo.Result;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import redis.clients.jedis.Jedis;
 import redis.clients.jedis.JedisPool;
 import redis.clients.jedis.JedisPoolConfig;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @WebServlet("/user/goods/*")
 public class DaySignServlet extends BaseServlet {
@@ -88,7 +89,6 @@ public class DaySignServlet extends BaseServlet {
         }
     }
 
-    //待和前端“我的签到”结合
     public Result getSignedDays(HttpServletRequest req, HttpServletResponse resp) {
         try {
             int userId = SessionUtils.getCurrentUserId(req.getSession());
@@ -104,6 +104,37 @@ public class DaySignServlet extends BaseServlet {
             return new Result(0, "查询失败", null);
         }
     }
+
+    //获取统计数据
+    public Result getSignStats(HttpServletRequest req, HttpServletResponse resp) {
+        try {
+            int userId = SessionUtils.getCurrentUserId(req.getSession());
+            if (userId <= 0) {
+                return new Result(0, "请先登录", null);
+            }
+            String yearMonth = req.getParameter("yearMonth");
+            if (yearMonth == null || yearMonth.length() != 6) {
+                return new Result(0, "月份格式错误（应为yyyyMM）", null);
+            }
+
+            String sql = "SELECT total_days, max_continuous_days FROM user_sign_redis " +
+                    "WHERE user_id = ? AND `year_month` = ?";
+            DBHelper db = new DBHelper();
+            Map<String, Object> stats = db.querySingle(sql, userId, yearMonth);
+
+            if (stats == null) {
+                // 若当月无签到记录，返回默认值
+                stats = new HashMap<>();
+                stats.put("totalDays", 0);
+                stats.put("maxContinuousDays", 0);
+            }
+            return new Result(1, "查询成功", stats);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new Result(0, "查询统计失败", null);
+        }
+    }
+
 
     @Override
     public void destroy() {

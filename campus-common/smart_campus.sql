@@ -229,6 +229,12 @@ INSERT INTO `repair_type` VALUES (8, '热水系统维修', '热水故障、不�
 INSERT INTO `repair_type` VALUES (9, '厕所堵塞', '厕所堵塞疏通', '2025-07-25 15:20:33');
 INSERT INTO `repair_type` VALUES (10, '其他', '其他类型问题欢迎咨询', '2025-07-25 15:20:54');
 
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS = 0;
+
+-- ----------------------------
+-- Table structure for user_sign_follow
+-- ----------------------------
 DROP TABLE IF EXISTS `user_sign_follow`;
 CREATE TABLE `user_sign_follow`  (
                                      `id` int NOT NULL AUTO_INCREMENT COMMENT '主键ID',
@@ -248,15 +254,99 @@ CREATE TABLE `user_sign_follow`  (
                                      CONSTRAINT `fk_sign_user` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '用户签到关注表' ROW_FORMAT = Dynamic;
 
+-- ----------------------------
+-- Records of user_sign_follow
+-- ----------------------------
+
+SET FOREIGN_KEY_CHECKS = 1;
+
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS = 0;
+
+-- ----------------------------
+-- Table structure for user_follow
+-- ----------------------------
+DROP TABLE IF EXISTS `user_follow`;
+CREATE TABLE `user_follow`  (
+                                `id` int NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+                                `follower_user_id` int NOT NULL COMMENT '关注人ID（主动关注的用户，关联user表）',
+                                `followed_user_id` int NOT NULL COMMENT '被关注人ID（被关注的用户，关联user表）',
+                                `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '关注时间',
+                                `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间（如取消关注时更新）',
+                                PRIMARY KEY (`id`) USING BTREE,
+                                UNIQUE INDEX `idx_follow_relation`(`follower_user_id` ASC, `followed_user_id` ASC) USING BTREE,
+                                INDEX `idx_followed`(`followed_user_id` ASC) USING BTREE,
+                                CONSTRAINT `fk_followed_user` FOREIGN KEY (`followed_user_id`) REFERENCES `user` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+                                CONSTRAINT `fk_follower_user` FOREIGN KEY (`follower_user_id`) REFERENCES `user` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE = InnoDB AUTO_INCREMENT = 15 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '用户关注表' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of user_follow
+-- ----------------------------
+INSERT INTO `user_follow` VALUES (1, 6, 7, '2025-08-01 14:58:54', '2025-08-01 14:58:54');
+INSERT INTO `user_follow` VALUES (12, 7, 6, '2025-08-01 15:44:25', '2025-08-01 15:44:25');
+INSERT INTO `user_follow` VALUES (13, 30, 6, '2025-08-01 15:53:00', '2025-08-01 15:53:00');
+INSERT INTO `user_follow` VALUES (14, 6, 30, '2025-08-01 15:53:04', '2025-08-01 21:16:01');
+
+SET FOREIGN_KEY_CHECKS = 1;
+
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS = 0;
+
+-- ----------------------------
+-- Table structure for judge
+-- ----------------------------
+DROP TABLE IF EXISTS `judge`;
+CREATE TABLE `judge`  (
+                          `id` int NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+                          `goods_id` int NOT NULL COMMENT '关联的商品ID',
+                          `judge_id` int NOT NULL COMMENT '评价者ID(关联user表)',
+                          `judge_content` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL COMMENT '评价内容',
+                          `judge_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '评价时间',
+                          `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+                          PRIMARY KEY (`id`) USING BTREE,
+                          INDEX `fk_judge_goods`(`goods_id` ASC) USING BTREE,
+                          INDEX `fk_judge_judge_id`(`judge_id` ASC) USING BTREE,
+                          CONSTRAINT `fk_judge_goods` FOREIGN KEY (`goods_id`) REFERENCES `goods` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+                          CONSTRAINT `fk_judge_judge_id` FOREIGN KEY (`judge_id`) REFERENCES `user` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE = InnoDB AUTO_INCREMENT = 21 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '商品评价表' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of judge
+-- ----------------------------
+INSERT INTO `judge` VALUES (1, 1, 7, '性价比不错，使用体验良好，给个好评~', '2025-07-31 10:25:11', '2025-07-31 10:25:11');
+INSERT INTO `judge` VALUES (2, 1, 6, 'good！给个好评~', '2025-07-31 10:25:57', '2025-07-31 10:25:57');
+INSERT INTO `judge` VALUES (3, 2, 7, 'wonderful!', '2025-07-31 11:46:11', '2025-07-31 11:46:11');
+INSERT INTO `judge` VALUES (4, 2, 7, 'great!', '2025-07-31 11:46:42', '2025-07-31 19:48:41');
+INSERT INTO `judge` VALUES (5, 2, 7, '点赞！', '2025-07-31 11:47:15', '2025-07-31 19:49:19');
+INSERT INTO `judge` VALUES (6, 2, 7, 'wonderful', '2025-07-31 11:48:27', '2025-07-31 11:48:27');
+INSERT INTO `judge` VALUES (7, 1, 7, '爱了爱了！', '2025-07-31 11:50:59', '2025-07-31 11:50:59');
+INSERT INTO `judge` VALUES (11, 7, 7, '还不错！', '2025-07-31 11:55:35', '2025-07-31 11:55:35');
+INSERT INTO `judge` VALUES (12, 7, 7, '好！', '2025-07-31 11:56:17', '2025-07-31 19:49:24');
+INSERT INTO `judge` VALUES (13, 7, 7, '不错！', '2025-07-31 11:56:33', '2025-07-31 19:49:28');
+INSERT INTO `judge` VALUES (14, 1, 7, '还可以！', '2025-07-31 11:58:43', '2025-07-31 19:49:35');
+INSERT INTO `judge` VALUES (15, 3, 7, 'brilliant!', '2025-07-31 11:59:12', '2025-07-31 19:50:04');
+INSERT INTO `judge` VALUES (16, 1, 7, '物美价廉！', '2025-07-31 14:05:30', '2025-07-31 19:50:24');
+INSERT INTO `judge` VALUES (17, 1, 7, '推荐！', '2025-07-31 14:06:39', '2025-07-31 19:50:28');
+INSERT INTO `judge` VALUES (18, 1, 7, '看起来可以！', '2025-07-31 14:07:13', '2025-07-31 19:50:36');
+INSERT INTO `judge` VALUES (19, 2, 6, 'good!', '2025-07-31 16:28:57', '2025-07-31 16:28:57');
+INSERT INTO `judge` VALUES (20, 2, 6, '哇！', '2025-08-01 14:16:38', '2025-08-01 14:16:38');
+
+SET FOREIGN_KEY_CHECKS = 1;
+
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS = 0;
+
+-- ----------------------------
+-- Table structure for comment_favorite
+-- ----------------------------
 DROP TABLE IF EXISTS `comment_favorite`;
 CREATE TABLE `comment_favorite`  (
                                      `id` int NOT NULL AUTO_INCREMENT COMMENT '主键ID',
                                      `goods_id` int NOT NULL COMMENT '关联的商品ID',
                                      `commenter_id` int NOT NULL COMMENT '评论者ID(关联user表)',
-                                     `receiver_id` int NOT NULL COMMENT '被评论者ID(关联user表)',
-                                     `content` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL COMMENT '评论内容',
+                                     `receiver_id` int NULL DEFAULT NULL COMMENT '被评论者ID(关联user表)',
                                      `is_favorite` tinyint(1) NOT NULL DEFAULT 0 COMMENT '是否收藏：0-未收藏，1-已收藏',
-                                     `comment_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '评论时间',
                                      `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
                                      `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
                                      PRIMARY KEY (`id`) USING BTREE,
@@ -266,7 +356,31 @@ CREATE TABLE `comment_favorite`  (
                                      CONSTRAINT `fk_comment_commenter` FOREIGN KEY (`commenter_id`) REFERENCES `user` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
                                      CONSTRAINT `fk_comment_goods` FOREIGN KEY (`goods_id`) REFERENCES `goods` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
                                      CONSTRAINT `fk_comment_receiver` FOREIGN KEY (`receiver_id`) REFERENCES `user` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '评论收藏表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 21 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '评论收藏表' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of comment_favorite
+-- ----------------------------
+INSERT INTO `comment_favorite` VALUES (1, 2, 6, 7, 1, '2025-07-30 15:40:23', '2025-08-01 14:16:43');
+INSERT INTO `comment_favorite` VALUES (2, 2, 7, 7, 1, '2025-07-30 16:15:42', '2025-07-31 15:41:39');
+INSERT INTO `comment_favorite` VALUES (3, 3, 6, 6, 0, '2025-07-30 10:20:35', '2025-07-31 09:13:39');
+INSERT INTO `comment_favorite` VALUES (4, 5, 6, 6, 1, '2025-07-29 14:05:18', '2025-07-31 09:08:13');
+INSERT INTO `comment_favorite` VALUES (5, 2, 7, 6, 1, '2025-07-28 09:30:55', '2025-07-30 15:51:30');
+INSERT INTO `comment_favorite` VALUES (6, 1, 6, 6, 0, '2025-07-30 19:21:57', '2025-07-31 09:51:56');
+INSERT INTO `comment_favorite` VALUES (7, 25, 6, 6, 1, '2025-07-30 19:29:28', '2025-07-31 09:52:09');
+INSERT INTO `comment_favorite` VALUES (8, 25, 7, 6, 1, '2025-07-30 19:31:58', '2025-07-31 09:52:16');
+INSERT INTO `comment_favorite` VALUES (9, 5, 7, 6, 0, '2025-07-30 19:33:00', '2025-07-31 09:52:45');
+INSERT INTO `comment_favorite` VALUES (10, 3, 7, 6, 1, '2025-07-30 19:33:10', '2025-07-31 11:40:42');
+INSERT INTO `comment_favorite` VALUES (11, 35, 6, 6, 0, '2025-07-31 08:49:28', '2025-08-01 15:15:47');
+INSERT INTO `comment_favorite` VALUES (12, 6, 6, 6, 1, '2025-07-31 09:33:09', '2025-07-31 09:53:20');
+INSERT INTO `comment_favorite` VALUES (13, 7, 6, 7, 1, '2025-07-31 09:34:39', '2025-07-31 09:53:29');
+INSERT INTO `comment_favorite` VALUES (14, 35, 7, 6, 1, '2025-07-31 09:48:28', '2025-07-31 09:53:42');
+INSERT INTO `comment_favorite` VALUES (15, 4, 7, 7, 1, '2025-07-31 09:48:29', '2025-07-31 09:54:08');
+INSERT INTO `comment_favorite` VALUES (18, 1, 7, 6, 1, '2025-07-31 16:21:59', '2025-07-31 16:21:59');
+INSERT INTO `comment_favorite` VALUES (19, 21, 6, 6, 1, '2025-08-01 15:14:47', '2025-08-01 15:14:47');
+INSERT INTO `comment_favorite` VALUES (20, 21, 30, 6, 1, '2025-08-01 15:53:18', '2025-08-01 15:53:18');
+
+SET FOREIGN_KEY_CHECKS = 1;
 
 DROP TABLE IF EXISTS `goods`;
 CREATE TABLE `goods`  (
