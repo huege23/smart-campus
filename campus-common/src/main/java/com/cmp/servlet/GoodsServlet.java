@@ -145,7 +145,11 @@ public class GoodsServlet extends BaseServlet{
     public Map<String,Object> getUser(HttpServletRequest req, HttpServletResponse resp) {
         DBHelper db = new DBHelper();
         int code = SessionUtils.getCurrentUserId(req.getSession());
+        String fd = req.getParameter("id");
         String sql = "select name,class_name,email,avatar,user_code from user where id= ?";
+        if(!Utils.isEmpty(fd)){
+            return db.querySingle(sql, fd);
+        }
         return db.querySingle(sql,code);
     }
 
@@ -205,14 +209,36 @@ public class GoodsServlet extends BaseServlet{
     public List<Map<String, Object>> queryFollows(HttpServletRequest req, HttpServletResponse resp){
         DBHelper db = new DBHelper();
         int userId = SessionUtils.getCurrentUserId(req.getSession());
+        String target = req.getParameter("id");
         String sql = "SELECT u.id, u.name, u.avatar FROM user_follow uf " +
                 "JOIN user u ON uf.followed_user_id = u.id WHERE uf.follower_user_id = ?";
-        return db.query(sql, userId);
-
+        if(!Utils.isEmpty(target)){
+            return db.query(sql, target);
+        }
+            return db.query(sql, userId);
     }
     public int getUsedGoodsCount(int userId) {
         String sql = "SELECT COUNT(*) FROM goods WHERE seller_id = ? AND DATE(created_at) = CURDATE()";
         DBHelper db = new DBHelper();
         return db.count(sql, userId);
     }
+
+//    public Result getUserById(HttpServletRequest req, HttpServletResponse resp){
+//        String fd = req.getParameter("id");
+//        if (Utils.isEmpty(fd)) {
+//            return new Result(0, "加载用户信息失败", null);
+//        }
+//        String sql = "select name,class_name,email,avatar,user_code from user where id= ?";
+//        DBHelper db = new DBHelper();
+//        Map<String, Object> map = db.querySingle(sql, fd);
+//        return new Result(1,map);
+//    }
+
+//    public List<Map<String, Object>> OthersFollows(HttpServletRequest req, HttpServletResponse resp) {
+//        DBHelper db = new DBHelper();
+//        String target = req.getParameter("id");
+//        String sql = "SELECT u.id, u.name, u.avatar FROM user_follow uf " +
+//                "JOIN user u ON uf.followed_user_id = u.id WHERE uf.follower_user_id = ?";
+//        return db.query(sql, target);
+//    }
 }
