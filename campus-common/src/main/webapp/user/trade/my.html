@@ -69,7 +69,7 @@
             align-items: center;
             gap: 10px;
         }
-        .avatar {
+        .avatar1 {
             width: 50px;
             height: 50px;
             border-radius: 50%;
@@ -77,7 +77,7 @@
             object-fit: cover;
             border: 1px solid #eee;
         }
-        .name {
+        .name1 {
             font-size: 16px;
             color: #333;
         }
@@ -112,12 +112,13 @@
             <el-tab-pane label="我收藏的" name="favorites">
                 <p>这里显示我收藏的商品</p>
             </el-tab-pane>
-            <el-tab-pane label="我关注的" name="following">
+            <el-tab-pane :label="targetUserId ? 'Ta关注的' : '我关注的'" name="following">
                 <div v-for="(user, index) in followingList" :key="user.id">
                     <div class="following-item">
                         <div class="following-item1" >
-                            <img :src="user.avatar || '../../images/profile.png'" alt="头像" class="avatar">
-                            <span class="name">{{ user.name }}</span>
+                            <img :src="user.avatar || '../../images/profile.png'" alt="头像" class="avatar1"
+                            @click="goToUserPage(user.id)" style="cursor: pointer">
+                            <span class="name1">{{ user.name }}</span>
                         </div>
                         <el-button class="btn">已关注</el-button>
                     </div>
@@ -162,7 +163,8 @@
                 currentYearMonth: this.formatYearMonth(new Date()),
                 calendarDate: new Date(),
                 signStatsList: [],
-                chart: null
+                chart: null,
+                targetUserId: null, // 目标用户ID（他人主页时为具体ID，自己主页时为null）
             };
         },
         watch: {
@@ -180,6 +182,38 @@
             }
         },
         methods: {
+            goToUserPage(followed){
+                window.location.href=`../../user/trade/my.html?id=${followed}`;
+            },
+            fetchUserInfo(userId) {
+                //传递目标用户ID
+                axios.get('../../user/goodslist/getUser', {
+                    params: { id: userId }
+                }).then(res => {
+                        this.user = res.data;
+                }).catch(err => {
+                    console.error('获取用户信息失败', err);
+                    this.$message.error('加载用户信息失败');
+                });
+            },
+            loadFollowingList() {
+                if (this.targetUserId) {
+                    this.OthersFollowing(this.targetUserId); // 他人主页：加载目标用户的关注列表
+                } else {
+                    this.getFollowingList();// 自己主页：加载自己的关注列表
+                }
+            },
+            //获取他人的关注列表
+            OthersFollowing(targetUserId) {
+                axios.get('../../user/goodslist/queryFollows', {
+                    params: { id: targetUserId }
+                }).then(res => {
+                    this.followingList = res.data || []; // 替换为他人的关注列表
+                }).catch(error => {
+                    console.error('获取他人关注列表失败：', error);
+                    this.$message.error('加载关注列表失败');
+                });
+            },
             getUser() {
                 axios.get('../../user/goodslist/getUser')
                     .then(res => {
@@ -348,6 +382,16 @@
             this.fetchSignStats();
             this.ForChart();
             this.getFollowingList();
+            let params = new URLSearchParams(window.location.search);
+            this.targetUserId = params.get('id'); // 获取?id=xxx中的xxx
+            if (this.targetUserId) {
+                this.fetchUserInfo(this.targetUserId); // 加载他人基本信息
+            } else {
+                this.getUser(); // 加载自己基本信息
+            }
+            // 加载关注列表（根据是否有目标ID决定加载谁的列表）
+            this.loadFollowingList();
+
         },
     });
 </script>
