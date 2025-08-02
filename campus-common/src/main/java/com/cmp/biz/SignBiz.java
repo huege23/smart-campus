@@ -1,5 +1,6 @@
 package com.cmp.biz;
 import com.cmp.util.DBHelper;
+import com.cmp.util.PasswordUtil;
 import com.cmp.vo.Result;
 
 import java.util.List;
@@ -45,18 +46,32 @@ public class SignBiz {
                 return new Result(-1, "学号不存在", null);
             }
 
-            // 2. 验证账号密码
-            String loginSql = "SELECT id, user_code, class_name, name, avatar, email, role FROM user WHERE user_code = ? AND password = ?";
-            List<Map<String, Object>> userList = db.query(loginSql, studentId, password);
+             // 2. 获取用户数据
+            String loginSql = "SELECT id, user_code, class_name, name, avatar, email, role, password FROM user WHERE user_code = ?";
+            List<Map<String, Object>> userList = db.query(loginSql, studentId);
 
             if (!userList.isEmpty()) {
                 Map<String, Object> userInfo = userList.get(0);
-                // 记录登录日志
-                return new Result(1, "登录成功", userInfo);
-            } else {
-                // 记录失败尝试
+                String storedPassword = (String) userInfo.get("password");
 
-                return new Result(-1, "密码错误", null);
+                // 如果数据库中存储的密码是明文密码，则加密并更新数据库
+                if (!isEncrypted(storedPassword)) {
+                    // 明文密码 -> 加密
+                    String hashedPassword = PasswordUtil.encryptPassword(storedPassword);
+                    updatePassword(studentId, hashedPassword); // 更新密码为加密后的密码
+                    storedPassword = hashedPassword; // 更新当前验证密码为加密密码
+                }
+
+                // 验证密码
+                if (PasswordUtil.checkPassword(password, storedPassword)) {
+                    // 记录登录日志
+                    return new Result(1, "登录成功", userInfo);
+                } else {
+                    // 记录失败尝试
+                    return new Result(-1, "密码错误", null);
+                }
+            } else {
+                return new Result(-1, "学号或密码错误", null);
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -99,6 +114,17 @@ public class SignBiz {
             return new Result(-500, "系统错误，请稍后再试", null);
         }
     }
+    // 判断密码是否已经加密
+    private boolean isEncrypted(String password) {
+        return password != null && password.startsWith("$2a$"); // BCrypt 的加密密码通常以 "$2a$" 开头
+    }
+
+    // 更新数据库中的密码为加密密码
+    private void updatePassword(String studentId, String hashedPassword) {
+        String updateSql = "UPDATE user SET password = ? WHERE user_code = ?";
+        db.update(updateSql, hashedPassword, studentId);
+    }
+
 
 
 

@@ -2,6 +2,7 @@ package com.cmp.biz;
 
 import com.cmp.dao.UserDao;
 import com.cmp.util.EmailHelper;
+import com.cmp.util.PasswordUtil;
 import com.cmp.util.SessionUtils;
 import com.cmp.vo.Result;
 
@@ -30,8 +31,9 @@ public class UserBiz {
     // 修改密码
     public Result modifyPassword(Integer userId, String newPassword) throws Exception {
 
+        String hashedPassword = PasswordUtil.encryptPassword(newPassword);
         // 更新密码
-        int result = userDao.updatePassword(userId, newPassword);
+        int result = userDao.updatePassword(userId, hashedPassword);
 
         if (result > 0) {
             return new Result(1, "密码修改成功", null);

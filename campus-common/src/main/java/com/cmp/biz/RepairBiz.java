@@ -243,8 +243,17 @@ public class RepairBiz {
         stats.put("todayRepairs", dao.getTodayRepairs());
         stats.put("totalRepairs", dao.getTotalRepairs());
         stats.put("repairStatusCounts", dao.getRepairStatusCounts());
+
+        // 缓存到 Redis
+        redisService.cacheRepairStatistics(stats);
+
         return stats;
     }
+
+
+
+
+
 
     // 获取今日用户报修数
     public int getRepairOrdersCount(int userId) {

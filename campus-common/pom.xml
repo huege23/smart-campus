@@ -98,6 +98,14 @@
     <artifactId>logback-classic</artifactId>
     <version>1.4.8</version>
   </dependency>
+
+  <dependency>
+    <groupId>org.mindrot</groupId>
+    <artifactId>jbcrypt</artifactId>
+    <version>0.4</version>  <!-- 使用最新版本 -->
+  </dependency>
+
+
 </dependencies>
   <build>
   <finalName>campus-common</finalName>
